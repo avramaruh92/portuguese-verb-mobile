@@ -441,17 +441,53 @@ no blockers, 12 non-blocking debt items) — see
 
 ### Active
 
-No milestone is active. The next one is defined via `/gsd:new-milestone`,
-which creates a fresh `.planning/REQUIREMENTS.md`.
+v1.2 requirements are defined in `.planning/REQUIREMENTS.md` (see Current
+Milestone below).
 
-- [ ] Analytics SDK for usage metrics (backlog item 999.1)
+- [ ] Analytics SDK for usage metrics (backlog item 999.1, not in v1.2)
 
 Full historical detail in `.planning/milestones/v0.1-REQUIREMENTS.md` …
 `.planning/milestones/v1.1-REQUIREMENTS.md`.
 
+## Current Milestone: v1.2 Quiz Learning Improvements (mobile)
+
+**Goal:** Make Lafa feel less like a conjugation test and more like a
+language-learning experience. Every answer shows a real European Portuguese
+example sentence, and fill-in-the-blank questions are mixed into the quiz.
+
+**Target features:**
+- Parse and Zod-validate the backend's optional top-level `sentences` block
+  on `GET /content/verbs` (`{ version: 1, verbs: verb → tense → subject →
+  { before, after, translation } }`, displayed sentence = `before + form +
+  after`). Fail-closed like `learning`; snapshotted per session at `startQuiz`.
+- Example sentence after every answered question (correct and incorrect):
+  PT-PT sentence with the correct form highlighted (not by colour alone),
+  English translation below, shown before Continue.
+- New `fill_in_the_blank` question type: one blank, 4 options (plausible
+  same-verb distractors, tied forms dropped via `formIndex`), exactly one
+  correct answer.
+- Quiz mix: 10 questions, 5 standard + 5 fill-in-the-blank, randomised order,
+  respecting the existing tense and verb-mode filters; both types score
+  equally. Slots without a valid sentence are ineligible for blanks.
+- A reusable sentence component (blank or completed), one shared feedback
+  layout for both types, Dynamic Type + VoiceOver, wrapping on small iPhones.
+
+**Key context:**
+- **Mobile front end only.** The backend v1.2 (`portuguese-verb-backend`,
+  milestone "Quiz Learning Improvements (backend)") owns authoring, validating
+  and serving the 1,200 sentences. Mobile owns question building, the 5+5 mix,
+  UI, scoring and the feedback layout.
+- **Offline / no sentences → degrade to standard-only** (decision at v1.2
+  kickoff). No bundled sentence copy; fallback quizzes are 10 standard
+  questions with no example panel, matching how `learning` degrades.
+- **`POST /events` per-question-type score fields deferred.** The mobile app
+  does not call `/events` today; tied to backlog 999.1.
+- Unchanged: quiz length, scoring, `POST /feedback` payload, network surfaces.
+- Source: Lafa Sprint PRD "Quiz Learning Improvements" (2026-11-04).
+
 ## Next Milestone Goals
 
-Not yet chosen. Candidates carried out of v1.1:
+Candidates carried out of v1.1 (not in v1.2):
 - `POST /events` quiz-completion tracking. The backend already supports it,
   and it relates to backlog 999.1 (analytics)
 - A custom API domain, so a future host move needs no app release (v1.1 was
@@ -716,4 +752,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-10-14 after v1.1 milestone*
+*Last updated: 2026-11-04 at v1.2 milestone start*

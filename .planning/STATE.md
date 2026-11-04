@@ -1,34 +1,33 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.1
-milestone_name: Frankfurt API Cutover
-status: Awaiting next milestone
-stopped_at: Milestone v1.1 complete — awaiting /gsd:new-milestone
-last_updated: "2026-10-14T20:06:20.776Z"
-last_activity: 2026-10-14 — Milestone v1.1 completed and archived
+milestone: v1.2
+milestone_name: Quiz Learning Improvements
+status: planning
+last_updated: "2026-11-04T22:03:52.135Z"
+last_activity: 2026-11-04
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 11
-  completed_plans: 11
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-14)
+See: .planning/PROJECT.md (updated 2026-11-04)
 
 **Core value:** A learner can open the app, pick what to practice, complete a 10-question conjugation quiz entirely offline, and see an accurate score.
-**Current focus:** Planning next milestone (v1.1 shipped 2026-10-14; Lafa 1.0.1 live on Frankfurt)
+**Current focus:** v1.2 Quiz Learning Improvements (mobile) — example sentences + fill-in-the-blank; defining requirements
 
 ## Current Position
 
-Phase: Milestone v1.1 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-10-14 — Milestone v1.1 completed and archived
+Status: Defining requirements
+Last activity: 2026-11-04 — Milestone v1.2 started
 
 ## Performance Metrics
 
