@@ -11,6 +11,7 @@
 - ✅ **v0.6 Lafa Branding + Expo Splash Cleanup** — Phases 25-29 (shipped 2026-08-16)
 - ✅ **v1.0 Warm Brand Polish + App Store Submission Readiness** — Phases 30-35 (shipped 2026-10-11)
 - ✅ **v1.1 Frankfurt API Cutover** — Phases 36-39 (shipped 2026-10-14)
+- 🚧 **v1.2 Quiz Learning Improvements** — Phases 40-44 (in progress)
 
 ## Phases
 
@@ -135,6 +136,78 @@ Full phase details, plan breakdowns, and success criteria archived in
 
 </details>
 
+### 🚧 v1.2 Quiz Learning Improvements (In Progress)
+
+**Milestone Goal:** After every answer the learner sees a PT-PT example sentence with the correct form highlighted plus an English translation, and each quiz mixes in up to 5 fill-in-the-blank questions. Mobile front end only; sentence content is authored, validated and served by the backend v1.2 (`../portuguese-verb-backend`). Offline or missing sentences degrade to today's standard-only quiz.
+
+- [ ] **Phase 40: Sentences Data Plumbing & Contract** - Parse, carry and snapshot the optional `sentences` block; pin the contract fixture; measure payload against the 15s budget
+- [ ] **Phase 41: Question Engine & Mix** - Question union with fill-in-the-blank generation, 5+5 mix, degradation and scoring parity
+- [ ] **Phase 42: Example Panel & Shared Feedback Layout** - Verdict, example sentence panel, pinned Next footer, answer-choice and Dynamic Type accessibility (UI)
+- [ ] **Phase 43: Fill-in-the-Blank UI** - Blank question screen, VoiceOver blank handling, language tagging, Report a problem
+- [ ] **Phase 44: Hardening & Release (Lafa 1.1.0)** - Quality gates, real-device checks, EAS build, App Store release, backend hand-off
+
+## Phase Details
+
+### Phase 40: Sentences Data Plumbing & Contract
+**Goal**: The app receives, validates and snapshots optional example-sentence data from the backend without ever putting the verb dataset or quiz start at risk
+**Depends on**: Nothing (first phase of v1.2; backend sentence payload shape fixed by backend research D1/D2, pilot payload sufficient)
+**Requirements**: SENT-01, SENT-02, SENT-03, SENT-04, SENT-05
+**Success Criteria** (what must be TRUE):
+  1. A `/content/verbs` response with a malformed, partial or missing `sentences` block still yields the full verb dataset and `learning`; bad slots are dropped and the app starts a quiz normally
+  2. Sentences are present after a remote fetch (including the background-refresh path) and absent on the local fallback
+  3. Starting a quiz snapshots the sentences, a background refresh mid-quiz cannot change them, and resetting clears them
+  4. The backend contract fixture is byte-identical to the backend's (`cmp` passes) with its source commit recorded, and contract tests pass against sparse coverage
+  5. The measured live/pilot payload size and fetch time versus the 15s timeout are recorded, with a gzip/ETag coordination note if the budget is at risk
+**Plans**: TBD
+
+### Phase 41: Question Engine & Mix
+**Goal**: Quiz generation produces a 10-question mix of up to 5 fill-in-the-blank and standard questions when sentences exist, and is unchanged when they do not
+**Depends on**: Phase 40
+**Requirements**: QMIX-01, QMIX-02, QMIX-03, QMIX-04, QMIX-05, QMIX-06
+**Success Criteria** (what must be TRUE):
+  1. With sentences available, a quiz has 10 questions with up to 5 blanks in random order, all respecting the selected tenses and verb mode, with no triple repeated
+  2. With sentences undefined the generated quiz matches today's output exactly (golden test); with fewer than 5 eligible slots, standard questions fill the rest and no new error state appears
+  3. Every blank question has exactly 4 distinct same-verb options with exactly one correct, and no distractor is also valid for the slot
+  4. Blank questions are spread across different verbs where possible, relaxing only to reach the blank target
+  5. Score, share text and the Results screen behave identically for both question types (pinned by tests)
+**Plans**: TBD
+
+### Phase 42: Example Panel & Shared Feedback Layout
+**Goal**: After answering any question that has a sentence, the learner sees a clear verdict, the highlighted example sentence with translation, and an always-reachable Next button
+**Depends on**: Phase 41
+**Requirements**: EXMP-01, EXMP-02, EXMP-03, EXMP-04, EXMP-05, EXMP-06, EXMP-07, A11Y-02, A11Y-03, A11Y-04
+**Success Criteria** (what must be TRUE):
+  1. After answering, the learner sees a text verdict ("Correct!" / "Incorrect" with the correct form), then the PT-PT sentence with the correct form in bold and underline, then the English translation below it
+  2. On a wrong answer the existing explanation panel appears after the example panel; translations never appear before answering
+  3. "Next" sits in a pinned footer with safe-area padding and is always reachable; the revealed panel scrolls into view
+  4. A question without a sentence shows no example panel and no empty gap, matching today's layout
+  5. Answer choices expose button role, label and selected/disabled state to VoiceOver, which announces the result and correct form after answering; at the largest Dynamic Type all content wraps without clipping on the smallest supported iPhone
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 43: Fill-in-the-Blank UI
+**Goal**: Learners can answer fill-in-the-blank questions with a clear, accessible blank prompt that resolves into the shared feedback layout
+**Depends on**: Phase 42
+**Requirements**: BLANK-01, BLANK-02, BLANK-03, A11Y-01, A11Y-05
+**Success Criteria** (what must be TRUE):
+  1. A blank question shows "Complete the sentence", the sentence with exactly one wrapping blank, and the hint line `infinitive (translation) · tense · subject`
+  2. After answering, the blank becomes the completed sentence with the correct form highlighted, plus the translation, in the same layout as standard questions
+  3. "Report a problem" works on a blank question and sends exactly the 8 locked `POST /feedback` keys with no `questionType` (key-set test)
+  4. VoiceOver reads the blank as "blank" and never speaks the answer before it is given; the PT sentence is tagged `pt-PT` and the translation `en`, verified on a real device (or the limitation documented)
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 44: Hardening & Release (Lafa 1.1.0)
+**Goal**: Lafa 1.1.0 with example sentences and fill-in-the-blank questions is verified on real devices and live on the App Store
+**Depends on**: Phase 43. Cross-repo dependency: backend v1.2 (`../portuguese-verb-backend`) must be serving the sentence set from the live API before release; the App Store submission is gated on it
+**Requirements**: REL-01, REL-02, REL-03, REL-04
+**Success Criteria** (what must be TRUE):
+  1. `npm test`, `npm run typecheck`, `npm run lint` and `npm run validate-brand` all pass
+  2. On a TestFlight build across supported iPhone sizes (including the smallest), the online 5+5 mix and example panel, offline standard-only fallback, a 201 quiz feedback from a blank question, unchanged Results and share, and VoiceOver plus largest Dynamic Type all pass
+  3. Lafa 1.1.0 is built with EAS production, submitted and released, with build number, dates and status strings recorded verbatim in `store/submission-log.md`
+  4. A hand-off entry in `../portuguese-verb-backend/docs/mobile-handoff.md` records the join contract, authoring cues, measured payload result and release status
+**Plans**: TBD
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -179,11 +252,16 @@ Full phase details, plan breakdowns, and success criteria archived in
 | 37. 1.0.1 Build, TestFlight & Device Verification | v1.1 | 4/4 | Complete | 2026-10-11 |
 | 38. App Store Release & Oregon Gate Hand-back | v1.1 | 3/3 | Complete | 2026-10-13 |
 | 39. v1.0 Tech-Debt Cleanup (droppable) | v1.1 | 2/2 | Complete | 2026-10-14 |
+| 40. Sentences Data Plumbing & Contract | v1.2 | 0/TBD | Not started | - |
+| 41. Question Engine & Mix | v1.2 | 0/TBD | Not started | - |
+| 42. Example Panel & Shared Feedback Layout | v1.2 | 0/TBD | Not started | - |
+| 43. Fill-in-the-Blank UI | v1.2 | 0/TBD | Not started | - |
+| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 0/TBD | Not started | - |
 
 ---
 
 *Milestones v0.0 through v1.1 shipped (Lafa 1.0.1 live on the App Store against
-the Frankfurt API, 2026-10-12). Next milestone not yet defined.*
+the Frankfurt API, 2026-10-12). Milestone v1.2 (Phases 40-44) in progress.*
 
 ## Backlog
 

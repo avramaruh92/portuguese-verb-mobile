@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Quiz Learning Improvements
-status: planning
+status: ready_to_plan
 last_updated: "2026-11-04T22:03:52.135Z"
 last_activity: 2026-11-04
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,14 +20,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-04)
 
 **Core value:** A learner can open the app, pick what to practice, complete a 10-question conjugation quiz entirely offline, and see an accurate score.
-**Current focus:** v1.2 Quiz Learning Improvements (mobile) — example sentences + fill-in-the-blank; defining requirements
+**Current focus:** Phase 40 — Sentences Data Plumbing & Contract (v1.2 Quiz Learning Improvements)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 40 of 44 (Sentences Data Plumbing & Contract)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-11-04 — Milestone v1.2 started
+Status: Ready to plan
+Last activity: 2026-11-04 — v1.2 roadmap created (5 phases, 30/30 requirements mapped)
+
+Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 
@@ -40,6 +42,7 @@ Last activity: 2026-11-04 — Milestone v1.2 started
 
 ### Roadmap Evolution
 
+- v1.2 roadmap created 2026-11-04 — 5 phases (40-44), 30/30 requirements mapped. 40 (sentences plumbing + contract fixture + payload measurement) leads; 41 (engine + Question union) depends on 40; 42 (example panel + shared feedback layout, UI, with A11Y-02/03/04) depends on 41; 43 (blank UI, with A11Y-01/05) depends on 42; 44 (hardening + 1.1.0 release) is terminal and cross-repo gated on backend v1.2 serving the sentence set. Backlog 999.1 unchanged.
 - v1.0 roadmap created 2026-08-16 — 6 phases (30-35) derived from BUILD/BRAND/LOCKUP/UX/VALID/STORE requirement categories, following research/SUMMARY.md's suggested ordering. 27/27 v1.0 requirements mapped, no orphans. Sequencing: 30 (Node/lockfile pin) must lead — prerequisite, not a feature, with 3x prior-incident evidence (v0.5 Phase 20, Phase 24, v0.6 Phase 29). 31 (brand source + generator id-rewrite) depends on 30 since it adds a new build-time dependency and regenerates assets. 32 (homepage lockup) depends on 31 — shares the same generator script, isolates risk to one variable at a time. 33 (quiz press-state fix) is fully independent, can run in parallel with 31-32. 34 (validate-brand.ts extension) depends on 31+32 since it asserts against their real generated output. 35 (App Store Connect submission) is strictly last — terminal action, screenshots/build must reflect the fully finished state.
 - v1.1 roadmap created 2026-10-11 — 4 phases (36-39), 22/22 requirements mapped. 36 (code cutover) leads; 37 (EAS build, TestFlight, real-device E2E, HAND-01) depends on 36; 38 (App Store submit/release, HAND-02) depends on 37 and is terminal; 39 (tech debt) is independent and DROPPABLE, must never block 37/38. Targets: TestFlight ~2026-10-13, App Store live ~2026-10-17, Oregon deletion no later than 2026-10-30; hard deadline 2026-11-01.
 - v1.1 shipped 2026-10-14 — 4 phases, 11 plans, 22/22 requirements; Lafa 1.0.1 (build 8) live on the App Store 2026-10-12; archived to `.planning/milestones/v1.1-*`.

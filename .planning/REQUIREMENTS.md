@@ -113,11 +113,41 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| SENT-01 | Phase 40 | Pending |
+| SENT-02 | Phase 40 | Pending |
+| SENT-03 | Phase 40 | Pending |
+| SENT-04 | Phase 40 | Pending |
+| SENT-05 | Phase 40 | Pending |
+| QMIX-01 | Phase 41 | Pending |
+| QMIX-02 | Phase 41 | Pending |
+| QMIX-03 | Phase 41 | Pending |
+| QMIX-04 | Phase 41 | Pending |
+| QMIX-05 | Phase 41 | Pending |
+| QMIX-06 | Phase 41 | Pending |
+| EXMP-01 | Phase 42 | Pending |
+| EXMP-02 | Phase 42 | Pending |
+| EXMP-03 | Phase 42 | Pending |
+| EXMP-04 | Phase 42 | Pending |
+| EXMP-05 | Phase 42 | Pending |
+| EXMP-06 | Phase 42 | Pending |
+| EXMP-07 | Phase 42 | Pending |
+| BLANK-01 | Phase 43 | Pending |
+| BLANK-02 | Phase 43 | Pending |
+| BLANK-03 | Phase 43 | Pending |
+| A11Y-01 | Phase 43 | Pending |
+| A11Y-02 | Phase 42 | Pending |
+| A11Y-03 | Phase 42 | Pending |
+| A11Y-04 | Phase 42 | Pending |
+| A11Y-05 | Phase 43 | Pending |
+| REL-01 | Phase 44 | Pending |
+| REL-02 | Phase 44 | Pending |
+| REL-03 | Phase 44 | Pending |
+| REL-04 | Phase 44 | Pending |
 
 **Coverage:**
 - v1.2 requirements: 30 total
-- Mapped to phases: 0 (filled by roadmap)
-- Unmapped: 30
+- Mapped to phases: 30
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-11-04*
