@@ -1,0 +1,123 @@
+# Requirements: Lafa — Milestone v1.2 Quiz Learning Improvements (mobile)
+
+**Defined:** 2026-11-04
+**Core Value:** A learner can open the app, pick what to practice, complete a 10-question conjugation quiz entirely offline, and see an accurate score.
+**Source:** Lafa Sprint PRD "Quiz Learning Improvements" (2026-11-04). Mobile front end only. The sentence content is authored, validated and served by the backend v1.2 (`../portuguese-verb-backend`, milestone "Quiz Learning Improvements (backend)").
+**Backend contract (fixed by backend research D1/D2):** optional top-level `sentences` on `GET /content/verbs` = `{ version: 1, verbs: Record<verb, Partial<Record<Tense, Partial<Record<Subject, { before, after, translation }>>>>> }`, sparse; displayed sentence = `before + form + after`.
+**Kickoff decisions:**
+- No bundled sentences: offline or missing sentences gives a standard-only quiz with no example panel.
+- `POST /events` per-type scores are deferred.
+- The blank hint line shows verb (translation) · tense · subject.
+- The "Next" label stays.
+- Research: `.planning/research/SUMMARY.md`.
+
+## v1.2 Requirements
+
+### SENT — Sentence content plumbing
+
+- [ ] **SENT-01**: The app parses the optional `sentences` block from `GET /content/verbs` one slot at a time.
+  - The envelope must be an object with `version: 1`.
+  - Invalid slots, non-NFC slots and unknown verb/tense/subject keys are dropped. Extra fields are allowed.
+  - A malformed or missing block yields `undefined`. It never fails or throws for the verb dataset or `learning`.
+  - This is a deliberate per-slot departure from `LearningContentSchema`'s all-or-nothing parse, and the schema file must document it.
+- [ ] **SENT-02**: Sentences are carried through both remote result sites in `src/dataset/source.ts`: `resolve()` and `refreshInBackground()`. They are `undefined` on the local fallback.
+- [ ] **SENT-03**: `startQuiz` snapshots the sentences, and each question embeds its own sentence at generation time, so a background refresh cannot change them mid-quiz. `reset()` clears them.
+- [ ] **SENT-04**: The backend contract fixture (including `sentences`) is copied byte-for-byte, checked with `cmp`, and its source commit is recorded. Contract tests are data-driven and never assume full (1,200-slot) coverage.
+- [ ] **SENT-05**: The live (or pilot) payload's size and fetch time are measured against the 15s content `TIMEOUT_MS`, and the result is recorded. If the payload risks the budget, coordinate gzip/ETag with the backend rather than raising the timeout.
+
+### QMIX — Question generation and mix
+
+- [ ] **QMIX-01**: When sentences are available, a quiz has 10 questions: up to 5 `fill_in_the_blank` and the rest standard, in random order. "5 blanks" is a target, not a guarantee.
+- [ ] **QMIX-02**: Fill-in-the-blank questions respect the selected tenses and verb mode, exactly as standard questions do.
+- [ ] **QMIX-03**: Degradation:
+  - With `sentences` undefined, the quiz output is identical to today's (golden test, same RNG consumption).
+  - With fewer than 5 eligible slots, standard questions fill the remainder.
+  - No new error states are introduced. `InsufficientVerbsError` semantics are unchanged.
+  - No triple appears twice.
+- [ ] **QMIX-04**: Each blank question has exactly 4 distinct options, exactly one of which is correct.
+  - Distractors come from the same verb: same tense with other subjects first, then other tenses (preterite/imperfect pair first).
+  - A distractor that is also valid for the slot is rejected (`formIndex` guard).
+  - A slot is ineligible if 4 distinct same-verb options can't be built, or if `before`/`after` contains the correct form as a whole token.
+- [ ] **QMIX-05**: Generation prefers at most one fill-in-the-blank question per verb per quiz. This is a preference: it may be relaxed to reach the blank target.
+- [ ] **QMIX-06**: Both question types count equally toward the score. `score()`, share text and the Results screen are unchanged, and pinned by tests.
+
+### EXMP — Example sentence after every answer
+
+- [ ] **EXMP-01**: After answering any question with a sentence (standard or blank, correct or incorrect), the user sees:
+  - the PT-PT example sentence, with the correct form highlighted by bold and underline (not colour alone);
+  - the English translation below the sentence.
+- [ ] **EXMP-02**: The highlighted form is always taken from the dataset's `conjugations[tense][subject]` for the question, never from sentence text. `before`/`after` are rendered untrimmed and unnormalised.
+- [ ] **EXMP-03**: Wrong answers show, in order: a text verdict with the correct form, the example panel, then the existing `ExplanationPanel` (when available). Correct answers show the verdict and the example panel.
+- [ ] **EXMP-04**: A text verdict ("Correct!" / "Incorrect") is shown using the success/error tokens, so correctness is never conveyed by colour alone.
+- [ ] **EXMP-05**: The "Next" button (label unchanged) is pinned in a footer outside the scroll area with safe-area padding, so it is always reachable. The revealed panel is scrolled into view from the event handler, not during render.
+- [ ] **EXMP-06**: Translations never appear before the user answers, on either question type.
+- [ ] **EXMP-07**: A question without a sentence shows no example panel and leaves no empty gap. The layout matches today's for that question.
+
+### BLANK — Fill-in-the-blank UI
+
+- [ ] **BLANK-01**: A blank question shows:
+  - the heading "Complete the sentence";
+  - the sentence with exactly one visible blank, which wraps on small screens;
+  - the hint line `<infinitive> (<translation>) · <tense label> · <subject label>`.
+- [ ] **BLANK-02**: After answering, the blank is replaced by the completed sentence with the correct form highlighted, plus the translation. It uses the same shared feedback layout as standard questions.
+- [ ] **BLANK-03**: "Report a problem" works on blank questions. The `POST /feedback` payload keeps exactly its 8 locked keys, pinned by a key-set test. No `questionType` field is sent.
+
+### A11Y — Accessibility
+
+- [ ] **A11Y-01**: VoiceOver reads the blank as "blank", never as underscores, and never speaks the answer before it is given. Labels come from pure, unit-tested helpers.
+- [ ] **A11Y-02**: Answer choices expose `accessibilityRole="button"`, a label, and their selected/disabled state.
+- [ ] **A11Y-03**: After answering, VoiceOver announces the result and the correct form (`AccessibilityInfo.announceForAccessibility`, called from the event handler).
+- [ ] **A11Y-04**: With Dynamic Type at the largest size, sentence, translation, verdict and panels scale and wrap without clipping on the smallest supported iPhone, and "Next" stays reachable.
+- [ ] **A11Y-05**: The Portuguese sentence is tagged `pt-PT` and the English translation `en` (`accessibilityLanguage`), verified with VoiceOver on a real device. If RN 0.86 doesn't honour the tag, that is documented.
+
+### REL — Verification and release
+
+- [ ] **REL-01**: `npm test`, `npm run typecheck`, `npm run lint` and `npm run validate-brand` all pass.
+- [ ] **REL-02**: Real-device checks on the TestFlight build pass across supported iPhone sizes, including the smallest:
+  - online 5+5 mix and the example panel on both question types;
+  - offline fallback giving a standard-only quiz with no panel;
+  - quiz feedback 201 from a blank question;
+  - Results and share unchanged;
+  - VoiceOver and largest Dynamic Type.
+- [ ] **REL-03**: Lafa 1.1.0 is built with EAS production (remote autoIncrement), submitted, and released on the App Store once the backend serves the sentence set. Build number, dates and status strings are recorded verbatim in `store/submission-log.md`.
+- [ ] **REL-04**: A hand-off entry is appended to `../portuguese-verb-backend/docs/mobile-handoff.md` covering:
+  - the spacing/join contract as consumed;
+  - the authoring cues mobile relies on: explicit subject and time cues, no sentence-initial blanks, no repeated form, NFC;
+  - the measured payload result;
+  - a release status line.
+
+## Future Requirements
+
+- `POST /events` per-question-type score fields (blank vs standard accuracy, PRD success metric). Tied to backlog 999.1 (analytics).
+- Question type and sentence text in the "Report a problem" free-text `message` (contract-safe prefix).
+- Rename "Next" to "Continue" (PRD wording). This requires retaking App Store screenshots.
+- Revisit the blank hint line (drop the subject label when sentence cues prove sufficient) after reviewing real sentences.
+
+## Out of Scope
+
+| Item | Reason |
+|------|--------|
+| Bundled/offline sentence copy | Kickoff decision: single source in the backend; offline degrades to standard-only, like `learning` |
+| Backend sentence authoring, validation, serving | Owned by `portuguese-verb-backend` v1.2 |
+| Free-text typed answers | PRD out of scope (also deferred v2 `PROG-01`) |
+| Audio pronunciation / TTS | PRD out of scope |
+| AI-generated explanations | PRD out of scope |
+| Difficulty levels / question-type selector | PRD out of scope |
+| Changes to quiz length or scoring | PRD out of scope; 10 questions, equal scoring |
+| Spaced repetition / personalisation | PRD out of scope (deferred v2 `PROG-03`) |
+| New `POST /feedback` fields | Locked cross-repo contract |
+| Showing the translation before answering | Answer-leak risk (research anti-feature) |
+| Mobile-side rewriting/normalising of sentence text | Dataset strings are kept byte-for-byte (CONVENTIONS) |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+
+**Coverage:**
+- v1.2 requirements: 30 total
+- Mapped to phases: 0 (filled by roadmap)
+- Unmapped: 30
+
+---
+*Requirements defined: 2026-11-04*
