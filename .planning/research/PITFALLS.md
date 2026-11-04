@@ -1,219 +1,312 @@
-# Pitfalls Research
+# Domain Pitfalls
 
-**Domain:** Adding brand-asset polish + a press-state color fix to an existing Expo/EAS app, then taking it through its first full (non-TestFlight) Apple App Store submission
-**Researched:** 2026-08-16
-**Confidence:** MEDIUM-HIGH (icon/alpha-channel and lockfile-drift findings are HIGH — corroborated by this repo's own incident history and multiple independent sources; App Store metadata/screenshot specifics are MEDIUM — Apple's stated specs plus current third-party ASO guidance, not yet exercised by this repo)
+**Domain:** Adding post-answer example sentences and `fill_in_the_blank` multiple-choice to the existing Lafa quiz (mobile front end only)
+**Milestone:** v1.2 Quiz Learning Improvements
+**Researched:** 2026-11-04
+**Overall confidence:** MEDIUM-HIGH. Code-integration pitfalls are read directly from `src/quiz/engine.ts`, `app/quiz.tsx`, `src/feedback/schema.ts`, and CONVENTIONS/ARCHITECTURE (HIGH). Portuguese linguistics and the sentence-block shape come from grammar knowledge plus the backend v1.2 research file (MEDIUM). RN accessibility and Dynamic Type behaviours are from established RN/iOS knowledge and not re-verified this session (MEDIUM-LOW, flagged per item). Backend strictness of `POST /feedback` is unverified (LOW).
+
+Assumed contract (from the milestone brief): `sentences` is optional and sparse, shaped verb -> tense -> subject -> `{ before, after, translation }`; the displayed sentence is `before + form + after`. No local copy of sentences exists. Offline or missing means standard-only quiz with no example panel.
+
+Phase labels below use placeholder names. Map them to the real roadmap:
+- **P-Schema**: sentences Zod schema, remote parse, store snapshot
+- **P-Engine**: question types, blank generation, mixing, coverage
+- **P-Panel**: example panel UI, a11y, layout
+- **P-Wire**: quiz screen integration, feedback payload, results/share
+- **P-Test**: test seams and regression pass
+
+---
 
 ## Critical Pitfalls
 
-### Pitfall 1: A FOURTH npm/Node lockfile drift recurrence during the production build
+### Pitfall 1: Blank question has more than one defensible answer
+**What goes wrong:** The learner picks a grammatically valid option and is told it is wrong. Sources specific to this dataset and this engine:
+- `eu` and `ele_ela` share the imperfect (`falava`) in essentially every verb; `voces` and `eles_elas` share every tense; `nós` present equals `nós` preterite for every `-er`/`-ir` verb (`comemos`, `partimos`) and for `-ar` verbs differs only by the accent (`falamos` vs `falámos`), which a learner at A1-A2 will not distinguish.
+- Dropped subject pronoun: `___ ao mercado todos os dias.` accepts `vou`, `vais`, `vai`, `vamos`, `vão`.
+- `você`/`vocês` take 3rd-person forms, so a `voces` sentence with a plural noun also fits `eles_elas` (same string, so harmless), but a `você` sentence fits `ele_ela`. Do not let backend or UI produce singular `você` as a subject cue.
+- Present is natural for near future (`Amanhã falo com ele`), so a future blank with only `amanhã` also accepts the present form.
+- Preterite versus imperfect with no time cue (`Quando eu era criança, ___` fits both for many verbs).
 
-**What goes wrong:**
-`package-lock.json` gets regenerated (or a dependency bumped) on the local dev machine under a newer npm major version than the one baked into the EAS build image. The lockfile encodes an `optionalDependencies[].libc`/`os` field shape that the older `npm ci` on EAS rejects, producing a misleading "missing package" error deep into the build — not a clear version-mismatch message.
+**Why it happens:** The existing `pickDistractors` guarantees *distinct strings* (it dedupes with a `Set` and `exclude`) but knows nothing about *sentence validity*. In the standard format the prompt shows verb + tense + subject, so any distinct string is wrong by construction. In a cloze the learner sees only the sentence, so distinct strings that also fit the sentence become valid answers. Reusing `pickDistractors` unchanged for blanks imports Tier 2 (same subject, other tense) and Tier 3 (other verbs) candidates that were designed for a different question shape.
 
-**Why it happens:**
-This repo has hit this exact bug **three times already** (Phase 20, Phase 24, Phase 29 per `.planning/PROJECT.md` Key Decisions) because no durable Node-version pin (`.nvmrc`, `package.json engines`, or `eas.json` build-profile `node` field) has ever been added — each fix was a one-off lockfile regeneration, not a structural guard. Any dependency touch this milestone (`generate-brand-assets.ts` changes, new packages for screenshot tooling, etc.) reintroduces the exact same risk surface.
+**Consequences:** Demoralised A1-A2 learners, false rules learned, spurious `POST /feedback` reports that look like content bugs.
 
-**How to avoid:**
-Before this milestone's first real production build:
-1. Pin an explicit Node version in **all three** places that matter for EAS, not just one: `.nvmrc` (for local dev via `nvm use`), `package.json` `engines.node` (documents intent, some tools respect it), and — most importantly — `eas.json`'s build profile `node` field (this is the field EAS Build actually reads to select its build-image Node version; see Expo docs `docs.expo.dev/build/eas-json/`).
-2. Match all three to the **same major/minor** version the EAS build image actually uses (check via a real build's logs, not assumption) — do not just copy the local machine's `node -v`.
-3. Regenerate `package-lock.json` from a clean `node_modules` using that exact pinned Node version (`nvm use && rm -rf node_modules package-lock.json && npm install`), then commit the pristine lockfile.
-4. Add a CI/pre-build check (even a simple `scripts/preflight.ts`-style script, matching this repo's existing pattern) that asserts `process.version` matches `.nvmrc` before running `npm ci`, so drift fails loudly and locally instead of surfacing only inside an EAS build log.
+**Prevention (mobile-side, since the backend only controls sentence-level cues):**
+1. Keep the existing meta row (translation, tense label, subject label) visible on blank questions. It is the disambiguator. Do not "clean up" blank screens by removing tense/subject; with it shown, `falamos` present vs preterite ties cease to matter because the learner is told the target cell.
+2. Build blank distractors with their own function (`pickBlankDistractors`), not by reusing `pickDistractors` blindly. Priority: same verb, same tense, other subjects (agreement rules them out when the sentence has an explicit subject). Only fall back to same verb other tense if needed, and then exclude any form whose string equals the correct answer or any tie sibling.
+3. Exclude by string equality against the correct answer **and** against every other option already chosen (the current code does this; keep it). Add a post-condition assertion in `buildBlankQuestion`: `new Set(choices).size === 4` and `choices.includes(correctAnswer)`. Throw or skip the sentence rather than ship a 3-option question.
+4. If the correct form is tied with another slot of the same verb, do not use the tied sibling as a distractor. It is the same string anyway, so the `Set` handles it, but verify the deduped pool still has at least 3 candidates; if not, skip that sentence and try another triple.
+5. Do not try to detect semantic validity at runtime. Treat it as a backend authoring problem (the backend research file covers cue lexicons). Mobile's job is: tense/subject label shown, same-tense distractors first, no duplicate strings, and a visible "Report a problem" path.
+6. Keep the report button available after the answer on blank questions (it already is: hidden until `lockedChoice !== null`).
 
-**Warning signs:**
-- Any `npm install` (not `npm ci`) run locally after adding/bumping a dependency, without immediately re-running under the pinned Node version.
-- `eas build` failing with an `npm ci`/"missing package"/`EUSAGE` error that doesn't obviously match the actual change you made.
-- `git diff package-lock.json` showing large diffs (lockfileVersion bump, `os`/`libc`/`cpu` fields appearing/disappearing) from a routine dependency change.
+**Detection:** Jest property test: for 1,000 seeded generations, every blank has exactly 4 distinct choices containing the answer. Manual QA on `nós` present/preterite and `eu`/`ele` imperfect sentences. Spike in `/feedback` rows for blank questions.
 
-**Phase to address:**
-Should be its own early phase (before the brand-asset regeneration work touches any dependencies), explicitly closing the "Next Milestone" tech debt item already flagged in `PROJECT.md`.
-
----
-
-### Pitfall 2: New/regenerated app icon has an alpha channel or transparency and fails Apple's asset-catalog validation
-
-**What goes wrong:**
-Apple's App Store icon validation (`ITMS-90717: "Invalid App Store Icon... can't be transparent nor contain an alpha channel"`) rejects any 1024×1024 App Store icon PNG that has an alpha channel — even fully-opaque pixels with an alpha channel *present* (not just partially transparent pixels) can trigger this. This is a very common Expo/EAS-specific failure mode reported repeatedly against `expo`'s own build tooling.
-
-**Why it happens:**
-SVG-to-PNG rendering pipelines (Sharp, resvg, rsvg-convert, etc.) default to RGBA output. Swapping the brand source SVG (`lafa-icon-warm-bold.svg`) for a new candidate, or changing layer-id-based parsing in `scripts/generate-brand-assets.ts`, can silently reintroduce an alpha channel if the flattening/background-compositing step is skipped or misconfigured for the new source's layer structure — this repo already had to solve this once for v0.6 (`icon.png` must be fully opaque was already a validated invariant), and the stable-layer-id refactor planned for this milestone is exactly the kind of generator change that could regress it.
-
-**How to avoid:**
-- Explicitly flatten/composite onto an opaque background and strip the alpha channel as a distinct, unskippable step in the generator (e.g. Sharp's `.flatten({ background: '#RRGGBB' })` followed by confirming the output has no alpha channel, not just "looks opaque").
-- Keep `scripts/validate-brand.ts`'s existing alpha-channel check and make sure it runs against **every** regenerated icon variant (not just `icon.png` — also check any Android adaptive foreground/monochrome or favicon that Apple/store tooling might independently validate) after the generator refactor lands, before wiring the new production submission steps.
-- Do a real `eas build --platform ios` (not just local generation) at least once with the new assets before the final submission build — icon validation happens at Apple ingestion time via `eas submit`, not at local build time, so a clean local PNG inspection is necessary but not sufficient proof.
-
-**Warning signs:**
-- `scripts/validate-brand.ts` passing locally but `eas submit` failing at Apple's asset-catalog validation step (these are two different validation passes — passing one doesn't guarantee the other).
-- Any change to the SVG→PNG rendering library version, layer-id parsing logic, or background-compositing step in `generate-brand-assets.ts`.
-- Inspecting the PNG with `sips -g hasAlpha icon.png` (macOS) or ImageMagick `identify -format '%A' icon.png` shows `true`/anything other than fully opaque, even if the image visually looks solid.
-
-**Phase to address:**
-The brand-asset regeneration phase (promoting the warm-bold-mark SVG + stable-layer-id generator refactor) — must include an explicit alpha-channel re-verification step, not just visual review, before that phase is considered done.
+**Phase:** P-Engine (distractor function, assertions); P-Wire (keep meta row); backend owns sentence cues.
 
 ---
 
-### Pitfall 3: Stale app icon visible on-device after a genuine asset change ("it didn't work" false alarm)
+### Pitfall 2: Answer leaks in the blank question
+**What goes wrong:** The question is answerable without knowing the conjugation.
+- The sentence itself contains the form (a `before`/`after` that repeats the verb, or an earlier sentence in the same session shows the answer).
+- The English `translation` is shown **before** answering and gives away tense/person ("He was eating" reveals imperfect + 3sg).
+- The translation is shown for blank questions but not standard ones, so presence of the panel pre-answer is a tell.
+- Option order hints: `shuffle([correctAnswer, ...distractors])` is fine, but a stable sort or `choices` built in tier order would leak; a Fisher-Yates with a bad injected random in tests masks bugs.
+- Option length/shape: all distractors from other tenses of the same verb share a stem, and the correct one is the only one with a different suffix pattern; or the correct answer is the only multi-accent form.
+- `key={choice}` plus the correct choice highlighted after lock is fine, but do not pre-highlight anything.
+- Cross-question leak: the same sentence reused, or two sentences for the same verb in one session reveal each other's forms.
 
-**What goes wrong:**
-After regenerating and shipping a new icon via EAS build, the developer or reviewer sees the *old* icon on a physical device's home screen or in TestFlight and concludes the asset pipeline is broken — when the real cause is iOS's own icon/springboard caching, not a build defect.
+**Why it happens:** Teams reuse the post-answer example panel component for the question stem, or show the translation "for helpfulness".
 
-**Why it happens:**
-iOS caches icon/launch-screen assets at the OS level independent of app content; a fresh install over an existing build (same bundle id) doesn't always force a full icon-cache refresh, especially if the build/version number wasn't bumped meaningfully. This is a well-documented Expo/RN community issue distinct from any code bug.
+**Prevention:**
+- Blank stem shows `before + "_____" + after` only. The English translation appears only in the post-answer example panel, never in the stem. Decision to encode in the plan: the translation is post-answer for **both** question types.
+- Validate at parse time that `before + after` does not contain the correct form as a whole token (token-level, Unicode-aware, using `(?<![\p{L}])form(?![\p{L}])` with the `u` flag; `includes()` is useless because 478 of 1,200 backend slots are substrings of other forms of the same verb). Drop that sentence (do not throw) and log nothing; count it for coverage.
+- Dedupe by verb within a session: at most one blank per verb. This also helps coverage diversity.
+- Shuffle after building choices (already done in `buildQuestion`); keep the injected `random` seam for blanks and test that the correct index is roughly uniform over seeded runs.
+- Do not display the post-answer example before lock. The example panel renders only when `lockedChoice !== null`.
 
-**How to avoid:**
-- Always delete-and-reinstall the app (not just "update in place") when visually verifying icon changes on a physical device, and/or fully restart the device once if a stale icon persists after reinstall.
-- Bump `ios.buildNumber` for every new build submitted for visual verification (this repo already does this per its release-identity discipline) — don't rely on `version` alone to force iOS to treat it as a new asset set.
-- Don't treat a stale icon on one already-provisioned test device as proof of a pipeline defect; cross-check against a clean simulator install or a second device before debugging the generator.
+**Detection:** Test that blank stem strings never include `translation`. Test that no blank stem contains the correct token. Chi-square-ish positional check on correct index.
 
-**Warning signs:**
-- Icon "not updating" only on a device that has run several prior builds of this app, but a clean install elsewhere shows the correct icon.
-- Icon mismatch appears only in TestFlight's app list view (which has its own icon-caching quirks) but not in Settings > General > iPhone Storage (which reads the actual bundled asset).
-
-**Phase to address:**
-The visual sign-off step of the brand-asset phase — document the delete-and-reinstall verification protocol explicitly in that phase's plan so it isn't mistaken for a regression during human-verify.
-
----
-
-### Pitfall 4: Pressed-state color visually wins over locked-in correct/incorrect quiz feedback (state-precedence bug)
-
-**What goes wrong:**
-Adding a new `colors.choicePressed` token and wiring it via `Pressable`'s function-form `style` prop can accidentally let the *pressed* visual state override the *locked-answer* success/error visual state if the style-resolution logic doesn't explicitly check "is this choice locked/answered" before applying the pressed-state color. Symptom: tapping-and-holding (or a slow release) on an already-answered (green/red) choice briefly or persistently shows the neutral pressed color instead of — or blended confusingly with — the correct/incorrect color, or a *subsequent* press on a different unanswered choice after an answer is locked shows the pressed color when it should be inert.
-
-**Why it happens:**
-`Pressable`'s `style={({ pressed }) => ...}` callback only knows about the *current gesture's* pressed boolean — it has no inherent awareness of the app's own `lockedChoice`/answered-state. The v0.6 rollout of pressed-state visuals (9 call sites across 5 files, per `PROJECT.md`) already had to solve exactly this precedence problem once for the *existing* `colors.pressed` token on primary buttons; this milestone adds a **second**, semantically-adjacent color (`choicePressed`) into the same answer-choice component that already carries `success`/`error` semantic coloring — two independent conditional-style branches (locked-answer color vs. press color) on the same element is exactly the shape of bug that produces "last-writer-wins" precedence mistakes if the style function's branch order/priority isn't explicit.
-
-**How to avoid:**
-- Style resolution must be a single deterministic priority chain, evaluated in this order and made explicit in code (e.g. a comment or a small named helper, not inline ternary soup): **locked+correct → locked+incorrect → pressed → default**. Locked states must short-circuit before the pressed check is ever consulted.
-- Once a choice is locked (post-answer), it should arguably not even respond to further press-visual feedback at all — confirm whether the choice `Pressable` is disabled (not just visually overridden) after locking, which sidesteps the precedence question entirely rather than requiring correct branch ordering.
-- Add or extend a unit/regression test (this codebase already grep-regression-tests for `onPressIn`/`onPressOut` absence per `PROJECT.md`) that asserts the resolved style for `{ locked: true, correct: true, pressed: true }` and `{ locked: true, correct: false, pressed: true }` combinations still returns the success/error color, not `choicePressed`.
-- Because this is presentational logic inside a `.tsx` screen component (not this codebase's usual framework-free `src/` domain layer), this is exactly the kind of logic worth pulling into a small pure exported function (`resolveChoiceStyle(state)`) so it can be unit-tested without rendering — consistent with this repo's established "pure function, framework-free, injectable" convention.
-
-**Warning signs:**
-- Manual QA only exercises "press once, release, see result" — never tests tap-and-hold on an already-answered choice, or rapid double-tap sequences.
-- The new `choicePressed` styling is added as another `pressed ? colors.choicePressed : ...` ternary branch appended *after* existing locked-state branches without re-reading the full conditional to confirm ordering.
-- No test file changes accompany the `choicePressed` token addition (unlike `tokens.test.ts`'s existing exhaustive palette assertion, a *behavioral* precedence test is a different, easy-to-skip category).
-
-**Phase to address:**
-The quiz press-state color-fix phase — should explicitly include a precedence unit test (or a disabled-after-lock check) as part of its Definition of Done, not just the new token's existence in `tokens.ts`.
+**Phase:** P-Schema (token check on parse), P-Engine (one blank per verb, shuffle), P-Panel (render gating).
 
 ---
 
-### Pitfall 5: App Store screenshots at the wrong device size, with alpha channel, or showing stale UI
+### Pitfall 3: Unicode normalization and string equality
+**What goes wrong:** `selectedAnswer === correctAnswer` (and `resolveChoiceStyle`, `lockedChoice !== question.correctAnswer`) silently fails or succeeds wrongly when strings come from two sources in different normalization forms: the dataset forms (`verbs[].conjugations`) and the sentence's displayed form. Also `falámos` NFD (`a` + U+0301) vs NFC (`á`) renders identically but compares unequal. Also the sentence may carry its own form text, which you may be tempted to compare to the correct answer to locate the highlight span.
 
-**What goes wrong:**
-Apple's App Store Connect requires screenshots sized for specific device classes (as of 2026, effectively just the largest device per family — 6.9" iPhone at 1320×2868, since Apple auto-scales down to populate older/smaller device listings) as PNG or JPEG in sRGB with **no alpha channel**, 1-10 images per required size. Common first-submission mistakes: capturing from a simulator/device size that doesn't match a currently-accepted bucket, screenshots with a transparent status bar/notch artifact carrying an alpha channel, or screenshots captured before the final rebrand landed (showing the old Expo-blue splash or pre-warm-palette UI) and never refreshed.
+**Why it happens:** The project convention forbids normalizing dataset strings ("byte-for-byte"). That is right for dataset forms, but sentences are new text from a different pipeline, and the highlight/locate logic needs a comparison.
 
-**Why it happens:**
-Screenshot capture is usually a late, rushed step, often done from whatever simulator happens to be open rather than the exact required device class, and is easy to treat as "done" once uploaded without re-checking against the current build after later polish changes (like this milestone's own brand/color updates) land afterward.
+**Prevention:**
+- Single source of truth for the answer: the blank's `correctAnswer` is `verb.conjugations[tense][subject]`, exactly as the standard type. The sentence supplies only `before`/`after`; the displayed form is **always** the dataset form inserted between them, never text from the sentence payload. That makes highlight location structural (it is the middle segment) with **no string search and no normalization**.
+- Choices are the dataset strings as-is. Selection compares dataset string to dataset string, so the existing no-normalize convention holds.
+- Do not run `.normalize()` on dataset forms. Where a test needs to prove NFC cleanliness, assert on **sentence** `before`/`after` (`s === s.normalize("NFC")`) at parse time in the Zod schema (`.refine`) and drop non-NFC sentences, rather than mutating them. Normalizing sentence text is acceptable (it is new, not dataset), but dropping is safer and consistent with the "degrade silently" convention.
+- Whitespace: assert `before` ends with a space (or opening punctuation) and `after` begins with space or punctuation; otherwise `before + form + after` may glue words ("Eucomo"). Decide the contract with the backend (does `before` include the trailing space?). Verify against the first real payload.
 
-**How to avoid:**
-- Capture screenshots **after** all brand-asset and press-state-color work is finalized and verified on a real device/build, not before — this milestone changes visible UI (homepage lockup image, choice press colors), so screenshots taken early in the milestone will be stale by submission time.
-- Capture directly from the 6.9" simulator class (or a real device of that class) at the exact required pixel dimensions; do not manually resize/pad screenshots from a different device size, as this is a common source of rejected or auto-flagged submissions.
-- Explicitly verify exported screenshot PNGs have no alpha channel (same check as the icon) before upload — screenshot export tools (simulator screenshot capture, some third-party framing tools) can embed one even though the visual content looks fully opaque.
-- Since this is a simple utility/education app, plain unframed device screenshots of the actual Setup/Quiz/Results screens are lower-risk than heavily marketing-annotated screenshots — reduces chance of "misleading screenshot" review flags (misleading screenshots are called out in current App Store rejection data as a common first-submission trigger).
+**Detection:** Unit test with an NFD `falámos` fixture: schema drops NFD sentences; engine never reads a form out of the sentence payload.
 
-**Warning signs:**
-- Screenshot files still show `#0A7EA4`/Expo-blue or the plain-text homepage title from before this milestone's changes landed.
-- Screenshot dimensions don't exactly match Apple's currently-published required size for the device class selected in App Store Connect (Apple performs pixel-dimension validation on upload).
-
-**Phase to address:**
-The App Store Connect readiness phase — screenshots must be the **last** content-producing step in that phase's plan, sequenced strictly after both the brand-asset and press-state phases are verified complete on a real build.
+**Phase:** P-Schema (NFC refine, spacing contract), P-Engine (answer from dataset only).
 
 ---
 
-### Pitfall 6: Privacy nutrition-label answers don't match what the app's actual feedback flows collect
+### Pitfall 4: Sparse coverage breaks the 5+5 mix or throws InsufficientVerbsError
+**What goes wrong:** Under narrow filters (one tense, `irregular_only`, few verbs with sentences), the pool of triples that have a sentence is smaller than 5. Current `sampleTriples` throws `InsufficientVerbsError(pool.length, count)` when `pool.length < count`. Naively sampling 5 blank triples from the sentence-bearing pool would either throw (breaking quizzes that worked before v1.2, a regression) or produce fewer than 5 blank questions and an unbalanced quiz. Also: a sentence exists for a triple but the 4-option set cannot be built (imperfect/preterite have as few as 4 distinct forms per verb; Pitfall 1 shrinks it further).
 
-**What goes wrong:**
-App Store Connect's privacy questionnaire answers are treated as boilerplate ("we don't collect anything") when the app in fact submits two distinct data flows to a live backend (`POST /feedback` with quiz context, `POST /product-feedback` with free-text messages) — both of which include user-authored free text that could contain personal information, plus implicit technical data (IP address logged by the backend HTTP layer, `appVersion`/`platform`). Mislabeling analytics/diagnostic data as "not collected," or omitting IP-address collection that the backend's HTTP layer inherently logs, is called out as a common mistake in current App Store privacy-label guidance.
+**Why it happens:** The new requirement ("5 standard + 5 blank") is stated as a fixed ratio but data availability is sparse by contract. Treating blank as mandatory couples quiz start to content coverage.
 
-**Why it happens:**
-The mobile app's own code never explicitly collects PII (no accounts, no login — confirmed throughout `PROJECT.md`), which makes it tempting to answer "No data collected." But the nutrition label must reflect the full round-trip including what the **backend** does with submitted data, not just what the client-side code touches — and free-text feedback fields are a common blind spot since users can voluntarily type anything (including identifying info) into "message"/"other" fields.
+**Prevention:**
+- Blank is a **best-effort upgrade**, never a precondition. Algorithm:
+  1. Build the standard pool exactly as today and sample 10 standard triples (preserves existing `InsufficientVerbsError` semantics, so no regression).
+  2. Compute the blank-eligible set: filtered triples that have a valid sentence **and** can form 4 distinct options.
+  3. Choose `k = min(5, eligibleBlankCount)` of the sampled 10 (preferably triples that are already in the sample and eligible; otherwise swap in eligible triples) to convert to blank; the rest stay standard. A quiz is therefore 10 questions, with 0 to 5 blanks, never fewer than 10 total.
+  4. If `sentences` is `undefined` (local fallback, parse failure), `k = 0`, i.e. today's behaviour exactly.
+- Randomise which positions are blank (shuffle the type assignment with the injected `random`), not "first 5 standard then 5 blank".
+- Scoring stays "one point per correct, out of `session.questions.length`" (10). Do not score out of 5+5 separately.
+- The `InsufficientVerbsError` message path stays unchanged; add no new error class unless a caller branches on it.
+- Tell the user nothing about missing blanks (consistent with the silent-fallback ethos). Do not show "only 3 fill-in-the-blank today".
+- Be explicit in requirements that "5 blank" is a target, not a guarantee, and record this as a decision, since a verifier reading "5 standard + 5 blank" literally will flag partial mixes as failures.
 
-**How to avoid:**
-- Answer the privacy questionnaire based on the actual `POST /feedback` and `POST /product-feedback` payload contracts (already fully documented in this repo's `CLAUDE.md`/`PROJECT.md`) — both include free-text `message` fields, which should be disclosed as potentially containing user-provided content, linked to the app's function ("App Functionality"/"Customer Support" category, not "Analytics" or "Third-Party Advertising").
-- Explicitly account for network-layer metadata (IP address is very commonly logged by any HTTP backend, including Render's default request logging) as "Data Used to Track You" or "Other Data" depending on actual backend retention — coordinate with the `portuguese-verb-api` sibling repo to confirm what's actually logged/retained server-side before answering, rather than guessing from the mobile app's code alone.
-- Because there's no login/accounts/analytics SDK in this app, most categories should legitimately be "No" — but the two feedback flows are real, live, user-data-touching paths and must not be blanket-denied just because the rest of the app is offline-first.
+**Detection:** Tests: (a) `sentences` undefined -> 10 standard, same RNG sequence yields same questions as before v1.2 (golden test); (b) 2 eligible blanks -> 2 blank + 8 standard; (c) 100 eligible -> exactly 5 blank; (d) narrow filter with pool < 10 still throws as before.
 
-**Warning signs:**
-- Privacy questionnaire completed by only reading `src/` mobile code, without cross-checking what the backend actually stores/retains from submitted feedback (message text is persisted per `CLAUDE.md`'s "`201` response returns the full persisted row").
-- "Contact Info" or "User Content" categories left at "No" despite `message`/free-text fields existing in both feedback contracts.
-
-**Phase to address:**
-The App Store Connect readiness phase — privacy questionnaire answers should be drafted by directly re-reading the two feedback payload contracts and confirming backend retention behavior with the sibling repo, not filled from memory or assumption.
+**Phase:** P-Engine (primary), P-Test (golden regression test).
 
 ---
 
-## Technical Debt Patterns
+### Pitfall 5: Sentences swapped mid-session by background refresh
+**What goes wrong:** `startQuiz` snapshots `verbs`, `learning`, `source` into the store. If `sentences` is read from `resolveVerbs()` or the module cache at render time (for example in the example panel via a hook), a stale-while-revalidate refresh (`refreshInBackground` when the cache was `local`) can change or add `sentences` after question generation. The quiz would show an example panel for a question that was generated standard-only, or a different sentence than the blank that was displayed.
 
-| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
-|----------|-------------------|-----------------|------------------|
-| Skip pinning Node version in `eas.json`/`.nvmrc` "just this once more" | Saves ~30 min this milestone | 4th recurrence of the exact same build-breaking bug, at the worst possible time (final submission build) | Never — this repo has direct, repeated evidence it always recurs |
-| Manually resize/pad an existing screenshot instead of recapturing at the exact required simulator size | Faster to produce | Apple's dimension validation can reject at upload, or screenshot looks subtly stretched/cropped in review | Never for the primary/first screenshot set; acceptable only for later cosmetic-only re-crops of an already-correct-size source |
-| Answer privacy questionnaire generically ("no data collected") because the app is "mostly offline" | Fast to fill out | Risk of App Review rejection or post-approval compliance issue once reviewers cross-check against the live `/feedback` endpoints | Never — takes minutes to answer correctly given the contracts are already fully documented in this repo |
-| Reuse the existing `colors.pressed` token for the new quiz-choice press state instead of adding `choicePressed` | Fewer new tokens, less code | Conflates a primary-button semantic with an answer-choice semantic; a future primary-button color change would unintentionally recolor quiz-choice press states too | Never — this milestone's own plan already correctly scopes `choicePressed` separately; don't collapse them under time pressure |
+**Prevention:**
+- Add `sentences` to the same snapshot in `startQuiz` and `initialState` (typed default `undefined as Sentences | undefined`, reset by `reset()`), mirroring `learning`.
+- Better: embed what the panel needs **into the question at generation time**. A blank `Question` carries its `sentence: { before, after, translation }`. For standard questions, resolve the example at generation time too (`example?: {...}`) rather than looking it up at render. Then the panel is a pure function of `question` and never touches the cache. This removes the race entirely and also simplifies testing.
+- The panel must not call `resolveVerbs()`. (`OfflinePill` does so only for the setup screen where there is no snapshot; do not copy that pattern.)
+- Where a new field is added to the shared `Question` type, make it optional and discriminate with a `type` field (`"standard" | "fill_in_the_blank"`) defaulting to standard so old fixtures and tests compile.
 
-## Integration Gotchas
+**Detection:** Test that mutating the module cache after `startQuiz` does not change `session` content. Review: grep for `resolveVerbs` imports outside `source.ts`, the store, `OfflinePill`, `_layout`.
 
-| Integration | Common Mistake | Correct Approach |
-|-------------|-----------------|-------------------|
-| EAS Build native image | Assuming EAS build-image Node version matches local dev machine | Read the actual build image's Node version from real build logs and pin `eas.json`'s `node` field + `.nvmrc` to match exactly |
-| Apple App Store Connect asset validation | Trusting local `validate-brand.ts` pass as sufficient proof assets will pass Apple's own ingestion validation | Treat local validation as necessary-but-not-sufficient; only a real `eas submit` (or at minimum a manual Transporter upload) confirms Apple-side acceptance |
-| App Store Connect privacy questionnaire | Answering based only on mobile client code, ignoring backend persistence/logging behavior | Cross-check answers against the sibling `portuguese-verb-api` repo's actual data retention for both feedback endpoints |
-| iOS icon/launch-screen caching | Treating a stale on-device icon after a real asset change as a build-pipeline bug | Delete-and-reinstall (not update-in-place) plus a device restart before concluding the pipeline is broken |
+**Phase:** P-Schema (store snapshot), P-Engine (embed sentence into question).
 
-## UX Pitfalls
+---
 
-| Pitfall | User Impact | Better Approach |
-|---------|-------------|-------------------|
-| Pressed-state color visually reads as "wrong answer" on an unanswered choice (the exact bug this milestone is fixing) | Learner briefly thinks they got it wrong before feedback is even locked in, undermining trust in the scoring feedback | Use a clearly neutral, warm-toned pressed color (`#E7DFDA` per this milestone's plan) visually distinct from both `error`/`success`, and disable further press-visual response once a choice is locked |
-| Homepage lockup image fails to scale gracefully across device widths (new responsive image replacing plain `Text` title) | Cropped/distorted brand image on smaller iPhone SE-class screens | Verify the lockup image component on the smallest supported device width during human-verify, not just a modern large-screen simulator |
+### Pitfall 6: `POST /feedback` contract drift
+**What goes wrong:** Adding a question type tempts adding `questionType` (or `sentence`) to the feedback payload. The backend's Zod schema may be `.strict()` (unverified), in which case unknown keys cause `400` and legitimate reports silently fail with a `validation-error` state. Alternatively, a blank question sends `correctAnswer`/`selectedAnswer` fine but the backend cannot tell it was a blank, so report triage loses context.
 
-## "Looks Done But Isn't" Checklist
+Also `feedbackPayloadSchema` requires `selectedAnswer: z.string().min(1)`. quiz.tsx passes `lockedChoice ?? ""`; that is safe only because the report button is hidden until locked. Do not change that gating.
 
-- [ ] **App icon regeneration:** Passing `scripts/validate-brand.ts` locally is not the same as passing Apple's asset-catalog validation — verify with a real `eas build`/`eas submit` cycle, not just the local script.
-- [ ] **Node version pin:** Adding `.nvmrc` alone is not the same as fixing the drift — the field EAS Build actually reads is `eas.json`'s build-profile `node` field; verify all three locations (`.nvmrc`, `package.json engines`, `eas.json`) agree with the real build image.
-- [ ] **Pressed-state color fix:** Adding the `choicePressed` token to `tokens.ts` (and its palette-completeness test) is not the same as fixing the precedence bug — verify locked-answer states still win over press states with an explicit behavioral test or a disabled-after-lock check.
-- [ ] **Screenshots:** Uploaded screenshots existing in App Store Connect is not the same as them reflecting the shipped build — recapture after all brand/color changes in this milestone are verified on a real build, not earlier in the milestone.
-- [ ] **Privacy nutrition label:** Submitted answers existing is not the same as them being accurate — answers must reflect actual backend persistence of both `/feedback` and `/product-feedback` free-text payloads, not just "no accounts, so no data."
+**Prevention:**
+- Do not add any field to the payload in this milestone (the brief says no `questionType`). `buildFeedbackPayload` and `feedbackPayloadSchema` stay unchanged. Add a test that asserts the payload key set equals the locked eight keys (`message, verb, tense, subject, correctAnswer, selectedAnswer, appVersion, platform`), so drift fails CI.
+- If triage context is needed, put it in the free-text `message` prefix (for example "[fill-in-the-blank] reason...") using the existing builder. Message is free text with only `min(1)`, so it is contract-safe. Decide this with the user; it is optional and low risk.
+- Do not include the sentence text in the payload. `correctAnswer` is still the dataset form, so existing backend validation holds.
+- `tense`/`subject` literals still come from `TENSES`/`SUBJECTS`; blank questions reuse the same triple, so no new enum values.
+- Cross-repo: if later a `questionType` field is wanted, it requires the backend to accept it first (`get_cross_repo_warnings`). Out of scope here.
 
-## Recovery Strategies
+**Detection:** Payload key-set test; contract-fixture test already in `__tests__/contract-fixture.test.ts` should keep passing.
 
-| Pitfall | Recovery Cost | Recovery Steps |
-|---------|-----------------|------------------|
-| 4th lockfile drift discovered mid-EAS-build | LOW | Regenerate `package-lock.json` under the correct pinned Node version, re-push, re-run build — same fix as the prior three times, just costs a build cycle |
-| Icon rejected by Apple for alpha channel at submission time | LOW-MEDIUM | Re-run the generator's flatten/strip-alpha step, re-validate with `sips`/ImageMagick, produce a new build, re-submit — costs a build+submit cycle but no code redesign |
-| Pressed-state precedence bug found in App Review or post-ship | MEDIUM | Requires a genuine logic fix (not just a token tweak) plus a new build/submit cycle; better to catch via the unit test before submission |
-| Privacy label found inaccurate after submission | LOW | Privacy answers can be updated in App Store Connect at any time without a new app binary submission |
-| Screenshots stale after later milestone changes | LOW | Screenshots can be replaced in App Store Connect independently of a binary rebuild, at any time before/after release |
+**Phase:** P-Wire (do not touch payload; add key-set test), P-Test.
 
-## Pitfall-to-Phase Mapping
+---
 
-| Pitfall | Prevention Phase | Verification |
-|---------|-------------------|----------------|
-| 4th Node/lockfile drift recurrence | Early phase, before any dependency-touching brand-generator work | `eas.json` `node` field + `.nvmrc` + `package.json engines` all agree with the real EAS build image's Node version; a real `eas build` succeeds from a freshly-cloned checkout |
-| Icon alpha-channel regression from generator refactor | Brand-asset regeneration phase | `scripts/validate-brand.ts` alpha-channel check passes AND a real `eas build`+`eas submit` (or manual Transporter check) confirms Apple-side acceptance |
-| Stale on-device icon misread as a bug | Brand-asset visual sign-off step | Delete-and-reinstall verification protocol explicitly followed and documented in that phase's human-verify notes |
-| Pressed-state color precedence bug | Quiz press-state color-fix phase | A behavioral test (or disabled-after-lock check) proving locked success/error states beat the new `choicePressed` token in all combinations |
-| Stale/wrong-size/alpha-bearing screenshots | App Store Connect readiness phase, sequenced last | Screenshots captured from the final verified build, at Apple's currently-required pixel dimensions, with no alpha channel |
-| Inaccurate privacy nutrition label | App Store Connect readiness phase | Answers cross-checked directly against both feedback endpoints' actual payload/retention behavior, not filled from memory |
+### Pitfall 7: Treating the example panel as a replacement for the wrong-answer explanation, breaking the flow
+**What goes wrong:** On a wrong answer the screen already shows `ExplanationPanel` between choices and Next. Adding the example panel for **every** answer (correct or wrong) means a wrong answer shows two stacked panels. Common mistakes: both panels push Next off-screen on iPhone SE (4.7-inch, 667pt height); the `Next` button is rendered after content inside a `ScrollView`, so with Dynamic Type at AX sizes the learner must scroll to find Continue; the `opacity: 0` hidden Next button still occupies space, so layout jumps when it appears (existing behaviour, but the added panel makes the jump bigger); ScrollView does not auto-scroll to the revealed panel, so the new content is below the fold and learners miss it.
+
+**Prevention:**
+- Order after lock: example panel first (it is the primary new value and applies to all answers), then the explanation (wrong only), then Next. Or merge both into one container with two sections so spacing is consistent.
+- Make Next reachable: either pin Next outside the `ScrollView` (footer with `insets.bottom` padding) or `scrollToEnd`/`scrollTo` the panel when `lockedChoice` changes using a ref in an event handler (not render; React Compiler rule, Pitfall 10). A pinned footer is the more robust fix and removes the `opacity: 0` placeholder jump.
+- All text must scale: do not set fixed `height` on panels; use `minHeight`. Do not set `numberOfLines` on the sentence or translation. Do not disable `allowFontScaling`. Keep `maxFontSizeMultiplier` unset on the sentence (it is learning content), but consider capping chrome (pill, progress) at about 1.3 so the sentence has room.
+- Long translations wrap; test with the longest backend sentence at the largest accessibility size.
+- Manual test matrix: iPhone SE (3rd gen) simulator at default and at the largest accessibility text size, wrong-answer state on a blank question with the longest sentence. Check that Next and the content are reachable by scrolling and that nothing is clipped.
+- Behaviour when `sentence` is missing for a standard question: render **nothing** (no empty panel, no placeholder text), exactly like `explanation && ...`.
+
+**Detection:** Visual regression is manual (no testing-library). Add a checklist item to the phase verification.
+
+**Phase:** P-Panel (layout), P-Wire (Next placement).
+
+---
+
+## Moderate Pitfalls
+
+### Pitfall 8: Highlight conveyed by colour only, and nested `Text` accessibility
+**What goes wrong:** The highlighted form is bold/coloured only. Colour-blind users or the "differentiate without colour" setting lose it. Also, nesting `<Text>` for the highlight span: VoiceOver reads nested Text as one element (good) but styling leaks (inherited `fontWeight`/colour) and an `onPress` on a nested span changes semantics. A `backgroundColor` on nested Text renders per-line fragments and ignores `borderRadius` on iOS.
+
+**Prevention:**
+- Use at least two cues: `fontWeight` bold **and** underline (`textDecorationLine: "underline"`) in addition to a token colour. Define a `highlight` style in `src/theme/tokens.ts` (and update `src/theme/tokens.test.ts` deliberately; no inline hex).
+- Structure: one outer `Text` (the sentence) containing `before`, a nested `Text` for the form, and `after` as plain strings. Do not make three sibling Texts in a row `View` (it breaks wrapping and reading order).
+- Give the outer `Text` an explicit `accessibilityLabel` that spells the full sentence and says which part: for example "Example: Eu falo português. The verb form is falo." Otherwise VoiceOver reads it fine but gives no indication of which word is the answer. Keep the label built by a pure function (`buildExampleA11yLabel`) so it is unit-testable.
+- Check that the translation is a separate `Text` so VoiceOver can move between Portuguese and English; set `accessibilityLanguage` (iOS prop on Text, `"pt-PT"` for the Portuguese sentence, `"en"` for the translation) so VoiceOver uses the correct voice. Without it, VoiceOver reads Portuguese with the English voice, which is unintelligible. (RN supports `accessibilityLanguage` on iOS; confirm in docs for RN 0.86 before relying on it, MEDIUM-LOW confidence.)
+- Do not use pure color for choice feedback either; existing `resolveChoiceStyle` already relies on colour for correct/wrong. If choices are touched, consider adding a text/icon cue ("Correct"/"Your answer"), but that is a separate improvement, flagged only.
+
+**Phase:** P-Panel.
+
+---
+
+### Pitfall 9: VoiceOver reads the blank as "underscore underscore"
+**What goes wrong:** The blank stem `Eu _____ português.` is read as "Eu underscore underscore underscore underscore underscore português" (or silently skipped, depending on punctuation settings).
+
+**Prevention:**
+- Render the visual blank with underscores or an underlined placeholder, but set `accessibilityLabel` on the stem `Text` to a natural form: "Eu, blank, português." Use the word "blank" with commas for pauses. Build it from `before` + ", blank, " + `after` via a pure helper (`buildBlankA11yLabel`) and unit-test it.
+- Prefer rendering the blank as an inline nested `Text` with a fixed-length underline or a few non-breaking underscores, and mark the nested part `accessible={false}`/rely on the parent label. Verify on a real device with VoiceOver; the simulator Accessibility Inspector is a fallback. This is untestable in Jest; add to the manual checklist.
+- After locking, update the label to the completed sentence so VoiceOver users hear the result; the post-answer panel gets focus announcements via `AccessibilityInfo.announceForAccessibility` (call from the event handler that locks the answer, not in render).
+- Choices are `Pressable`s with no `accessibilityRole` today (CONVENTIONS flags a11y as sparse). Add `accessibilityRole="button"` and `accessibilityState={{ selected, disabled }}` to choices while editing this block, since blank questions rely on them more.
+
+**Phase:** P-Panel (labels), P-Test (pure label helpers), manual device check in verification.
+
+---
+
+### Pitfall 10: React Compiler rule violations in new UI code
+**What goes wrong:** React Compiler (`experiments.reactCompiler: true`) lints refs read/written during render and mutation of props/state. New code for scroll-to-panel or "did the answer just lock" commonly does `ref.current.scrollTo(...)` during render, or `useRef` to track previous `lockedChoice`. The repo already documents this in `ReportFeedbackModal`.
+
+**Prevention:**
+- Do scroll side effects in the event handler that calls `selectAnswer`, or in `useEffect` keyed by `lockedChoice`, never in render.
+- "Adjust state when a prop changes" pattern with `useState`, not `useRef`, if prior value tracking is needed.
+- Build derived structures (segments of the sentence, a11y labels, highlight spans) with pure functions in `src/quiz/` or `src/learning/` and call them in render; do not mutate arrays (`choices.sort()` mutates; use the copy-returning `shuffle`).
+- Do not memoize manually with `useMemo` "for performance"; the compiler does it. Keep `npm run lint` clean; do not add `eslint-disable` without a comment.
+- The existing `beforeRemove` effect already has a disable; do not extend it to new effects.
+
+**Phase:** P-Panel / P-Wire; enforced by lint in P-Test.
+
+---
+
+### Pitfall 11: Scoring and share regressions
+**What goes wrong:**
+- `score(session, answers)` assumes each answer string compares to `questions[i].correctAnswer`. If blank questions store a different shape (index instead of string, or an object), scoring and `resolveChoiceStyle` break. If `answers` ever holds the displayed sentence, equality fails.
+- `buildShareMessage` likely says "X/10" and lists tenses; adding "fill-in-the-blank" wording, or per-type breakdowns, risks changing a tested string. Equal scoring is a requirement: no weighting.
+- Results page "Try Again" calls `startQuiz(filters)`; the new `sentences` snapshot must be re-read there (it goes through the same store action, so fine) but the previous session's blank assignment must not persist.
+- `key={choice}` assumes unique choices; blank must guarantee 4 distinct strings (Pitfall 1), or React key collisions cause duplicate/missing rows.
+
+**Prevention:**
+- Keep `answers: (string | null)[]` storing the chosen dataset string for both types. Keep `Question.choices: string[]` and `correctAnswer: string`. Add only optional fields (`type`, `sentence`).
+- Do not change `buildShareMessage` output in this milestone. Add a test pinning the existing output for a mixed session to prove it is unchanged.
+- Golden test: scoring a session with 5 blank + 5 standard answered all-correct yields 10/10; with all blank wrong yields 5/10.
+
+**Phase:** P-Wire, P-Test.
+
+---
+
+### Pitfall 12: Schema strictness and parse failure behaviour for `sentences`
+**What goes wrong:** One malformed entry makes the whole `sentences` block fail Zod parsing and silently removes all example sentences (or, worse, makes `fetchRemoteVerbs` throw and drops the whole remote dataset to local fallback, regressing v1.1 behaviour). Conversely, parsing with an overly strict schema (`.strict()`) breaks when the backend adds fields (`id`, `reviewed`, `register`). Also, deep nested `z.record(z.record(z.record(...)))` keyed by enum strings gives `Partial` typing and `noUncheckedIndexedAccess` forces `?.` everywhere.
+
+**Prevention:**
+- Mirror the `learning` convention: `SentencesSchema.safeParse(payload.sentences)`; on failure `sentences` is `undefined`; never fail the verb dataset.
+- Prefer per-entry leniency: parse the container as `z.record(z.string(), z.unknown())`, then `safeParse` each leaf and drop invalid leaves, so one bad sentence loses one sentence, not all. Keep unknown extra keys allowed (Zod 4 default strips; do not use `.strict()`).
+- Leaf rules: `before`, `after`: strings (empty `before` is valid for sentence-initial blank; `after` may be `"."`); `translation`: non-empty string; NFC check (Pitfall 3).
+- Use a lookup helper `getSentence(sentences, verb, tense, subject): Sentence | undefined` as the only access path; all `undefined` handling lives there.
+- Keep the schema in `src/sentences/schema.ts` + `types.ts` (single-word folder, per conventions) with `z.infer` types.
+- Unknown tense/subject keys in the payload are ignored, not errors.
+
+**Detection:** Tests: block with one bad leaf keeps others; `sentences` missing, `null`, or `[]` -> `undefined`; extra keys tolerated.
+
+**Phase:** P-Schema.
+
+---
+
+### Pitfall 13: Test seams without testing-library
+**What goes wrong:** New logic gets embedded in `app/quiz.tsx` (inline ternaries for panel text, a11y label strings, blank rendering) and cannot be tested; or tests mock modules instead of using injection; or tests depend on `Math.random`.
+
+**Prevention:**
+- Extract pure functions into framework-free modules, one test file per module in `__tests__/`: `quiz-blank.test.ts` (`buildBlankQuestion`, `pickBlankDistractors`, mixing/assignment), `sentences-schema.test.ts`, `sentences-lookup.test.ts`, `quiz-example.test.ts` (`buildSentenceSegments` returning `{ before, form, after }` and a11y label helpers).
+- Follow the injection convention: `generate(options, random = Math.random, verbs = localVerbs, sentences?: Sentences)` as a trailing parameter so existing 3-arg tests still pass. Do not reorder parameters.
+- Panel component takes already-computed props (`segments`, `translation`) so it has no logic to test; keep rendering code trivial.
+- Fixture: add a small `__tests__/fixtures/content-verbs-v1.2.sample.json` with a `sentences` block copied from the real backend response (contract fixture, as v0.4 did) so schema drift fails CI.
+- Deterministic RNG helper already exists in `quiz-random`/`quiz-engine` tests; reuse it. Include a seeded-property loop (1,000 iterations) for the invariants in Pitfalls 1, 2, 4.
+- Add a `src/theme/tokens.test.ts` update for any new token.
+- Components cannot be rendered in Jest here; verification of layout, VoiceOver, Dynamic Type is a manual device checklist item per phase.
+
+**Phase:** P-Test (and test files authored alongside each earlier phase).
+
+---
+
+## Minor Pitfalls
+
+### Pitfall 14: `Question` type widening breaks existing call sites
+**What goes wrong:** Making `Question` a discriminated union forces every consumer (`choiceStyle`, `labels`, `explain.selectExplanation`, share) to narrow. TypeScript strict errors cascade.
+**Prevention:** Single `Question` interface with `type?: "standard" | "fill_in_the_blank"` and `sentence?: Sentence`; add a tiny `isBlank(q)` helper. Revisit a true union only if a third type arrives.
+**Phase:** P-Engine.
+
+### Pitfall 15: Explanation logic mismatch on blank questions
+**What goes wrong:** `selectExplanation(currentVerb, lockedChoice, question, learning)` classifies the wrong form relative to the correct one using `formIndex`. It works the same for blank because choices are dataset forms, but if blank distractors come from other verbs (Tier 3) the classifier may return `undefined` or a misleading template.
+**Prevention:** Run the existing explain tests with blank-generated questions; prefer same-verb distractors (Pitfall 1) which the classifier handles.
+**Phase:** P-Engine / P-Test.
+
+### Pitfall 16: Offline pill semantics
+**What goes wrong:** Learners on local fallback never see example sentences and the `OfflinePill` ("Using saved content") reads as the only explanation. Do not add a second banner. Keep the pill text unchanged; its meaning now implicitly includes "no examples".
+**Prevention:** No new UI for the offline case. Optionally update the pill's accessibility hint only if the user asks.
+**Phase:** P-Wire (do nothing, record as a decision).
+
+### Pitfall 17: Latency/size of the `/content/verbs` payload
+**What goes wrong:** The `sentences` block can add significant bytes (backend estimate: up to 1,200 slots), pushing the 15 s `TIMEOUT_MS` budget on slow networks and causing local fallback more often, which silently removes both features and `learning`.
+**Prevention:** Measure the real payload size and time on throttled network once the backend ships it; if size is large, flag to the backend (ETag/gzip) rather than raising `TIMEOUT_MS`. Do not parse the block synchronously on the JS thread in a way that blocks the first render: parsing happens inside `resolve()` before the quiz starts, which is acceptable at this size, but time it with `console`-free measurement in a dev script such as `scripts/preflight.ts`.
+**Phase:** P-Schema (measure), backend coordination.
+
+### Pitfall 18: Duplicate-key and layout of long choices
+**What goes wrong:** Option strings like `comeríamos`/`falaríamos` are fine, but at AX Dynamic Type sizes a 44pt `minHeight` choice with `justifyContent: center` clips if `height` were fixed. It is `minHeight`, so it grows; keep it that way when restyling choices for blank questions.
+**Prevention:** No fixed heights in new styles.
+**Phase:** P-Panel.
+
+---
+
+## Phase-Specific Warnings
+
+| Phase Topic | Likely Pitfall | Mitigation |
+|-------------|----------------|------------|
+| P-Schema: sentences schema + parse | One bad leaf kills all sentences; strict schema breaks on new backend keys; NFD text; missing space contract | Per-leaf `safeParse`, tolerant of extra keys, NFC refine, confirm spacing with first real payload, contract fixture |
+| P-Schema: store snapshot | Sentences read live from cache; refresh swaps content mid-quiz | Snapshot in `startQuiz`, embed sentence into `Question` at generation, panel never calls `resolveVerbs` |
+| P-Engine: blank generation | Duplicate/ambiguous options; reuse of `pickDistractors` Tier 2/3; leak via sentence containing form | Dedicated distractor fn, same-tense-first, 4-distinct assertion, token-level leak check, one blank per verb |
+| P-Engine: 5+5 mixing | `InsufficientVerbsError` regression or fewer than 5 blanks | Standard sampling untouched; `k = min(5, eligible)`; random type positions; golden test with `sentences` undefined |
+| P-Panel: example panel + highlight | Colour-only highlight; panel stacking on SE; Dynamic Type clipping | Bold + underline + token colour; fixed Next footer or auto-scroll via handler; `minHeight` only; device matrix |
+| P-Panel: a11y | "underscore underscore"; wrong TTS language; unlabeled highlight | Pure a11y label helpers, `accessibilityLanguage`, announce on lock; manual VoiceOver pass |
+| P-Wire: quiz screen | Translation shown pre-answer; payload gets new field; Next off-screen | Gate panel on `lockedChoice`; payload key-set test; layout checklist |
+| P-Wire: results/share | Scoring/share string drift | Pin share output; all-correct/all-wrong golden tests |
+| P-Test: verification | No component tests; layout/a11y unverified | Pure-function extraction, fixtures, seeded property loops, manual device checklist (SE + largest text + VoiceOver) |
+| Backend (cross-repo, out of scope here) | Cue lexicon ambiguity, BR leakage in sentences | Owned by backend research; mobile compensates by showing tense/subject and offering Report |
+
+## Open items needing confirmation
+- Does `before` include trailing space and `after` leading punctuation/space? (affects Pitfall 3 and rendering). Verify on first real payload.
+- Is backend `POST /feedback` strict about unknown keys? (LOW; we avoid the question by sending nothing new.)
+- Should blank be shown the tense/subject meta row? Recommended yes (Pitfall 1), but this is a product decision to confirm with the user.
+- RN 0.86 support and behaviour of `accessibilityLanguage` on `Text`; verify in docs/device.
+- Real payload size for `sentences` against the 15 s budget.
 
 ## Sources
-
-- [ERROR ITMS-90717: "Invalid App Store Icon" — expo/expo#1086](https://github.com/expo/expo/issues/1086)
-- [ITMS-90717 fix discussion — Medium](https://medium.com/@barretopetros/error-itms-90717-invalid-app-store-icon-df2216956d32)
-- [Configure EAS Build with eas.json — Expo Documentation](https://docs.expo.dev/build/eas-json/) (build-profile `node` field)
-- [App icon incorrect in TestFlight — expo/expo#11925](https://github.com/expo/expo/issues/11925)
-- [iOS: Why Old Launch Screen & App Icon Persist After TestFlight Update](https://www.codestudy.net/blog/ios-keeping-old-launch-screen-and-app-icon-after-update/)
-- [App Store Screenshot Sizes & Guidelines 2026 — MobileAction](https://www.mobileaction.co/guide/app-screenshot-sizes-and-guidelines-for-the-app-store/)
-- [App Store Rejection Reasons in 2026 — QAwerk](https://qawerk.com/blog/app-store-rejection-reasons/)
-- [Why Apps Get Rejected by the App Store in 2026 — Syngrid](https://syngrid.com/why-apps-get-rejected-by-the-app-store-in-2026/)
-- [App Privacy Details (Nutrition Labels) — Apple Developer](https://developer.apple.com/app-store/app-privacy-details/)
-- [Submitting App Privacy Details to the App Store — Singular Help Center](https://support.singular.net/hc/en-us/articles/360053160271-Submitting-App-Privacy-Details-Nutrition-Labels-to-the-App-Store)
-- [React Native `Pressable` docs](https://reactnative.dev/docs/pressable) (pressed-state callback semantics)
-- This repo's own incident history: `.planning/PROJECT.md` Key Decisions table (Phase 20/24/29 lockfile drift, Phase 20/21/24 slug/identity resolution, v0.6 alpha-channel/pressed-state precedent)
-
----
-*Pitfalls research for: adding brand-asset finalization + press-state color fix + first full App Store submission to an existing shipped Expo/EAS app*
-*Researched: 2026-08-16*
+- `/Users/avi/portuguese-verb/portuguese-verb-mobile/src/quiz/engine.ts` (distractor tiers, `sampleTriples` throw behaviour) (HIGH)
+- `/Users/avi/portuguese-verb/portuguese-verb-mobile/app/quiz.tsx` (screen structure, hidden Next, report gating, `key={choice}`) (HIGH)
+- `/Users/avi/portuguese-verb/portuguese-verb-mobile/src/feedback/schema.ts` (locked 8-field payload) (HIGH)
+- `/Users/avi/portuguese-verb/portuguese-verb-mobile/.planning/codebase/CONVENTIONS.md`, `ARCHITECTURE.md` (no-normalize rule, snapshot pattern, React Compiler rules, test conventions) (HIGH)
+- `/Users/avi/portuguese-verb/portuguese-verb-backend/.planning/research/PITFALLS.md` (tie statistics, cue lexicons, cloze ambiguity, ties of 544/1,200 slots) (MEDIUM-HIGH, measured by the backend researcher)
+- Portuguese grammar knowledge for PT-PT forms and ties (MEDIUM, not re-verified this session)
+- React Native / iOS accessibility and Dynamic Type behaviour from general knowledge (MEDIUM-LOW, not re-verified this session)

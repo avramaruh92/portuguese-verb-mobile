@@ -1,149 +1,137 @@
-# Feature Research
+# Feature Landscape
 
-**Domain:** Apple App Store Connect submission readiness for a small, no-login, no-analytics Expo/RN education app (going from internal TestFlight to public App Store release)
-**Researched:** 2026-08-16
-**Confidence:** MEDIUM (Apple's process is well-documented but the specific 2026 age-rating/SDK deadline changes are recent and should be spot-checked live in App Store Connect at execution time)
+**Domain:** Language-learning quiz feedback (example sentences, fill-in-the-blank multiple choice) for an A1-A2 European Portuguese verb app
+**Milestone:** v1.2 Quiz Learning Improvements (mobile front end only)
+**Researched:** 2026-11-04
+**Confidence:** MEDIUM overall. Competitor behaviour (Duolingo, Babbel, Conjuguemos, Memrise, Busuu) comes from established product patterns in training knowledge and was not re-verified against live apps this session, so treat it as LOW-MEDIUM. Codebase dependencies were verified by reading `app/quiz.tsx`, `src/quiz/engine.ts` and PROJECT.md (HIGH).
 
-## Feature Landscape
+## How competitors behave (pattern summary)
 
-### Table Stakes (Apple Requires These — Non-Negotiable for Submission)
+| App | Fill-in-blank form | Post-answer feedback | Takeaway for Lafa |
+|-----|--------------------|----------------------|-------------------|
+| Duolingo | "Complete the sentence": sentence with a gap plus tappable options. Chosen option drops into the gap. | Persistent bottom banner (green/red) with "Correct solution", an optional tap-for-translation, and a Continue button. Check is a separate step. | Banner plus one primary Continue is the expected rhythm. The completed sentence is the reinforcement. |
+| Babbel | Gap-fill, mostly typed, with a multiple-choice variant. Sentence is always a full, natural dialogue line. | Full sentence shown filled, with the translation. Wrong answers show the correct form in place. | Full sentence plus translation after the answer. Context carries the learning. |
+| Conjuguemos | Typed conjugation drills, with pronoun and infinitive as the prompt. | Immediate correct/incorrect, correct form shown. Little sentence context. | Pure drill. Lafa's example sentence is the differentiator over this. |
+| Memrise | Multiple choice and type-in; native-speaker clip and example. | Shows the word in an example with translation after the answer. | Translation and example after the answer, not before. |
+| Busuu | Gap-fill multiple choice and typed. | Correct sentence shown, red/green state, short grammar tip link. | Short tip next to the sentence, which mirrors the existing `ExplanationPanel`. |
 
-| Feature | Why Expected | Complexity | Notes |
-|---------|--------------|------------|-------|
-| App Store Connect listing metadata: name, subtitle (30 char), promotional text, description, keywords (100 char, comma-separated) | Apple rejects/blocks submission without a complete listing; keywords drive ASO discoverability | LOW | Pure copywriting — no code changes. Lafa's name is already locked (`app.json` `expo.name: "Lafa"`); subtitle/keywords/description are net-new copy work, not implementation |
-| Primary category (+ optional secondary) | Required field, affects where app surfaces in Store browsing/charts | LOW | "Education" is the obvious primary category for a verb-conjugation quiz app; "Reference" or a language-specific secondary category could be considered but is optional |
-| Support URL (must be a live, reachable page) | Apple validates the URL resolves; users need a way to reach the developer | LOW-MEDIUM | No existing marketing site in this repo — needs a minimal static page (could be a single GitHub Pages / Vercel page, or even a simple hosted markdown-to-HTML page) with contact info or a form. This is new infrastructure, not just copy |
-| Privacy Policy URL (must be live and accurate) | Legally required by Apple for every app, regardless of data collected; must match the App Privacy label answers | LOW-MEDIUM | Same infra gap as Support URL — needs a real hosted page. Content itself is simple given the app's minimal data footprint (no accounts, only free-text feedback submitted to the backend) but still needs drafting + hosting |
-| App Privacy "nutrition label" questionnaire (App Store Connect → App Privacy section) | Mandatory per-app declaration of what data types are collected/linked/used to track; must be re-attested on every listing/major update | LOW-MEDIUM | For this app the honest answer set is narrow: the only data leaving the device is free-text feedback content (`message` field on both `POST /feedback` and `POST /product-feedback`) plus contextual quiz metadata (verb/tense/subject/answers) — this is "User Content" (or "Other User Content"), not linked to an identity, not used for tracking, no third-party SDKs collect anything. Likely resolves to "Data Not Linked to You" for the feedback text, or possibly "Data Not Collected" if the team decides feedback text doesn't count as identifying — needs a deliberate per-field walk-through, not a rubber-stamp "No data collected" |
-| Age rating questionnaire (Apple's 2026-overhauled system: 4+, 9+, 13+, 16+, 18+ — replaces the old 12+/17+ tiers) | Mandatory; blocks submission if incomplete (Apple enforced completion for all developers by 2026-01-31) | LOW | For a verb-quiz education app with no user-generated public content, no ads, no web browser access, this should land at 4+. Must walk the actual questionnaire (now includes new mandatory questions on in-app controls/capabilities) rather than assuming the old rating carries over |
-| iPhone screenshots (2026 minimum: one 6.9-inch iPhone set, 1320×2868px, up to 10 images) | Apple requires at least one device-size screenshot set before submission is possible | MEDIUM | No existing screenshot pipeline in this repo (`eas.json`/EAS Submit does **not** generate or upload screenshots — confirmed: EAS Submit only uploads the binary). Needs a manual or lightly-scripted capture pass (Simulator screenshots of the 3 branded screens: Setup, Quiz, Results) sized/cropped to Apple's exact pixel dimensions, alpha-free. 1-10 images requested by the milestone; 3-5 covering the core loop is likely sufficient for a first release |
-| iPad screenshots — conditionally required | Only required if the app is marked as supporting iPad (`ios.supportsTablet`) | LOW (if avoidable) | **Verify `app.json`'s `ios.supportsTablet` setting first** — it is currently absent from `app.json`, and Expo's default is `false` (iPhone-only) as of recent SDKs, which would make iPad screenshots unnecessary. If it resolves to iPad-supporting, budget for a second screenshot set at iPad Pro 13" dimensions (2064×2752px) |
-| App Review "Notes" field | Not strictly required by Apple, but strongly reduces review friction/rejection risk for atypical apps (no login, free content) | LOW | Should explicitly state: no account/login exists by design, all content is immediately accessible with no gating, the only network calls are quiz-content fetch (`GET /content/verbs`, silently falls back to bundled data) and two feedback-submission POSTs — pre-empts a reviewer flagging "can't find how to sign in" or assuming a hidden paywall |
-| Export compliance declaration | Already answered in `app.json` (`ITSAppUsesNonExemptEncryption: false`) — re-confirmed at each submission | LOW | Already locked from v0.5; no new work, just re-verify it still holds (no new crypto usage added by v1.0's scope) |
-| Production build via `eas build --profile production` + `eas submit` | Only path from source to a reviewable App Store Connect build | LOW-MEDIUM | Direct reuse of the v0.5-proven pipeline (`eas.json` production profile, `ascAppId` already set) — this milestone's risk here is low since the pipeline already succeeded once for TestFlight; the delta is submitting *for App Review* rather than internal TestFlight-only, and manually flipping the build for public release in App Store Connect once approved |
-| Version/build number bump for the new submission | Apple requires a build number higher than any previously uploaded build for the same version | LOW | `eas.json`'s `autoIncrement: true` on the production profile already handles this automatically; `app.json` `version` may need a bump to `1.0.0`→ confirm it's still first-release-appropriate (it already reads `1.0.0`) |
+Common ground (MEDIUM): the translation is withheld until after the answer, the correct sentence appears whether or not the learner was right, and one clear Continue action ends the question. Duolingo and Busuu keep the correction and the tip visually separate. None of them put the tip above the corrected sentence.
 
-### Differentiators (Worth Doing Well, Not Strictly Required)
+## Table Stakes
+
+| Feature | Why Expected | Complexity | Notes / Dependencies |
+|---------|--------------|------------|----------------------|
+| Example sentence after every answer (correct and wrong), PT-PT, English translation under it | Core of the milestone. Every competitor shows the answered sentence. | Med | Needs `sentences` parsed, Zod-validated and snapshotted at `startQuiz` (same path as `learning` in `src/dataset/remote.ts` and `useQuizStore`). Rendering gate is `lockedChoice !== null`, as the Next button already is. |
+| Correct form highlighted in the sentence, not by color alone | Accessibility, and explicit in the PRD. | Low | Combine bold, underline and background tint (`colors.success` soft), and expose it in the accessibility label. Sentence = `before + form + after`. |
+| On wrong answer, the correct conjugation stated explicitly | Duolingo "Correct solution" pattern. | Low | A "Correct: falo" line inside the same panel. The highlighted form in the sentence is not enough for a quick scan. |
+| Shared feedback layout for both question types | Avoids two divergent post-answer UIs. | Med | Extract from `app/quiz.tsx`: result state, sentence panel, optional `ExplanationPanel`, Continue. |
+| `fill_in_the_blank` question: sentence with a visible blank, verb infinitive plus tense label as the hint, 4 choices, 1 correct | The feature itself. | Med | Add a `kind` discriminator to `Question` in `src/quiz/types.ts`. Reuse `pickDistractors` (it already returns same-verb distractors, deduped and with the correct answer excluded). |
+| After answering a blank: the blank is replaced by the form (highlighted), translation shown, correct/incorrect state, Continue | Standard (Duolingo/Babbel). | Low | Same sentence component in "completed" mode. |
+| 5 standard + 5 blank, order randomised, same filters, equal scoring | PRD. | Med | Change in `generate()` in `src/quiz/engine.ts`. `score()` is unchanged because it only compares answers to `correctAnswer`. |
+| Missing or offline sentences: standard-only quiz and no example panel, silently | Decided at kickoff, and consistent with `learning` fail-closed. | Low | `sentences` undefined means 10 standard questions. No new error UI. |
+| Per-slot graceful degradation: a standard question whose triple has no sentence shows no panel and leaves no layout hole | Partial coverage is realistic. | Low | Fail closed in the resolver, like `selectExplanation`. |
+| Blank usable with Dynamic Type and VoiceOver, wrapping on small iPhones | PRD. | Med | See Accessibility below. |
+| Choices keep a 44pt minimum and gain `accessibilityRole="button"` plus a label | CONVENTIONS.md asks for it. Choices currently have none. | Low | Applies to both types. |
+
+## Differentiators
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| Warm Bold Mark brand asset finalization (icon + homepage lockup) as the canonical source | A cohesive, polished icon + in-app lockup meaningfully affects App Store conversion (icon is the first thing a browsing user sees) and in-app first impression | MEDIUM | Already scoped in this milestone: promote `assets/brand/candidates/lafa-icon-warm-bold.svg` to canonical, rewrite `scripts/generate-brand-assets.ts` to use stable SVG layer ids (replacing brittle fill-count parsing — a real robustness improvement, not just cosmetic), and add the new `lafa-homepage-lockup.svg` → PNG generation target |
-| Screenshot captions/marketing treatment (not just raw simulator captures) | Apple Store screenshots with captions/context convert meaningfully better than bare screenshots, per general ASO guidance | LOW-MEDIUM | Given the milestone's stated scope (1-10 "alpha-free" screenshots, not "designed marketing screenshots"), plain captioned device-frame screenshots are proportionate; a full Fastlane `frameit` + branded-background pipeline is likely over-engineering for a first release with no growth/marketing budget behind it |
-| `choicePressed` quiz-answer press-state color fix | Fixes a real (if minor) UX misread — users could interpret the pressed-but-unsubmitted state as "wrong answer" | LOW | Small, isolated token addition (`colors.choicePressed = "#E7DFDA"`) scoped only to quiz answer options; low risk given the codebase's existing token-driven styling convention |
-| `validate-brand.ts` extended to cover the new warm-source + homepage lockup outputs | Keeps the existing regression-gate pattern (established v0.6) consistent as new asset outputs are added | LOW-MEDIUM | Direct extension of an existing, proven script — same shape as prior checks (dimensions, alpha, forbidden hex, generator hygiene) |
+| Per-entry lenient sentence validation (drop a bad entry, keep the rest) | One malformed sentence out of 1,200 does not disable the whole feature. | Low-Med | This departs from the whole-block fail-closed convention for `learning`. Recommend: validate the block envelope strictly (`version: 1`), validate entries individually, and drop failures. Decide in the requirements step. |
+| Blank filled in place on tap (the chosen option appears in the gap before it is locked) | Duolingo-like feel. | Low | Not needed, because the selection locks immediately. Only do it if the sentence component is reused anyway. |
+| Include the sentence in the "Report a problem" message text | Lets the backend author trace a bad sentence. The locked payload has no `sentence` field, but `message` is free text. | Low | Must not change the locked `POST /feedback` enums or fields. Defer unless it is cheap. |
+| Auto-scroll to Continue after answering | The sentence panel plus `ExplanationPanel` pushes Continue below the fold on small iPhones. | Low-Med | Otherwise pin Continue as a footer. |
+| VoiceOver announcement of the result ("Correct" or "Incorrect, the answer is falo") | Color-independent feedback. | Low | `AccessibilityInfo.announceForAccessibility`. |
 
-### Anti-Features (Would Add Scope Without Real Value Here)
+## Anti-Features
 
-| Feature | Why It Might Seem Needed | Why Problematic for This Milestone | Alternative |
-|---------|---------------------------|--------------------------------------|-------------|
-| Fastlane `snapshot` + `frameit` automated screenshot pipeline | "Automate everything" instinct; common in larger app teams | Real setup/maintenance cost (Ruby toolchain, Fastfile, Framefile.json, simulator automation) for a 1-3 screen app that will rarely need re-shooting; the milestone only needs 1-10 static screenshots once | Manual/lightly-scripted Simulator screenshot capture (`xcrun simctl` or Expo's `expo run:ios` on a fixed device + manual crop/export) — one-time effort, revisit only if screenshots need frequent refreshes later |
-| Full marketing website / blog for support+privacy URLs | Feels like "doing it properly" | Disproportionate to a free, no-account education app; a marketing site is a whole separate project | A single static page (even a GitHub Pages markdown render or a one-file Vercel/Netlify deploy) satisfying both the Support URL and Privacy Policy URL requirements is sufficient and matches the app's minimal-infrastructure philosophy elsewhere (no backend DB access, no auth) |
-| External TestFlight Beta App Review before public submission | Feels like a safer staged rollout | Explicitly deferred in v0.5's Out of Scope with the same rationale (~24-48h extra review delay, unpredictable timeline) — re-litigating this now would reopen a decision already made twice | Go straight from internal-only TestFlight (already proven in v0.5) to the real public App Review submission; the milestone's own scope statement confirms this ("not just TestFlight") |
-| iPad-optimized layouts/screenshots | "Might as well support iPad since Expo makes it easy" | Adds a whole additional QA/screenshot surface for a milestone that's explicitly about brand polish + submission, not new platform support; app has never been iPad-tested | Confirm/lock `ios.supportsTablet: false` explicitly in `app.json` (currently unset/ambiguous) so Apple's screenshot requirements and review scope stay iPhone-only, matching "iOS-first" framing in CLAUDE.md |
-| Collecting analytics/crash reporting SDK ahead of submission "to see how the launch goes" | Reasonable growth instinct | Would immediately complicate the privacy nutrition label (introduces "Data Linked to You" / tracking questions), directly contradicts the existing "no analytics SDKs, no ads, no tracking" premise this milestone's research question explicitly assumes, and is out of scope for a brand+submission milestone | Ship with the current zero-analytics footprint; revisit analytics as an explicit, separately-scoped future milestone decision if the team wants launch metrics |
+| Anti-Feature | Why Avoid | What to Do Instead |
+|--------------|-----------|--------------------|
+| Showing the English translation before answering | It leaks the tense and subject cue and removes the challenge. Competitors reveal it only on tap or after the answer. | Show it after the answer only. |
+| Bundling local sentence copies for offline | Rejected at kickoff, and it adds dataset maintenance. | Standard-only fallback. |
+| Question-type selector on Setup | Out of scope. | Fixed 5+5 mix. |
+| Mobile rewriting sentence text (capitalising, trimming, normalising Unicode) | CONVENTIONS says accented and tied forms stay byte-for-byte. | Render `before + form + after` exactly. Sentence-initial blanks are a backend authoring concern (see edge cases). |
+| Adding `kind` or sentence fields to the `POST /feedback` payload | The contract is locked cross-repo. | Leave it unchanged. |
+| Free-text answers, audio, AI explanations, difficulty levels, spaced repetition | Out of scope. | Defer. |
+| Throwing or blocking when fewer than 5 blank slots exist | Violates the core value (the quiz must never be blocked). | Degrade to fewer blanks (see below). |
+
+## Edge Cases and Recommended Behaviour
+
+### 1. Fewer than 5 eligible blank slots
+- Eligible blank slot = a triple (verb, tense, subject) from the filtered pool that has a valid sentence AND can yield 3 distinct distractors.
+- Recommended algorithm: build the filtered pool as today, split it into sentence-eligible and rest. Pick `blankCount = min(5, eligibleCount)` blank triples from the eligible set, fill the remaining slots with standard triples from the full pool excluding already-chosen triples, then shuffle the type order.
+- Only the existing `InsufficientVerbsError` (pool < 10) may throw. Do not add a new error for blanks.
+- 0 eligible blanks makes a standard-only quiz, which is identical to the offline path. Do not tell the learner.
+- Realistic cause is low. The backend aims for 1,200 sentences (50 verbs × 4 tenses × 6 subjects), so shortfall happens only when entries are dropped or the backend is partial. The code must still be correct, and the test must cover 0, 3 and 5+ eligible with an injected `random`.
+- Do not sample the 10 triples first and then convert any with sentences. That makes the blank count binomial and often under 5 even with full coverage.
+- Keep determinism: `generate(options, random, verbs, sentences?)` follows the existing trailing-parameter seam.
+
+### 2. ExplanationPanel and the example panel together (wrong answers)
+- Order recommended: choice list (locked colors) → result line → example sentence panel (highlighted form, "Correct: X", translation) → `ExplanationPanel` (the "why you were wrong" text) → Continue. Rationale: the sentence reinforces the correct answer first, and the explanation diagnoses the mistake after. This matches the banner-then-tip pattern. The alternative (explanation first) is acceptable. Pick one and keep it for both question types.
+- Correct answers: sentence panel only. `ExplanationPanel` stays wrong-only and fail-closed, so a missing `learning` block still leaves the sentence visible.
+- Visually distinguish them (the explanation uses the existing panel style, the sentence uses a larger type size with the highlight). Do not merge them into one block, because they come from different fail-closed sources.
+- Height: both together plus 4 choices will not fit on small iPhones. The screen is already a `ScrollView`, so make sure Continue stays reachable (auto-scroll or a pinned footer).
+- Layout stability: the existing `Next` button uses an opacity-hidden placeholder, which reserves space. New panels appear after lock and shift content, so reserve or scroll on purpose rather than letting the choices jump while the learner's finger is on them.
+- Label change: the PRD says "Continue" where the code says "Next". Renaming touches screenshots in `store/`. It is cosmetic, so call it out in the requirements.
+
+### 3. Subject pronoun: visible in the sentence vs dropped (PT-PT)
+- PT-PT normally drops subject pronouns, but this app's forms are bare ("falo") and its quiz teaches subject-to-form mapping at A1-A2. The PRD example ("Eu ___ português") keeps the pronoun, which is correct for beginners.
+- Recommended rule (backend authoring contract, mobile just renders): blank sentences must contain an explicit subject cue (pronoun or noun phrase) so the answer is unambiguous. The mobile app must not show the existing `subjectLabels` row for blanks, since that would double-give the subject. Exception below.
+- Ambiguous pairs where the bare form is identical across cells: imperfect eu/ele ("falava"), present vs preterite nós for -ar verbs ("falamos"/"falámos" differ only by accent in PT-PT), and ele_ela vs voces in some tenses. These are only safe if the sentence carries the subject (and a time cue for present vs preterite). Flag as a handoff requirement for the backend sentence author. A mobile-side safety net is cheap: if the target form is tied across subjects within the tense (detectable via `formIndex` or direct comparison of `conjugations[tense]`), still show the subject label in the hint line.
+- `ele_ela` and `voces` sentences with a named subject ("A Ana ___ ...") are fine and arguably better than the pronoun.
+- Sentence-initial blank (`before` empty) means the form would need a capital letter in display, and mobile must not transform it. Ask the backend to avoid sentence-initial blanks or to author the capitalisation in the data. Needs a contract note.
+
+### 4. Identical strings across subjects/tenses in distractors
+- Existing `pickDistractors` already de-duplicates same-verb candidates with a `Set` and excludes `correctAnswer`, so choices are 4 unique strings. Reuse it for blanks without change.
+- Imperfect -ar/-er/-ir: eu and ele collapse, leaving 4 distinct same-tense forms, so correct plus 3 same-tense distractors still just works. Check irregular verbs with more collapses (e.g. `ser`/`ir` preterite share forms across verbs, which only matters for tier-3 cross-verb fallback). Tier 3 already excludes strings equal to the answer.
+- The blank-specific risk differs from the standard-question risk. A distractor string can be wrong for the cell but grammatically valid in the sentence, for example another subject's form that happens to equal the answer after the sentence's own subject. By string equality that is already excluded. The residual risk is a distractor that is valid in a different cell whose cues the sentence also satisfies (a tense with no time cue). That is an authoring issue, not a runtime one.
+- For blanks, prefer tiers 1 and 2 (same verb) as the PRD says. Treat tier 3 (cross-verb) as acceptable only when tiers 1 and 2 cannot supply 3. In that case consider marking the slot ineligible and falling back to a standard question. Because tier 2 can supply 3 other-tense forms for any verb, this should be rare.
+- After a wrong blank answer, `selectExplanation(currentVerb, lockedChoice, question, learning)` should keep working if `Question` for blanks still carries `verb`, `tense`, `subject`, `correctAnswer`. Keep those fields on both kinds.
+
+### 5. Accessibility of the blank
+- A run of underscores is read by VoiceOver as "underscore underscore...". Do not rely on it. Set `accessibilityLabel` on the sentence container: "Eu, blank, português todos os dias". After the answer: "Eu falo português todos os dias", with the highlight stated ("falo" is the correct form).
+- Nested `<Text>` runs cannot carry separate accessibility labels, so the label belongs on the parent.
+- The blank visual: a fixed minimum-width underlined gap, not underscores, sized relative to font scale. It must wrap, with no fixed heights. Allow `allowFontScaling` (the default) and test at the largest accessibility text size.
+- Highlight beyond color: bold weight plus underline plus tint. Correct/incorrect states on the choices should also carry an icon or text, since the choice color alone fails the color-independence criterion. The existing choice states use color only (`resolveChoiceStyle`). Include the result line text ("Correct" or "Incorrect") to cover it.
+- Announce the result with `AccessibilityInfo.announceForAccessibility` and move VoiceOver focus to the feedback panel. iOS has no `accessibilityLiveRegion`.
+- Choices need `accessibilityRole="button"` and `accessibilityState={{ disabled: lockedChoice !== null }}`.
+- Touch targets stay at 44pt or more. Respect the safe area.
 
 ## Feature Dependencies
 
 ```
-Warm Bold Mark canonical source (SVG, stable layer ids)
-    └──requires──> updated scripts/generate-brand-assets.ts
-                       └──produces──> icon.png, splash icon, favicon, Android foreground/monochrome, homepage lockup PNG
-                                          └──enables──> App Store icon upload (App Store Connect requires the same production icon)
-                                          └──enables──> Homepage lockup UI swap (app/index.tsx Text → Image)
-                                          └──enables──> Accurate, branded App Store screenshots (screenshots should reflect the *final* brand, not pre-v1.0 assets)
-
-scripts/validate-brand.ts extension
-    └──requires──> Warm Bold Mark generator changes landing FIRST (validator checks generator output)
-
-App Store Connect metadata (description/keywords/category/support+privacy URLs/age rating/privacy label)
-    └──independent of──> brand asset work (can be done in parallel)
-    └──requires──> Support URL + Privacy Policy URL hosting (new, small infra dependency — must exist BEFORE App Store Connect submission, Apple validates the URLs resolve)
-
-Screenshots
-    └──requires──> Final branded build (icon + homepage lockup + choicePressed fix all landed) — screenshots taken from a stale pre-brand-fix build would need to be retaken
-    └──requires──> Production/preview EAS build reachable on a real device or Simulator
-
-Production EAS build + EAS Submit
-    └──requires──> app.json/eas.json unchanged from the proven v0.5 pipeline (or explicitly re-verified if touched)
-    └──requires──> All App Store Connect metadata + privacy label + age rating + screenshots complete (Apple blocks "Submit for Review" until every required field is filled)
-
-Public App Review submission
-    └──requires──> ALL of the above (brand assets, metadata, privacy label, age rating, screenshots, build) complete
-    └──enhances──> nothing further; this is the terminal milestone action
+sentences parse + Zod + store snapshot  -> example panel (both types)
+sentences parse + Zod + store snapshot  -> fill_in_the_blank eligibility
+Question.kind discriminator (types.ts)  -> engine mix (5+5) -> quiz.tsx branching
+SentenceView component (blank | completed) -> shared feedback layout
+shared feedback layout                  -> ExplanationPanel coexistence, Continue, scroll behaviour
+pickDistractors (unchanged)             -> blank choices
+backend sentence authoring (subject cue, time cue, no sentence-initial blank) -> unambiguous blanks
 ```
 
-### Dependency Notes
+Existing code touched: `src/quiz/types.ts` (Question), `src/quiz/engine.ts` (generate), `src/store/useQuizStore.ts` (snapshot `sentences`), `src/dataset/remote.ts` and `src/dataset/source.ts` (parse and carry `sentences`; local result has none), `app/quiz.tsx` (render branch, feedback layout), `src/learning/explain.ts` (must still accept blank questions), `app/results.tsx` (no change expected). `src/feedback/` payload unchanged.
 
-- **Brand asset work should land before screenshots are captured.** Retaking screenshots is cheap, but capturing them against a build that still shows the plain-text homepage title or the old brand candidate would waste the screenshot effort — sequence screenshots last.
-- **Support URL / Privacy Policy URL hosting is the one genuinely new piece of infrastructure this milestone needs** (everything else is either copy, existing-pipeline reuse, or asset-generation-script extension). It has no dependency on the brand/UI work and can be built in parallel, but it gates final App Store Connect submission (Apple's URL fields are validated as reachable).
-- **The privacy nutrition label depends on an honest inventory of exactly what data crosses the wire** — this is already fully knowable from the existing codebase (`src/feedback/`, `src/productFeedback/`, `src/dataset/remote.ts`) without any new research; it's a documentation/declaration task, not an implementation task.
-- **EAS build/submit pipeline has no new dependencies** — it was proven end-to-end in v0.5. The only change in v1.0 is what gets bundled into that build (finalized brand assets, UI fix, new token) and that the resulting review status changes from "internal TestFlight" to "submitted for public App Review."
+## MVP Recommendation
 
-## MVP Definition
+Prioritise, in dependency order:
+1. `sentences` schema, parsing, store snapshot, fail-closed (plus the decision on per-entry leniency).
+2. `SentenceView` plus the shared feedback layout, and the example panel on standard questions (delivers feature 1 on its own).
+3. `fill_in_the_blank` type, the engine's 5+5 selection with graceful shortfall, and quiz branching.
+4. Accessibility pass (labels, announce, Dynamic Type) and the layout/scroll fix for small iPhones.
 
-### Launch With (v1.0 — this milestone)
+Defer: sentence text in the feedback `message`, in-place blank filling, any `/events` score-by-type fields (backlog 999.1).
 
-- [ ] Canonical Warm Bold Mark SVG + regenerated icon/splash/favicon/Android assets — brand identity must be final before any App Store asset (icon, screenshots) is created
-- [ ] Homepage lockup (SVG → PNG, responsive `Image` in `app/index.tsx`) — explicitly scoped UI fix
-- [ ] `choicePressed` token fix on quiz answer press states — explicitly scoped UX fix
-- [ ] `scripts/validate-brand.ts` extended for the new source/lockup outputs — matches existing regression-gate pattern, low cost given the script already exists
-- [ ] Complete App Store Connect metadata (description, subtitle, keywords, category, review notes)
-- [ ] Live Support URL + Privacy Policy URL
-- [ ] Honest, field-by-field App Privacy nutrition label matching actual `POST /feedback` + `POST /product-feedback` + `GET /content/verbs` data flows
-- [ ] Age rating questionnaire completed under the new (2026) tier system
-- [ ] 3-5 alpha-free iPhone screenshots at the required 6.9" size (1-10 requested; fewer than 10 is fine for a simple 3-screen app)
-- [ ] Production EAS build + EAS Submit, then manual "Submit for Review" handoff in App Store Connect
+## Gaps and Open Questions for Requirements
 
-### Add After Validation (post-v1.0, if App Review flags something or the team wants iteration)
-
-- [ ] Additional device-size screenshot sets (e.g., smaller iPhone sizes) if Apple's auto-downscaling from the 6.9" master set looks poor on review
-- [ ] Localized App Store listing copy (e.g., Portuguese) — not requested this milestone, natural next step given the app teaches Portuguese
-- [ ] External TestFlight beta group population — explicitly deferred twice already (v0.5, and implicitly again here)
-
-### Future Consideration (v2+, explicitly out of this milestone's scope)
-
-- [ ] Fastlane-automated screenshot regeneration pipeline — only worth it once screenshots need frequent refreshing across multiple releases
-- [ ] Analytics/crash reporting integration — would require reopening the privacy nutrition label and is a deliberate non-goal per this milestone's own framing
-- [ ] `.eas/workflows/` CI automation for build+submit — already tracked as a deferred v2 candidate (`RELEASE-01`) from v0.5
-- [ ] iPad support — no current signal this app needs it; would add a whole new screenshot/QA surface
-
-## Feature Prioritization Matrix
-
-| Feature | User Value | Implementation Cost | Priority |
-|---------|------------|----------------------|----------|
-| Warm Bold Mark canonical asset promotion + generator update | HIGH (first impression, App Store icon) | MEDIUM | P1 |
-| Homepage lockup UI swap | MEDIUM | LOW-MEDIUM | P1 |
-| `choicePressed` token fix | LOW-MEDIUM (fixes real confusion) | LOW | P1 |
-| App Store Connect metadata (description/keywords/category) | HIGH (gates submission) | LOW | P1 |
-| Support + Privacy Policy URL hosting | HIGH (gates submission) | LOW-MEDIUM | P1 |
-| App Privacy nutrition label | HIGH (gates submission, legal) | LOW-MEDIUM | P1 |
-| Age rating questionnaire | HIGH (gates submission) | LOW | P1 |
-| iPhone screenshots (6.9") | HIGH (gates submission) | MEDIUM | P1 |
-| Review notes explaining no-login design | MEDIUM (reduces rejection risk) | LOW | P1 |
-| `validate-brand.ts` extension | LOW-MEDIUM (regression safety) | LOW-MEDIUM | P2 |
-| iPad screenshots | LOW (conditional — likely N/A) | LOW if not needed | P3 / N/A pending `supportsTablet` check |
-| Fastlane screenshot automation | LOW for a one-time release | HIGH | P3 (defer) |
-
-**Priority key:**
-- P1: Must have for this milestone's stated goal (submission-ready + brand-final)
-- P2: Should have, low-cost safety net matching existing project conventions
-- P3: Nice to have or explicitly deferred
+- Order of `ExplanationPanel` vs the sentence panel on wrong answers (recommendation above, needs a call).
+- Whether to rename "Next" to "Continue" (touches store screenshots).
+- Whether sentences are validated per entry or per block.
+- Backend authoring contract for subject cues, time cues and sentence-initial blanks (cross-repo handoff).
+- Competitor behaviour was not re-verified against live apps. Validate the banner and translation timing against current Duolingo/Babbel builds only if the team wants parity, since the PRD already fixes the behaviour.
 
 ## Sources
 
-- [App Store submissions now open for the latest OS releases — Apple Developer](https://developer.apple.com/news/?id=6lxhtioi) (MEDIUM confidence — official Apple news page)
-- [Upcoming SDK minimum requirements — Apple Developer](https://developer.apple.com/news/?id=ueeok6yw) (MEDIUM — official)
-- [App Store Connect minimum SDK requirements update — Expo blog](https://expo.dev/blog/app-store-connect-minimum-sdk-26) (MEDIUM — official Expo, directly relevant to this EAS-built app)
-- [App Privacy Details - App Store - Apple Developer](https://developer.apple.com/app-store/app-privacy-details/) (HIGH — official Apple documentation)
-- [Privacy Nutrition Labels in the App Store — Jamf](https://www.jamf.com/blog/privacy-nutrition-labels-in-the-app-store/) (LOW-MEDIUM — third-party explainer, cross-checked against Apple's own page)
-- [Updated age ratings in App Store Connect — Apple Developer](https://developer.apple.com/news/?id=ks775ehf) (HIGH — official Apple news, confirms 2026 tier overhaul and Jan 31 2026 deadline)
-- [Age ratings values and definitions — App Store Connect Help — Apple Developer](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/) (HIGH — official reference)
-- [The ultimate guide to App Store rejections — RevenueCat](https://www.revenuecat.com/blog/growth/the-ultimate-guide-to-app-store-rejections) (MEDIUM — reputable RN/mobile-focused company, general guidance)
-- [App Store Guideline 4.2 Minimum Functionality — TechNet Experts](https://www.technetexperts.com/guideline-4-2-minimum-functionality/) (LOW-MEDIUM — third-party, consistent with widely-known Apple guideline text)
-- [Expo App Store Screenshots: What EAS Submit Skips — Mokbi](https://mokbi.com/blog/expo-eas-app-store-screenshots) (MEDIUM — directly confirms EAS Submit does not generate/manage screenshots, consistent with this project's `eas.json` contents)
-- [Fastlane + MCP for App Store Screenshots — AppScreenshotStudio](https://appscreenshotstudio.com/blog/how-to-automate-app-store-screenshots-2026) (LOW-MEDIUM — vendor blog, used only for the 2026 screenshot pixel-dimension figures, cross-referenced against general knowledge of Apple's published screenshot spec)
-- Project's own `eas.json`, `app.json`, `.planning/PROJECT.md` (HIGH — primary source, current repo state as of 2026-08-16)
-
----
-*Feature research for: Apple App Store Connect submission readiness (v1.0 milestone) — small, no-login, no-analytics Expo/RN education app*
-*Researched: 2026-08-16*
+- `/Users/avi/portuguese-verb/portuguese-verb-mobile/.planning/PROJECT.md` (HIGH, project requirements and decisions)
+- `/Users/avi/portuguese-verb/portuguese-verb-mobile/app/quiz.tsx` and `src/quiz/engine.ts` (HIGH, current behaviour)
+- Duolingo, Babbel, Conjuguemos, Memrise and Busuu product behaviour (LOW-MEDIUM, training knowledge, not re-verified)
+- React Native accessibility behaviour for nested Text and `announceForAccessibility` (MEDIUM, from established RN docs knowledge, not re-fetched this session)

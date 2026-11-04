@@ -1,95 +1,105 @@
-# Stack Research
+# Technology Stack: v1.2 Example Sentences + Fill-in-the-Blank
 
-**Domain:** Brand-asset pipeline hardening (SVG-by-id parsing) + Apple App Store submission readiness (screenshots, metadata, App Review)
-**Researched:** 2026-08-16
-**Confidence:** MEDIUM-HIGH (Context7 not used — no library-doc lookup needed beyond what's already installed; findings verified via official Apple/Expo docs + multiple current-dated sources)
+**Project:** Lafa (mobile)
+**Researched:** 2026-11-04
+**Mode:** Subsequent milestone, delta only
+**Verdict:** NO new dependencies. Zero `npm install`. Zero new Expo config plugins. No native rebuild required (pure JS/TS change; OTA-compatible).
+**Confidence:** MEDIUM-HIGH. The RN Text/accessibility behaviors below are long-stable React Native core APIs (from training knowledge plus the repo's installed RN 0.86.2). They were not re-verified against RN 0.86 docs in this session, so treat the VoiceOver specifics as needing a device check (see Verification).
 
-## Recommended Stack
+## Recommended Stack Additions
 
-### Core Technologies (new additions only)
+### Libraries: none
 
-| Technology | Version | Purpose | Why Recommended |
-|------------|---------|---------|------------------|
-| `linkedom` | `^0.18.x` | Parse `assets/brand/candidates/lafa-icon-warm-bold.svg` as a real DOM so layers can be selected by stable `id`/`data-*` attribute instead of counting `fill="#F2643E"` occurrences | Lightweight (no native deps, pure JS), gives a standard `DOMParser` + `document.getElementById()`/`querySelectorAll()` API that mirrors browser SVG DOM semantics — directly replaces the brittle `svg.split(MARK_FILL).length - 1` counting in `extractMarkOnly()` (`scripts/generate-brand-assets.ts:37`) with `doc.getElementById("mark-shadow")`/`doc.getElementById("mark-primary")` lookups. Actively maintained, used widely for headless SVG/HTML processing in Node build scripts. |
-| Manual `id` attributes on `assets/brand/candidates/lafa-icon-warm-bold.svg`'s `<path>`/`<g>` elements | n/a (source-file convention, not a package) | Give the generator stable anchors to select against | **Verified by reading the actual candidate file**: none of the current SVGs (`lafa-icon-warm-bold.svg`, `lafa-homepage-lockup.svg`) have `id` attributes on their shape layers today — only the root `<svg>` has `id="title"`/`id="desc"` on `<title>`/`<desc>`. "Stable layer ids" is new work this milestone must do to the SVG source itself (e.g. `id="mark-shadow-layer"` on the `opacity="0.18"` drop-shadow `<g>`, `id="mark-primary"` on the `#F2643E` outer path, `id="mark-accent"` on the inner cutout path), not just a parsing-library swap. Do this before wiring the new parser. |
+| Need | Use (already present) | Why no addition |
+|------|----------------------|-----------------|
+| Highlight conjugated form inside sentence | Nested `<Text>` from `react-native` | Nested Text is core RN; renders inline, inherits parent style, wraps naturally. Bold + underline per span via style. |
+| Parse optional `sentences` block | `zod` ^4.4.3 | Same pattern as `LearningContentSchema.safeParse` in `src/dataset/remote.ts`. |
+| Session snapshot | `zustand` ^5.0.14 | Add `sentences` next to `verbs`/`learning`/`source` in `useQuizStore`. |
+| Mixed question types / randomization | Existing injected `random` + `shuffle` in `src/quiz/random.ts` | No lib; pure functions, tested with Jest. |
+| Tests | `jest-expo` ~57.0.2 | Business logic stays framework-free; no testing-library (project convention). |
+| Accent/Unicode | Hermes + RN native text | Native; nothing needed. |
 
-### Supporting Libraries
+### Integration points (where code changes land)
 
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| `@resvg/resvg-js` | `^2.6.2` (already installed — no change) | Rasterize the id-selected SVG fragment to PNG | Unchanged role — still the rasterizer; only the *upstream string-extraction step* changes, not the render step (`getBBox()`, `render().asPng()` calls stay as-is) |
-| `sharp` | `^0.35.3` (already installed — no change) | Compositing, alpha stripping, resizing (icon/favicon/Android adaptive) | Unchanged role — still handles `removeAlpha()`, `resize()`, `composite()` exactly as today |
+| Area | File | Change |
+|------|------|--------|
+| Schema | new `src/sentences/schema.ts`, `types.ts` | `SentencesContentSchema` (`version: z.literal(1)`, nested `z.record` of verb -> tense -> subject -> `{before, after, translation}`). Mirror `src/learning/` split. |
+| Remote parse | `src/dataset/remote.ts` | `SentencesContentSchema.safeParse(payload.sentences)` -> `undefined` on failure (never fails the dataset). |
+| Source | `src/dataset/source.ts` | Carry `sentences` in `ResolvedVerbs`; local fallback returns `undefined`. |
+| Store | `src/store/useQuizStore.ts` | Snapshot `sentences` at `startQuiz`. |
+| Engine | `src/quiz/engine.ts`, `types.ts` | Add `kind: "standard" \| "fill_in_the_blank"` (string-literal union, no enum). Only build blank questions for triples with a sentence; 5+5 split falls back to 10 standard if too few sentences. |
+| Selector | new `src/sentences/select.ts` | Pure `selectSentence(sentences, verb, tense, subject)` returning `{before, form, after, translation} \| undefined`, like `selectExplanation`. |
+| UI | new `src/components/SentencePanel.tsx` (or extend `ExplanationPanel`) | Nested Text rendering; use tokens only. |
 
-### Development Tools (App Store submission)
+## Technical Findings (the four requested checks)
 
-| Tool | Purpose | Notes |
-|------|---------|-------|
-| `xcrun simctl io booted screenshot <path>.png` | Capture raw screenshots from the iOS Simulator for App Store Connect | No built-in Expo/EAS screenshot tooling exists (confirmed — neither `docs.expo.dev/submit/ios` nor `eas-cli` mentions screenshot generation). This is a platform-level Xcode CLI command, run against a **booted Simulator matching the target device class** (e.g. iPhone 16 Pro Max sim for the 6.9" bucket), not a JS/npm package. Simulator screenshots need no extra scaling step — the simulator renders at native device resolution already (e.g. iPhone 16 Pro Max sim captures at 1320×2868 directly). |
-| App Store Connect API Key (`.p8` + Issuer ID + Key ID) | Auth for `eas submit --platform ios` | **Already proven working in v0.5** — the pinned `eas-cli` has no interactive Apple ID/password path anymore; ASC API Key is the only supported auth method (see Key Decisions in PROJECT.md). No new tooling needed here; this milestone reuses the same credential. Only the App Store Connect **UI steps after upload** (metadata, screenshots, submit-for-review) are new, not the upload mechanism itself. |
-| App Store Connect web UI (manual) | App metadata, privacy nutrition label, screenshot upload, "Submit for Review" | **Not automatable via EAS** — confirmed: `eas submit` only uploads the `.ipa` to App Store Connect / TestFlight processing. Attaching a build to a *version*, filling in description/keywords/support & privacy URLs/age rating/review notes, uploading screenshots, and clicking "Submit for Review" are manual App Store Connect UI steps performed after `eas submit` succeeds. Budget for this as a manual checklist phase, not a script. |
+### 1. Nested `<Text>` highlighting (HIGH for the API, MEDIUM for specifics)
+- Pattern: one outer `<Text>` containing `{before}<Text style={styles.form}>{form}</Text>{after}`. Inner Text inherits font/size/color from outer, so wrapping and baseline are correct.
+- Do not rely on color alone: use `fontWeight: "700"` plus `textDecorationLine: "underline"` on the highlighted span (both supported on nested Text on iOS). Color change from `colors.*` is optional reinforcement.
+- Keep `before`/`after` whitespace exactly as the backend sent it (leading/trailing spaces are significant for concatenation). Do NOT `.trim()` them. Render as adjacent children, not with a template literal containing extra spaces.
+- Do not split into `<View>` per segment; that breaks line wrapping.
+- React Compiler is on: no ref reads during render; this pattern is pure so no concern.
+- Add new typography presets to `src/theme/tokens.ts` (and update `src/theme/tokens.test.ts` deliberately) rather than inline sizes.
+
+### 2. Dynamic Type (HIGH that it is default-on)
+- RN `Text` honors iOS Dynamic Type by default (`allowFontScaling` defaults to `true`). The existing app has no overrides (grep found no `allowFontScaling`/`maxFontSizeMultiplier` use), so new Text scales automatically.
+- Recommendation: leave scaling ON for sentence and translation text. For fixed-height containers (choice buttons, panel), use `minHeight` and let content grow; never fixed `height`.
+- Optionally set `maxFontSizeMultiplier` (e.g. 1.6-2.0) on the choice buttons and header chrome only, to protect layout at the largest accessibility sizes; do NOT cap the sentence itself. Wrap the quiz screen content in the existing scroll behavior so a long sentence plus panel plus Continue remains reachable (verify quiz.tsx is scrollable; if not, this is a required layout change).
+- Blank affordance: render the blank as a fixed run of underscores or an underlined span of `"   "` (em spaces) inside nested Text so it scales with font size; avoid a fixed-width `View`.
+
+### 3. VoiceOver for blanks (MEDIUM; needs device verification)
+- Underscores are read as "underscore underscore..." or silently skipped by VoiceOver, so a visual blank is not announced as a blank by default.
+- Recommendation: set `accessibilityLabel` on the outer sentence Text composing a spoken form, e.g. `before + " blank " + after` (not including the answer). Because an `accessibilityLabel` on a parent Text overrides children, this also hides the raw underscores. Use the words "blank" (English UI) consistently.
+- After answering, the label should switch to the full sentence with the correct form (so VoiceOver users hear the highlight's content; emphasis cannot be conveyed by bold, so optionally prefix the form: "correct form: <form>" in the label for the post-answer panel).
+- Choice buttons: keep `accessibilityRole="button"` and `accessibilityLabel` as the option text; add `accessibilityState={{ selected }}`/`disabled` after lock. The repo has only 1 accessibilityLabel today (conventions call for adding them on new Pressables), so this is new but cheap.
+- When the example-sentence panel appears after answering, announce it: either `AccessibilityInfo.announceForAccessibility(...)` (from `react-native`, no dependency) or set focus with `AccessibilityInfo.setAccessibilityFocus` on the panel. Pick one; announcement is simpler and avoids focus jumps. Must not steal focus from the Continue button permanently.
+- Translation is English; set `accessibilityLanguage="en"` on that Text if supported on iOS (`accessibilityLanguage` prop exists on RN iOS), and `accessibilityLanguage="pt-PT"` on the Portuguese sentence so VoiceOver switches voices. LOW-MEDIUM confidence on exact prop behavior; verify on device, because a wrong pt voice is the most likely real-world a11y defect.
+
+### 4. Unicode and accents (HIGH)
+- Hermes + iOS native text render NFC/NFD Portuguese diacritics (a-acute, c-cedilla, a-tilde, o-circumflex, etc.) correctly with the system font. No font or polyfill required.
+- Comparison risk (not rendering): the answer match is by string equality against dataset forms. Sentences carry `before + form + after`, so build `form` from the existing `conjugations[tense][subject]`, NOT from any text in the sentence block. This keeps the highlight and correctness locked to one source of truth and avoids NFC/NFD mismatches. Convention already says: do not normalise Unicode.
+- Do not use `String.prototype.normalize` anywhere in this feature. Do not use `toLowerCase()` for matching.
+- Pronoun/ellipsis edge: some subjects are elided in PT-PT sentences (e.g. "Nos" may be in `before`, or dropped); that is content-side, backend-owned. Do not add client-side pronoun handling.
+- Reflexive/hyphenated or clitic forms: form may appear as `conjugations` value containing spaces or hyphens; nested Text handles it; do not split by whitespace.
+
+## Alternatives Considered
+
+| Category | Recommended | Alternative | Why Not |
+|----------|-------------|-------------|---------|
+| Rich text highlight | Nested `<Text>` | `react-native-render-html`, markdown libs, `@expo/ui` text | Heavy, new dependency, overkill for one highlighted span; nested Text is native and accessible. |
+| Blank rendering | Underlined nested Text with em spaces | Fixed-width `View` / `TextInput`-like box | Breaks wrapping and Dynamic Type; a11y harder. |
+| Sentence storage | Remote-only, snapshotted | Bundle local sentences | Explicitly DECIDED against; also avoids shipping ~hundreds of hand-authored sentences needing review. |
+| Schema | Zod `safeParse`, fail-closed | Throw on bad `sentences` | Would drop the whole dataset to local fallback; existing `learning` precedent says degrade silently. |
+| A11y announcements | RN `AccessibilityInfo` | `expo-speech`, `react-native-tts` | Not needed; VoiceOver handles it. Adds permissions/bloat. |
+| Animations on panel reveal | None / simple | `react-native-reanimated` (installed, unused) | Not needed; also respect Reduce Motion if ever added. |
+| Test rendering | Pure-function tests | `@testing-library/react-native` | Project convention forbids; keep logic in `select.ts`/engine and test those. |
+
+## What NOT to Add
+
+- No `@react-native-async-storage/async-storage` / MMKV: sentences are per-session snapshots, no persistence (still no persistence anywhere).
+- No new HTTP client; `fetchRemoteVerbs` already carries the payload. Do not add a second request for sentences: it is a top-level block on the same `GET /content/verbs`.
+- No i18n library: the English translation comes from the payload; UI strings stay inline as today.
+- No Intl/`Intl.Segmenter`/diacritics-stripping libs.
+- Do not remove "unused" template deps (reanimated, expo-symbols, etc.) as part of this milestone; out of scope.
+- Do not change `API_BASE_URL`, timeouts, or the `POST /feedback` contract. `ReportFeedbackModal` payload `tense`/`subject` enums are unchanged; blank questions reuse the same (verb, tense, subject) triple, so existing feedback still validates. Note for the roadmap: feedback `message`/payload has no question-type field; do not add one (backend contract is locked, `/events` deferred).
 
 ## Installation
 
 ```bash
-# Brand-asset pipeline hardening
-npm install linkedom
-
-# App Store submission readiness — no new npm packages required.
-# eas-cli is already pinned as a devDependency from v0.5 (D-04); reuse it.
-# Screenshot capture is an Xcode CLI command (xcrun simctl), not an npm package.
+# Nothing to install.
+npm run typecheck && npm run lint && npm test
 ```
 
-## Alternatives Considered
+## Verification Checklist (cheap, do in phase work)
 
-| Recommended | Alternative | When to Use Alternative |
-|-------------|-------------|--------------------------|
-| `linkedom` (DOM-style, `getElementById`) | `svgson` (SVG → JSON AST) | If the generator ever needs to *rewrite/restructure* the SVG tree programmatically (not just select-and-extract substrings) — `svgson`'s round-trippable JSON tree is nicer for transforms. For this milestone's scope (select 2-3 named layers, extract their markup as a string, hand off to the existing `Resvg`/`sharp` pipeline unchanged) `linkedom`'s `outerHTML`/`getElementById` API is a more direct drop-in replacement for the current string-slicing approach and requires less rewriting of `extractMarkOnly()`/`toMonochromeSilhouette()`. |
-| `linkedom` | `jsdom` | `jsdom` is the more "complete" browser-DOM emulation (used by Jest's default `jsdom` test environment) but is a much heavier dependency (many transitive deps, native-ish `canvas` integration issues) for a one-off build script that only needs `DOMParser` + `getElementById`/`querySelectorAll` on a small SVG file. `linkedom` is purpose-built for exactly this "headless DOM for build scripts" use case and is already a common `jsdom` swap-in for teams optimizing script cold-start time. |
-| Manual `xcrun simctl` screenshots | Fastlane `snapshot`/`frameit`, Maestro `takeScreenshot`, Detox `device.takeScreenshot()` | Fastlane `snapshot` requires an Xcode UI-test target wired into a real `.xcodeproj`/`.xcworkspace` — this project is a **managed Expo project with no `ios/` directory checked in** (confirmed in `.planning/codebase/STACK.md`), so `snapshot` would require `expo prebuild` first, a meaningfully bigger lift than this milestone's scope (1-10 screenshots, done once). Maestro/Detox are legitimate future automation candidates (tracked already as `RELEASE-01`/`.eas/workflows/` deferred tech debt in PROJECT.md) but are new testing-infra dependencies not currently in this app — out of proportion for a one-time screenshot set. Revisit if a second release cycle makes "regenerate screenshots on every release" worth automating. |
-| App Store Connect API Key (existing) | Interactive Apple ID + password (`eas submit`) | Not available — the currently pinned `eas-cli` version has removed interactive Apple ID auth for iOS submit (confirmed as a v0.5 Key Decision already learned the hard way). No alternative exists; API Key is the only path. |
-
-## What NOT to Use
-
-| Avoid | Why | Use Instead |
-|-------|-----|--------------|
-| Continuing brittle `svg.split(MARK_FILL).length - 1` fill-counting to identify layers | Confirmed root cause of this milestone's hardening need — any incidental duplicate `fill="#F2643E"` string (even in an unrelated attribute or a future gradient stop) silently breaks the count-based guard; it also cannot distinguish the shadow layer from the primary layer when both may eventually share a fill color | `id`-based `getElementById()`/`querySelectorAll('[data-layer="..."]')` selection via `linkedom` |
-| `xmldom` / `@xmldom/xmldom` for SVG parsing | Known history of prototype-pollution and XXE-style CVEs in this package family; no `querySelector`/`getElementById` ergonomics beyond raw DOM Level 1 | `linkedom` |
-| Fastlane `snapshot` without first running `expo prebuild` | Requires a native Xcode project this repo does not currently check in; adds an entire new native-tooling surface (Ruby/Fastlane/Xcode UI test target) for a one-time screenshot task | Manual `xcrun simctl io booted screenshot` from the Simulator, once per required device class |
-| Assuming `eas submit` finishes App Store submission | It only uploads the `.ipa` to App Store Connect/TestFlight processing — confirmed via Expo's own docs that App Review submission is a separate, manual App Store Connect step (attach build to version, fill metadata, click Submit for Review) | Treat "App Store Connect metadata + screenshots + Submit for Review" as its own manual checklist phase after `eas submit` succeeds |
-| Uploading screenshots with an alpha channel or non-sRGB color profile | Apple explicitly rejects screenshots with transparency; must be sRGB PNG/JPEG, no alpha | Route Simulator screenshots (or any composited output) through the same `sharp().removeAlpha()` pattern already used for `icon.png` in `generate-brand-assets.ts` before upload, if compositing/framing is added |
-
-## Stack Patterns by Variant
-
-**If the SVG source is regenerated again by a design tool (e.g. re-exported from Figma) before ids are hand-added:**
-- Re-verify ids survive the export, or add them as a manual post-export step
-- Because Figma/Illustrator SVG exports do not reliably preserve custom ids across re-exports unless the *layer name* in the design tool is used as the id source — confirm with whoever owns the design file that layer names map to the ids `generate-brand-assets.ts` expects, or add an explicit "add stable ids" step to the export checklist
-
-**If more than the 6.9" iPhone screenshot bucket is targeted (e.g. iPad):**
-- Capture from an iPad Simulator matching iPad Pro 13" (or whichever bucket is targeted) at its native resolution
-- Because Apple only *requires* one screenshot set per supported device idiom (iPhone vs iPad) that is actually distributed — since this app has no iPad-specific layout work in scope (per PROJECT.md's Out of Scope), iPad screenshots are not needed unless `app.json`'s `ios.supportsTablet`/App Store Connect device-support settings claim iPad support
-
-**If a second release cycle happens and screenshot regeneration becomes a recurring cost:**
-- Revisit Maestro `takeScreenshot` or Detox, wired into `.eas/workflows/` (already tracked as deferred `RELEASE-01` tech debt in PROJECT.md)
-- Because a one-time manual capture is proportionate for the *first* real App Store submission, but repeated manual capture on every release is exactly the kind of recurring toil `.eas/workflows/` automation was deferred to address
-
-## Version Compatibility
-
-| Package A | Compatible With | Notes |
-|-----------|------------------|-------|
-| `linkedom@^0.18` | Node.js (any LTS; no native bindings) | Pure JS, no version coupling to `@resvg/resvg-js`/`sharp`/Expo SDK — it only touches the string the generator script reads via `readFileSync`, before that string is ever handed to `Resvg`. Zero interaction with the app's React Native/Expo runtime dependency graph (this is a build-time-only `scripts/` dependency, same category as `@resvg/resvg-js`/`sharp` already are). |
-| `eas-cli >= 21.1.0` (already pinned per `eas.json` `cli.version`) | App Store Connect API Key auth flow | Already verified working end-to-end in v0.5's real submission — no version change needed for App Store (vs. TestFlight) submission; the *upload* mechanism (`eas submit --platform ios`) is identical for both destinations. The difference is entirely on the App Store Connect side (manual metadata + Submit for Review), not in `eas-cli` itself. |
-| iPhone 6.9" screenshot dimensions: `1320x2868`, `1290x2796`, or `1260x2736` | App Store Connect's current minimum-required bucket (2026) | Any one of these three exact pixel sizes is accepted for the 6.9" class; Apple auto-scales down for smaller iPhone display classes from this single upload, so only one device-class screenshot set is strictly required for iPhone-only distribution (this app is iOS-first with no iPad scope). Must be sRGB PNG/JPEG, no alpha channel, 1-10 images. |
+1. Device check on an iPhone with VoiceOver on: blank announcement, pt-PT vs en voice switch, panel announcement (MEDIUM -> HIGH).
+2. Accessibility XXXL Dynamic Type: question, 4 choices, panel, Continue all reachable (scroll) on smallest supported device.
+3. Reduce Transparency / Bold Text / Increase Contrast: highlight still distinguishable (bold + underline survive; color alone not relied on).
+4. `noUncheckedIndexedAccess`: nested record lookups (`sentences.verbs[verb]?.[tense]?.[subject]`) are all `T | undefined`; use optional chaining and return `undefined`, no `!`.
+5. Zod 4: `z.record(z.enum(TENSES...), ...)` with an enum key schema requires all keys unless wrapped with `z.partialRecord`. Use `z.partialRecord(...)` for `Partial<Record<Tense, ...>>` and `Partial<Record<Subject, ...>>` (Zod 4 behavior, from training knowledge; confirm with a quick unit test against the installed 4.4.3). Using plain `z.record(z.string(), ...)` for the verb key is fine.
 
 ## Sources
 
-- Direct file reads (this repo): `scripts/generate-brand-assets.ts`, `scripts/validate-brand.ts`, `eas.json`, `package.json`, `assets/brand/candidates/lafa-icon-warm-bold.svg`, `assets/brand/candidates/lafa-homepage-lockup.svg` — HIGH confidence, ground truth for "no ids exist yet" and current dependency versions (`@resvg/resvg-js ^2.6.2`, `sharp ^0.35.3`)
-- [linkedom - npm](https://www.npmjs.com/package/linkedom) / [svgson - npm](https://www.npmjs.com/package/svgson) — MEDIUM confidence (WebSearch-sourced comparison, not Context7-verified; cross-checked against multiple listings agreeing on the DOM-API-vs-JSON-AST distinction)
-- [Submit to the Apple App Store with EAS Submit — Expo Docs](https://docs.expo.dev/submit/ios/) — HIGH confidence, official Expo documentation, fetched directly; confirms no built-in screenshot tooling and that App Review submission is manual
-- [Distribute an iOS app with TestFlight — Expo Docs](https://docs.expo.dev/submit/testflight/) — HIGH confidence, official Expo documentation
-- App Store screenshot size guides (MobileAction, ScreenKit, AppLaunchFlow, others, cross-referenced) — MEDIUM confidence (multiple independent 2026-dated sources agree on `1320x2868`/`1290x2796`/`1260x2736` for the 6.9" bucket and "no alpha channel, sRGB" requirement; not Apple's own page directly fetched, so flagged MEDIUM not HIGH — recommend a final spot-check against `developer.apple.com/help/app-store-connect/reference/screenshot-specifications` at execution time in case Apple has since updated exact dimensions)
-- WebSearch: `xcrun simctl io booted screenshot` as the standard Expo/RN Simulator-screenshot mechanism, no built-in Expo equivalent — MEDIUM confidence, multiple independent sources agree, cross-referenced against the confirmed absence of screenshot tooling in Expo's own submit docs
-- This project's own `PROJECT.md` Key Decisions (v0.5) — HIGH confidence, first-party record confirming ASC API Key is the only supported `eas submit` iOS auth path in the currently pinned `eas-cli` version, and that TestFlight-only distribution was v0.5's deliberate scope boundary now being extended in v1.0
-
----
-*Stack research for: warm brand-asset pipeline hardening (stable-layer-id SVG parsing) + Apple App Store submission readiness*
-*Researched: 2026-08-16*
+- Repo: `package.json`, `.planning/codebase/STACK.md`, CONVENTIONS.md, ARCHITECTURE.md (installed versions: expo 57.0.14, RN 0.86.2, React 19.2.3, zod 4.4.3, zustand 5.0.15, jest-expo 57.0.4).
+- React Native core docs (Text, nested Text, `allowFontScaling`, `maxFontSizeMultiplier`, Accessibility, `AccessibilityInfo`): reactnative.dev. Not re-fetched this session; training knowledge, MEDIUM.
+- Zod 4 `z.partialRecord` semantics: zod.dev. Not re-fetched; LOW-MEDIUM, verify by test.
