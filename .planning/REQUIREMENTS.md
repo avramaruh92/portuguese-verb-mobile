@@ -21,9 +21,9 @@
   - A malformed or missing block yields `undefined`. It never fails or throws for the verb dataset or `learning`.
   - This is a deliberate per-slot departure from `LearningContentSchema`'s all-or-nothing parse, and the schema file must document it.
 - [ ] **SENT-02**: Sentences are carried through both remote result sites in `src/dataset/source.ts`: `resolve()` and `refreshInBackground()`. They are `undefined` on the local fallback.
-- [ ] **SENT-03**: `startQuiz` snapshots the sentences, and each question embeds its own sentence at generation time, so a background refresh cannot change them mid-quiz. `reset()` clears them.
-- [ ] **SENT-04**: The backend contract fixture (including `sentences`) is copied byte-for-byte, checked with `cmp`, and its source commit is recorded. Contract tests are data-driven and never assume full (1,200-slot) coverage.
-- [ ] **SENT-05**: The live (or pilot) payload's size and fetch time are measured against the 15s content `TIMEOUT_MS`, and the result is recorded. If the payload risks the budget, coordinate gzip/ETag with the backend rather than raising the timeout.
+- [ ] **SENT-03**: `startQuiz` snapshots the sentences so a background refresh cannot change them mid-quiz, and `reset()` clears them. Embedding each question's own sentence at generation time ships in Phase 41 together with the `Question` union (split decided in Phase 40 discussion, 2026-11-07).
+- [ ] **SENT-04**: The backend contract fixture `contracts/content-verbs-v1.2.sample.json` (including `sentences`) is copied byte-for-byte from backend commit `7a97fe1` or later. `cmp` passes against the backend's fixture file, and the source commit is recorded. Live parity is semantic (parse both, deep-equal), because live JSON is compact and the fixture is pretty-printed. Contract tests are data-driven and never assume full (1,200-slot) coverage; sparse cases come from trimmed copies of the fixture.
+- [ ] **SENT-05**: The live payload's size and fetch time versus the 15s content `TIMEOUT_MS` are recorded, citing the backend's v1.2 Phase 35 measurement (about 261 KB raw, about 39 KB br on the wire, warm p95 ≤ 160 ms), with an optional quick re-check. No gzip/ETag coordination is needed: the budget is not at risk.
 
 ### QMIX — Question generation and mix
 

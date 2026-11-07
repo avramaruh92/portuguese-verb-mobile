@@ -150,14 +150,14 @@ Full phase details, plan breakdowns, and success criteria archived in
 
 ### Phase 40: Sentences Data Plumbing & Contract
 **Goal**: The app receives, validates and snapshots optional example-sentence data from the backend without ever putting the verb dataset or quiz start at risk
-**Depends on**: Nothing (first phase of v1.2; backend sentence payload shape fixed by backend research D1/D2, pilot payload sufficient)
+**Depends on**: Nothing (first phase of v1.2; backend v1.2 shipped 2026-11-07 and serves the full 50-verb / 1,200-slot sentences set live, see `.planning/BACKEND-HANDOFF-v1.2.md`)
 **Requirements**: SENT-01, SENT-02, SENT-03, SENT-04, SENT-05
 **Success Criteria** (what must be TRUE):
   1. A `/content/verbs` response with a malformed, partial or missing `sentences` block still yields the full verb dataset and `learning`; bad slots are dropped and the app starts a quiz normally
   2. Sentences are present after a remote fetch (including the background-refresh path) and absent on the local fallback
-  3. Starting a quiz snapshots the sentences, a background refresh mid-quiz cannot change them, and resetting clears them
-  4. The backend contract fixture is byte-identical to the backend's (`cmp` passes) with its source commit recorded, and contract tests pass against sparse coverage
-  5. The measured live/pilot payload size and fetch time versus the 15s timeout are recorded, with a gzip/ETag coordination note if the budget is at risk
+  3. Starting a quiz snapshots the sentences, a background refresh mid-quiz cannot change them, and resetting clears them (per-question embedding ships in Phase 41)
+  4. Our v1.2 fixture copy passes `cmp` against `../portuguese-verb-backend/contracts/content-verbs-v1.2.sample.json` at commit `7a97fe1` or later, with the commit recorded; live parity is checked semantically (parse both, deep-equal); contract tests pass against sparse coverage built from trimmed fixture copies
+  5. The live payload size and fetch time versus the 15s timeout are recorded, citing the backend's measurement (about 261 KB raw, about 39 KB br, warm p95 ≤ 160 ms), with an optional re-check; no gzip/ETag note is needed
 **Plans**: TBD
 
 ### Phase 41: Question Engine & Mix
@@ -170,6 +170,7 @@ Full phase details, plan breakdowns, and success criteria archived in
   3. Every blank question has exactly 4 distinct same-verb options with exactly one correct, and no distractor is also valid for the slot
   4. Blank questions are spread across different verbs where possible, relaxing only to reach the blank target
   5. Score, share text and the Results screen behave identically for both question types (pinned by tests)
+  6. Each generated question embeds its own sentence (or none), so the quiz never reads sentences from the dataset cache after `startQuiz` (SENT-03 embedding half, moved from Phase 40)
 **Plans**: TBD
 
 ### Phase 42: Example Panel & Shared Feedback Layout
