@@ -2,11 +2,12 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Quiz Learning Improvements
-status: ready_to_plan
-last_updated: "2026-11-04T22:03:52.135Z"
-last_activity: 2026-11-04
+status: planning
+stopped_at: Phase 40 context gathered
+last_updated: "2026-11-07T21:51:43.127Z"
+last_activity: 2026-11-04 — v1.2 roadmap created (5 phases, 30/30 requirements mapped)
 progress:
-  total_phases: 5
+  total_phases: 6
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -87,9 +88,9 @@ Known non-blocking tech debt: see PROJECT.md "Carried-forward tech debt" and `.p
 
 ## Session Continuity
 
-Last session: 2026-10-14
-Stopped at: Milestone v1.1 archived and tagged
-Resume file: None
+Last session: 2026-11-07T21:51:43.120Z
+Stopped at: Phase 40 context gathered
+Resume file: .planning/phases/40-sentences-data-plumbing-contract/40-CONTEXT.md
 
 ## Operator Next Steps
 
