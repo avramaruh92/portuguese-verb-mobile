@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Quiz Learning Improvements
 status: planning
-stopped_at: Phase 42 context gathered
-last_updated: "2026-11-08T14:37:56.142Z"
+stopped_at: Phase 42 UI-SPEC approved
+last_updated: "2026-11-08T14:45:08.144Z"
 last_activity: 2026-11-08
 progress:
   total_phases: 6
@@ -88,9 +88,9 @@ Known non-blocking tech debt: see PROJECT.md "Carried-forward tech debt" and `.p
 
 ## Session Continuity
 
-Last session: 2026-11-08T14:37:56.135Z
-Stopped at: Phase 42 context gathered
-Resume file: .planning/phases/42-example-panel-shared-feedback-layout/42-CONTEXT.md
+Last session: 2026-11-08T14:45:08.137Z
+Stopped at: Phase 42 UI-SPEC approved
+Resume file: .planning/phases/42-example-panel-shared-feedback-layout/42-UI-SPEC.md
 
 ## Operator Next Steps
 
