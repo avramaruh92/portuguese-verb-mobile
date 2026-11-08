@@ -9,7 +9,23 @@ function buildSession(correctAnswers: string[]): QuizSession {
       subject: "eu",
       choices: [correctAnswer, "wrong1", "wrong2", "wrong3"],
       correctAnswer,
+      questionType: "standard" as const,
+      sentence: undefined,
     })),
+  };
+}
+
+function buildMixedSession(correctAnswers: string[]): QuizSession {
+  return {
+    questions: buildSession(correctAnswers).questions.map((q, i) =>
+      i % 2 === 0
+        ? {
+            ...q,
+            questionType: "fill_in_the_blank" as const,
+            sentence: { before: "Eu ", after: " todos os dias.", translation: "I x every day." },
+          }
+        : q,
+    ),
   };
 }
 
@@ -47,5 +63,20 @@ describe("score", () => {
     const session = buildSession(["falo", "como", "bebo"]);
     expect(score(session, [])).toEqual({ correct: 0, total: 3 });
     expect(score(session, ["falo"])).toEqual({ correct: 1, total: 3 });
+  });
+});
+
+describe("score parity across question types (QMIX-06, D-15)", () => {
+  const correct = ["falo", "como", "bebo", "vou"];
+  const cases: Record<string, (string | null)[]> = {
+    "all correct": ["falo", "como", "bebo", "vou"],
+    "all wrong": ["a", "b", "c", "d"],
+    partial: ["falo", "x", "bebo", "y"],
+    "with nulls": ["falo", null, null, "vou"],
+  };
+  it.each(Object.entries(cases))("%s", (_name, answers) => {
+    expect(score(buildMixedSession(correct), answers)).toEqual(
+      score(buildSession(correct), answers),
+    );
   });
 });

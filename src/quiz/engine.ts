@@ -1,8 +1,16 @@
 import type { Verb, Tense, Subject } from "../dataset/types";
 import { SUBJECTS, TENSES } from "../dataset/types";
 import { verbs as localVerbs } from "../dataset/verbs";
+import { getSentence } from "../sentences/lookup";
+import type { SentenceSlot, Sentences } from "../sentences/types";
 import { shuffle } from "./random";
-import type { GenerateOptions, Question, QuizSession, Triple } from "./types";
+import type {
+  GenerateOptions,
+  QuestionCore,
+  QuizSession,
+  StandardQuestion,
+  Triple,
+} from "./types";
 import { InsufficientVerbsError } from "./types";
 
 const QUESTIONS_PER_SESSION = 10;
@@ -20,6 +28,7 @@ export function generate(
   options: GenerateOptions,
   random: () => number = Math.random,
   verbs: Verb[] = localVerbs,
+  sentences?: Sentences,
 ): QuizSession {
   const eligibleVerbs = verbs.filter((v) => {
     if (options.verbMode === "regular_only") return !v.isIrregular;
@@ -31,9 +40,27 @@ export function generate(
       SUBJECTS.map((subject) => ({ verb: v.verb, tense, subject })),
     ),
   );
+  // D-01: same error values sampleTriples would throw, raised up front.
+  if (pool.length < QUESTIONS_PER_SESSION) {
+    throw new InsufficientVerbsError(pool.length, QUESTIONS_PER_SESSION);
+  }
   const sampled = sampleTriples(pool, QUESTIONS_PER_SESSION, random);
-  const questions = sampled.map((triple) => buildQuestion(triple, eligibleVerbs, random));
+  const questions = sampled.map((triple) =>
+    toStandardQuestion(buildQuestion(triple, eligibleVerbs, random), sentences),
+  );
   return { questions };
+}
+
+// D-02, D-07: embeds the sentence slot (if any) without consuming RNG.
+export function toStandardQuestion(
+  core: QuestionCore,
+  sentences: Sentences | undefined,
+): StandardQuestion {
+  return {
+    ...core,
+    questionType: "standard",
+    sentence: getSentence(sentences, core.verb, core.tense, core.subject),
+  };
 }
 
 export function sampleTriples(
@@ -51,7 +78,7 @@ export function buildQuestion(
   triple: Triple,
   allVerbs: readonly Verb[],
   random: () => number,
-): Question {
+): QuestionCore {
   const verb = allVerbs.find((v) => v.verb === triple.verb);
   if (!verb) {
     throw new Error(`Unknown verb "${triple.verb}" not found in provided verb list`);
@@ -119,5 +146,104 @@ export function pickDistractors(
     }
   }
 
+  return chosen;
+}
+
+// D-08 specifies \p{L}; an explicit Latin + Latin-1 + Latin Extended-A/B letter class
+// is used instead because Hermes Unicode property-escape support is unverified
+// (RESEARCH A1) and Jest on Node cannot catch a Hermes gap. It covers every
+// Portuguese letter (upper and lower case); equivalence with the property class on
+// the fixture is pinned by test. No `u` flag needed.
+const NON_LETTER_RUN = /[^A-Za-zÀ-ÖØ-öø-ɏ]+/;
+
+// D-08: case-folded via toLowerCase only (accent-exact, no normalize).
+export function leakTokens(text: string): string[] {
+  return text
+    .split(NON_LETTER_RUN)
+    .filter((t) => t.length > 0)
+    .map((t) => t.toLowerCase());
+}
+
+// D-08, T-41-05: a slot leaks if any surrounding token equals the correct form.
+export function slotLeaksAnswer(slot: SentenceSlot, correctAnswer: string): boolean {
+  const tokens = [...leakTokens(slot.before), ...leakTokens(slot.after)];
+  return tokens.includes(correctAnswer.toLowerCase());
+}
+
+// D-11, T-41-02: own-property guard so "constructor"/"__proto__" never resolve.
+function formCoversTarget(verb: Verb, form: string, tense: Tense, subject: Subject): boolean {
+  if (!verb.formIndex) return false;
+  if (!Object.prototype.hasOwnProperty.call(verb.formIndex, form)) return false;
+  const matches = verb.formIndex[form] ?? [];
+  return matches.some((m) => m.tense === tense && m.subject === subject);
+}
+
+// D-10: same-verb candidates only, RNG-free, deterministic order.
+export function blankDistractorCandidates(
+  verb: Verb,
+  tense: Tense,
+  subject: Subject,
+): { sameTense: string[]; otherTense: string[] } {
+  const correct = verb.conjugations[tense][subject];
+  const ok = (form: string) =>
+    form !== correct && !formCoversTarget(verb, form, tense, subject);
+  const sameTense = [
+    ...new Set(SUBJECTS.filter((s) => s !== subject).map((s) => verb.conjugations[tense][s])),
+  ].filter(ok);
+  const paired = TENSE_PAIRS[tense];
+  const otherTenses = TENSES.filter((t) => t !== tense);
+  const ordered = paired
+    ? [paired, ...otherTenses.filter((t) => t !== paired)]
+    : otherTenses;
+  const seen = new Set(sameTense);
+  const otherTense: string[] = [];
+  for (const t of ordered) {
+    const form = verb.conjugations[t][subject];
+    if (!ok(form) || seen.has(form)) continue;
+    seen.add(form);
+    otherTense.push(form);
+  }
+  return { sameTense, otherTense };
+}
+
+// D-08..D-11, QMIX-04: returns the slot when the triple can be a blank question.
+// Tied forms are not rejected (D-09). No RNG.
+export function isBlankEligible(
+  triple: Triple,
+  verb: Verb,
+  sentences: Sentences,
+): SentenceSlot | undefined {
+  const slot = getSentence(sentences, triple.verb, triple.tense, triple.subject);
+  if (!slot) return undefined;
+  if (slotLeaksAnswer(slot, verb.conjugations[triple.tense][triple.subject])) return undefined;
+  const { sameTense, otherTense } = blankDistractorCandidates(verb, triple.tense, triple.subject);
+  if (sameTense.length + otherTense.length < DISTRACTOR_COUNT) return undefined;
+  return slot;
+}
+
+// D-10: same-verb distractors only; call on eligible slots.
+export function pickBlankDistractors(
+  verb: Verb,
+  tense: Tense,
+  subject: Subject,
+  random: () => number,
+): string[] {
+  const { sameTense, otherTense } = blankDistractorCandidates(verb, tense, subject);
+  const chosen = shuffle(sameTense, random).slice(0, DISTRACTOR_COUNT);
+  if (chosen.length < DISTRACTOR_COUNT) {
+    const paired = TENSE_PAIRS[tense];
+    const pairedForm = paired ? verb.conjugations[paired][subject] : undefined;
+    const first = pairedForm !== undefined && otherTense.includes(pairedForm) ? [pairedForm] : [];
+    const rest = otherTense.filter((f) => !first.includes(f));
+    for (const form of [...first, ...shuffle(rest, random)]) {
+      if (chosen.length >= DISTRACTOR_COUNT) break;
+      chosen.push(form);
+    }
+  }
+  if (chosen.length < DISTRACTOR_COUNT) {
+    throw new Error(
+      `Not enough same-verb distractors for "${verb.verb}" ${tense} ${subject}`,
+    );
+  }
   return chosen;
 }

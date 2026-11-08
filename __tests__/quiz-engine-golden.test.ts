@@ -6,6 +6,8 @@ import path from "path";
 import { verbs as localVerbs } from "../src/dataset/verbs";
 import type { Verb } from "../src/dataset/types";
 import { generate } from "../src/quiz/engine";
+import { getSentence } from "../src/sentences/lookup";
+import { parseSentences } from "../src/sentences/schema";
 import type { GenerateOptions, Question } from "../src/quiz/types";
 
 function mulberry32(seed: number): () => number {
@@ -68,5 +70,36 @@ describe("golden: legacy generate output (QMIX-03, D-02)", () => {
     const session = generate(c.options, counter.random, verbsFor(c.verbSource));
     expect(session.questions.map(stripEmbedded)).toEqual(c.questions);
     expect(counter.calls()).toBe(c.rngCalls);
+  });
+});
+
+describe("golden: sentences undefined shape (D-13)", () => {
+  it.each(golden.cases)("$id", (c) => {
+    const session = generate(c.options, mulberry32(c.seed), verbsFor(c.verbSource));
+    for (const q of session.questions) {
+      expect(q.questionType).toBe("standard");
+      expect("sentence" in q).toBe(true);
+      expect(q.sentence).toBeUndefined();
+    }
+  });
+});
+
+describe("sentences threading on the legacy path (D-07, SENT-03)", () => {
+  // Plan 41-03 replaces this expectation once the mix branch exists (the full
+  // fixture is eligible and will produce blanks) - move it to a zero-eligible fixture then.
+  it("attaches getSentence() without consuming RNG (fixture-A-seed1)", () => {
+    const c = golden.cases.find((x) => x.id === "fixture-A-seed1");
+    if (!c) throw new Error("fixture-A-seed1 missing from golden");
+    const raw = JSON.parse(
+      fs.readFileSync(path.join(__dirname, "fixtures", "content-verbs-v1.2.sample.json"), "utf8"),
+    ) as { sentences: unknown };
+    const sentences = parseSentences(raw.sentences);
+    expect(sentences).toBeDefined();
+    const counter = counting(mulberry32(c.seed));
+    const session = generate(c.options, counter.random, verbsFor(c.verbSource), sentences);
+    expect(counter.calls()).toBe(c.rngCalls);
+    for (const q of session.questions) {
+      expect(q.sentence).toBe(getSentence(sentences, q.verb, q.tense, q.subject));
+    }
   });
 });
