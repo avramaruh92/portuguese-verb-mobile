@@ -15,15 +15,15 @@
 
 ### SENT — Sentence content plumbing
 
-- [ ] **SENT-01**: The app parses the optional `sentences` block from `GET /content/verbs` one slot at a time.
+- [x] **SENT-01**: The app parses the optional `sentences` block from `GET /content/verbs` one slot at a time.
   - The envelope must be an object with `version: 1`.
   - Invalid slots, non-NFC slots and unknown verb/tense/subject keys are dropped. Extra fields are allowed.
   - A malformed or missing block yields `undefined`. It never fails or throws for the verb dataset or `learning`.
   - This is a deliberate per-slot departure from `LearningContentSchema`'s all-or-nothing parse, and the schema file must document it.
-- [ ] **SENT-02**: Sentences are carried through both remote result sites in `src/dataset/source.ts`: `resolve()` and `refreshInBackground()`. They are `undefined` on the local fallback.
-- [ ] **SENT-03**: `startQuiz` snapshots the sentences so a background refresh cannot change them mid-quiz, and `reset()` clears them. Embedding each question's own sentence at generation time ships in Phase 41 together with the `Question` union (split decided in Phase 40 discussion, 2026-11-07).
-- [ ] **SENT-04**: The backend contract fixture `contracts/content-verbs-v1.2.sample.json` (including `sentences`) is copied byte-for-byte from backend commit `7a97fe1` or later. `cmp` passes against the backend's fixture file, and the source commit is recorded. Live parity is semantic (parse both, deep-equal), because live JSON is compact and the fixture is pretty-printed. Contract tests are data-driven and never assume full (1,200-slot) coverage; sparse cases come from trimmed copies of the fixture.
-- [ ] **SENT-05**: The live payload's size and fetch time versus the 15s content `TIMEOUT_MS` are recorded, citing the backend's v1.2 Phase 35 measurement (about 261 KB raw, about 39 KB br on the wire, warm p95 ≤ 160 ms), with an optional quick re-check. No gzip/ETag coordination is needed: the budget is not at risk.
+- [x] **SENT-02**: Sentences are carried through both remote result sites in `src/dataset/source.ts`: `resolve()` and `refreshInBackground()`. They are `undefined` on the local fallback.
+- [x] **SENT-03**: `startQuiz` snapshots the sentences so a background refresh cannot change them mid-quiz, and `reset()` clears them. Embedding each question's own sentence at generation time ships in Phase 41 together with the `Question` union (split decided in Phase 40 discussion, 2026-11-07).
+- [x] **SENT-04**: The backend contract fixture `contracts/content-verbs-v1.2.sample.json` (including `sentences`) is copied byte-for-byte from backend commit `7a97fe1` or later. `cmp` passes against the backend's fixture file, and the source commit is recorded. Live parity is semantic (parse both, deep-equal), because live JSON is compact and the fixture is pretty-printed. Contract tests are data-driven and never assume full (1,200-slot) coverage; sparse cases come from trimmed copies of the fixture.
+- [x] **SENT-05**: The live payload's size and fetch time versus the 15s content `TIMEOUT_MS` are recorded, citing the backend's v1.2 Phase 35 measurement (about 261 KB raw, about 39 KB br on the wire, warm p95 ≤ 160 ms), with an optional quick re-check. No gzip/ETag coordination is needed: the budget is not at risk.
 
 ### QMIX — Question generation and mix
 
@@ -113,11 +113,11 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SENT-01 | Phase 40 | Pending |
-| SENT-02 | Phase 40 | Pending |
-| SENT-03 | Phase 40 | Pending |
-| SENT-04 | Phase 40 | Pending |
-| SENT-05 | Phase 40 | Pending |
+| SENT-01 | Phase 40 | Complete |
+| SENT-02 | Phase 40 | Complete |
+| SENT-03 | Phase 40 | Complete |
+| SENT-04 | Phase 40 | Complete |
+| SENT-05 | Phase 40 | Complete |
 | QMIX-01 | Phase 41 | Pending |
 | QMIX-02 | Phase 41 | Pending |
 | QMIX-03 | Phase 41 | Pending |
