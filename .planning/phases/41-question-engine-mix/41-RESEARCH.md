@@ -197,13 +197,15 @@ No external dependencies. Node 25 in shell vs pinned 22.23.2 — irrelevant to j
 | A1 | Hermes (RN 0.86, Expo 57) supports `\p{L}` with the `u` flag in regex literals | Leak tokenizer | Module-load/parse failure or wrong split on-device while Jest passes; needs a device check or fallback (e.g. a Latin-range character class `[^A-Za-zÀ-ÖØ-öø-ÿ]`) |
 | A2 | All current verbs have enough same-verb distinct forms (>=3) so nearly all fixture slots are eligible | Algorithm | Fewer eligible slots than expected; only affects test expectations, not correctness. Verify by counting in a test |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Hermes `\p{L}` support**
    - Known: D-08 chooses `\p{L}`; CONTEXT confirms Jest-side fixture facts only.
    - Unclear: on-device Hermes behavior was not verified here.
    - Recommendation: planner adds a small verification step (docs check / simulator run) or implement tokenizer with an explicit Latin-letters class including Portuguese accents, which satisfies D-08 intent ("accent-exact, non-letters split") without relying on property escapes. If planner must honour `\p{L}` literally, flag for user.
+   - **RESOLVED:** Plan 41-02 uses the explicit class `[^A-Za-zÀ-ÖØ-öø-ɏ]+` (no `u` flag), with a test proving token equivalence to `\p{L}` over all 1,200 fixture slots.
 2. **`buildQuestion` return type** — whether to keep legacy shape and add discriminant in `generate` (recommended) or change `buildQuestion` itself; the second forces editing ~20 existing assertions.
+   - **RESOLVED:** `buildQuestion` keeps the legacy shape (typed `QuestionCore`); `generate` adds `questionType`/`sentence` via `toStandardQuestion`/`toBlankQuestion` (Plans 41-02, 41-03).
 
 ## Environment Availability
 

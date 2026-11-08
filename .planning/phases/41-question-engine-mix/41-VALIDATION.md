@@ -1,8 +1,8 @@
 ---
 phase: 41
 slug: question-engine-mix
-status: draft
-nyquist_compliant: false
+status: approved
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-11-08
 ---
@@ -36,7 +36,7 @@ created: 2026-11-08
 
 ## Per-Task Verification Map
 
-Requirement → test map (task IDs are filled in by the planner):
+Task → requirement map: 41-01-01 capture (QMIX-03), 41-01-02 golden (QMIX-03), 41-02-01 union + parity (QMIX-03/06, SENT-03), 41-02-02 eligibility helpers (QMIX-04), 41-03-01 mix selection (QMIX-01/02/04/05), 41-03-02 zero-eligible golden (QMIX-03), 41-04-01 store embedding (SENT-03). Requirement → test map:
 
 | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
 |-------------|----------|-----------|-------------------|-------------|--------|
@@ -65,17 +65,17 @@ Requirement → test map (task IDs are filled in by the planner):
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Leak-check regex runs on Hermes (if `\p{L}` with `u` flag is used) | QMIX-04 | Jest runs on Node, not Hermes | Only needed if the planner keeps `\p{L}`; otherwise an explicit letter class removes the risk |
+| — | — | — | None: plans use an explicit letter class, so no Hermes-only regex risk remains |
 
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 30s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 30s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved 2026-11-08

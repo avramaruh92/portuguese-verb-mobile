@@ -196,7 +196,24 @@ Plans:
   5. Score, share text and the Results screen behave identically for both question types (pinned by tests)
   6. Each generated question embeds its own sentence (or none), so the quiz never reads sentences from the dataset cache after `startQuiz` (SENT-03 embedding half, moved from Phase 40)
 
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 41-01-PLAN.md — Freeze legacy generate() output from HEAD (golden fixture + test)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 41-02-PLAN.md — Question union, sentences param on legacy path, blank eligibility helpers, score/share parity
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 41-03-PLAN.md — selectQuizTriples + mix branch in generate, property tests, zero-eligible golden
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 41-04-PLAN.md — startQuiz passes snapshotted sentences; per-question embedding store tests; phase gate
 
 ### Phase 42: Example Panel & Shared Feedback Layout
 
