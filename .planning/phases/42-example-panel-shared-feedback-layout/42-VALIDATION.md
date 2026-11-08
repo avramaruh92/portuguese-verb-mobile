@@ -2,8 +2,8 @@
 phase: 42
 slug: example-panel-shared-feedback-layout
 status: draft
-nyquist_compliant: false
-wave_0_complete: false
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-11-08
 ---
 
@@ -36,18 +36,17 @@ created: 2026-11-08
 
 ## Per-Task Verification Map
 
-Filled in by the planner (task IDs `42-NN-NN`). Requirement → test mapping from RESEARCH.md:
+Gate observed green (Node v25.0.0 shell): npm test 32 suites / 484 tests passed; typecheck, lint clean; validate-brand 40/40.
 
-| Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
-|-------------|----------|-----------|-------------------|-------------|--------|
-| EXMP-01 / EXMP-04 | Verdict + announcement text for correct / wrong | unit | `npx jest __tests__/quiz-announce.test.ts` | ❌ W0 | ⬜ pending |
-| EXMP-02 | `sentenceParts` keeps before/after untrimmed, form == correctAnswer, accents byte-for-byte | unit | `npx jest __tests__/quiz-sentenceParts.test.ts` | ❌ W0 | ⬜ pending |
-| EXMP-03 / EXMP-06 / EXMP-07 | Ordering, translation gated on answer, no gap without sentence | manual + typecheck | `npm run typecheck` | ✅ | ⬜ pending |
-| EXMP-05 | Reveal scroll offset math (fits, below, above, taller than viewport, clamp, epsilon) | unit | `npx jest __tests__/quiz-revealScroll.test.ts` | ❌ W0 | ⬜ pending |
-| EXMP-05 | No ref access / scroll / announce during render | lint (React Compiler rules) | `npm run lint` | ✅ | ⬜ pending |
-| A11Y-02 | Choice role / label / selected+disabled state | manual (VoiceOver) | — | — | ⬜ pending |
-| A11Y-03 | Announcement string (wrong / correct / no-sentence / accents, no double punctuation) | unit | `npx jest __tests__/quiz-announce.test.ts` | ❌ W0 | ⬜ pending |
-| A11Y-04 | Largest Dynamic Type on smallest iPhone: wraps, no clipping, Next reachable | manual (Simulator) | — | — | ⬜ pending |
+| Task ID | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
+|---------|-------------|----------|-----------|-------------------|-------------|--------|
+| 42-01-01 | EXMP-02 | `sentenceParts` keeps before/after untrimmed, form == correctAnswer, accents byte-for-byte | unit | `npx jest __tests__/quiz-sentenceParts.test.ts` | ✅ | ✅ green |
+| 42-01-02 | EXMP-01 / EXMP-04 / EXMP-07 | Example/verdict components | typecheck + lint | `npm run typecheck && npm run lint` | ✅ | ✅ green |
+| 42-02-01 | A11Y-03 / D-18 | Announcement string (wrong / correct / no-sentence / accents, no double punctuation) | unit | `npx jest __tests__/quiz-announce.test.ts` | ✅ | ✅ green |
+| 42-02-02 | EXMP-05 | Reveal scroll offset math | unit | `npx jest __tests__/quiz-revealScroll.test.ts` | ✅ | ✅ green |
+| 42-03-01 | EXMP-03 / EXMP-05 / EXMP-06 / EXMP-07, A11Y-02 / A11Y-04 | Quiz screen layout, ordering, pinned footer | typecheck + lint + greps | `npm run typecheck && npm run lint` | ✅ | ✅ green |
+| 42-03-02 | A11Y-03 dispatch, EXMP-05 scroll | No ref access / scroll / announce during render | lint (React Compiler rules) | `npm run lint` | ✅ | ✅ green |
+| 42-04-02 | EXMP-03/05/06/07, A11Y-02/03/04 | VoiceOver, Dynamic Type, Reduce Motion, order, no-gap | manual (device) | - | - | pending (checkpoint) |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -55,9 +54,9 @@ Filled in by the planner (task IDs `42-NN-NN`). Requirement → test mapping fro
 
 ## Wave 0 Requirements
 
-- [ ] `__tests__/quiz-announce.test.ts` — EXMP-01, EXMP-04, A11Y-03
-- [ ] `__tests__/quiz-sentenceParts.test.ts` — EXMP-02
-- [ ] `__tests__/quiz-revealScroll.test.ts` — EXMP-05
+- [x] `__tests__/quiz-announce.test.ts` — EXMP-01, EXMP-04, A11Y-03
+- [x] `__tests__/quiz-sentenceParts.test.ts` — EXMP-02
+- [x] `__tests__/quiz-revealScroll.test.ts` — EXMP-05
 
 No framework install needed.
 
