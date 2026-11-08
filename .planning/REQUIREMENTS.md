@@ -43,15 +43,15 @@
 
 ### EXMP — Example sentence after every answer
 
-- [ ] **EXMP-01**: After answering any question with a sentence (standard or blank, correct or incorrect), the user sees:
+- [x] **EXMP-01**: After answering any question with a sentence (standard or blank, correct or incorrect), the user sees:
   - the PT-PT example sentence, with the correct form highlighted by bold and underline (not colour alone);
   - the English translation below the sentence.
-- [ ] **EXMP-02**: The highlighted form is always taken from the dataset's `conjugations[tense][subject]` for the question, never from sentence text. `before`/`after` are rendered untrimmed and unnormalised.
-- [ ] **EXMP-03**: Wrong answers show, in order: a text verdict with the correct form, the example panel, then the existing `ExplanationPanel` (when available). Correct answers show the verdict and the example panel.
-- [ ] **EXMP-04**: A text verdict ("Correct!" / "Incorrect") is shown using the success/error tokens, so correctness is never conveyed by colour alone.
-- [ ] **EXMP-05**: The "Next" button (label unchanged) is pinned in a footer outside the scroll area with safe-area padding, so it is always reachable. The revealed panel is scrolled into view from the event handler, not during render.
-- [ ] **EXMP-06**: Translations never appear before the user answers, on either question type.
-- [ ] **EXMP-07**: A question without a sentence shows no example panel and leaves no empty gap. The layout matches today's for that question.
+- [x] **EXMP-02**: The highlighted form is always taken from the dataset's `conjugations[tense][subject]` for the question, never from sentence text. `before`/`after` are rendered untrimmed and unnormalised.
+- [x] **EXMP-03**: Wrong answers show, in order: a text verdict with the correct form, the example panel, then the existing `ExplanationPanel` (when available). Correct answers show the verdict and the example panel.
+- [x] **EXMP-04**: A text verdict ("Correct!" / "Incorrect") is shown using the success/error tokens, so correctness is never conveyed by colour alone.
+- [x] **EXMP-05**: The "Next" button (label unchanged) is pinned in a footer outside the scroll area with safe-area padding, so it is always reachable. The revealed panel is scrolled into view from the event handler, not during render.
+- [x] **EXMP-06**: Translations never appear before the user answers, on either question type.
+- [x] **EXMP-07**: A question without a sentence shows no example panel and leaves no empty gap. The layout matches today's for that question.
 
 ### BLANK — Fill-in-the-blank UI
 
@@ -65,9 +65,9 @@
 ### A11Y — Accessibility
 
 - [ ] **A11Y-01**: VoiceOver reads the blank as "blank", never as underscores, and never speaks the answer before it is given. Labels come from pure, unit-tested helpers.
-- [ ] **A11Y-02**: Answer choices expose `accessibilityRole="button"`, a label, and their selected/disabled state.
-- [ ] **A11Y-03**: After answering, VoiceOver announces the result and the correct form (`AccessibilityInfo.announceForAccessibility`, called from the event handler).
-- [ ] **A11Y-04**: With Dynamic Type at the largest size, sentence, translation, verdict and panels scale and wrap without clipping on the smallest supported iPhone, and "Next" stays reachable.
+- [x] **A11Y-02**: Answer choices expose `accessibilityRole="button"`, a label, and their selected/disabled state.
+- [x] **A11Y-03**: After answering, VoiceOver announces the result and the correct form (`AccessibilityInfo.announceForAccessibility`, called from the event handler).
+- [x] **A11Y-04**: With Dynamic Type at the largest size, sentence, translation, verdict and panels scale and wrap without clipping on the smallest supported iPhone, and "Next" stays reachable.
 - [ ] **A11Y-05**: The Portuguese sentence is tagged `pt-PT` and the English translation `en` (`accessibilityLanguage`), verified with VoiceOver on a real device. If RN 0.86 doesn't honour the tag, that is documented.
 
 ### REL — Verification and release
@@ -124,20 +124,20 @@
 | QMIX-04 | Phase 41 | Complete |
 | QMIX-05 | Phase 41 | Complete |
 | QMIX-06 | Phase 41 | Complete |
-| EXMP-01 | Phase 42 | Pending |
-| EXMP-02 | Phase 42 | Pending |
-| EXMP-03 | Phase 42 | Pending |
-| EXMP-04 | Phase 42 | Pending |
-| EXMP-05 | Phase 42 | Pending |
-| EXMP-06 | Phase 42 | Pending |
-| EXMP-07 | Phase 42 | Pending |
+| EXMP-01 | Phase 42 | Complete |
+| EXMP-02 | Phase 42 | Complete |
+| EXMP-03 | Phase 42 | Complete |
+| EXMP-04 | Phase 42 | Complete |
+| EXMP-05 | Phase 42 | Complete |
+| EXMP-06 | Phase 42 | Complete |
+| EXMP-07 | Phase 42 | Complete |
 | BLANK-01 | Phase 43 | Pending |
 | BLANK-02 | Phase 43 | Pending |
 | BLANK-03 | Phase 43 | Pending |
 | A11Y-01 | Phase 43 | Pending |
-| A11Y-02 | Phase 42 | Pending |
-| A11Y-03 | Phase 42 | Pending |
-| A11Y-04 | Phase 42 | Pending |
+| A11Y-02 | Phase 42 | Complete |
+| A11Y-03 | Phase 42 | Complete |
+| A11Y-04 | Phase 42 | Complete |
 | A11Y-05 | Phase 43 | Pending |
 | REL-01 | Phase 44 | Pending |
 | REL-02 | Phase 44 | Pending |
