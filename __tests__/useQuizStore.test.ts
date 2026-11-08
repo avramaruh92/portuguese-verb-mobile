@@ -185,11 +185,11 @@ describe("useQuizStore", () => {
       const questions = useQuizStore.getState().session!.questions;
       const blanks = questions.filter((q) => q.questionType === "fill_in_the_blank");
       expect(blanks).toHaveLength(5);
+      expect(questions.filter((q) => q.questionType === "standard")).toHaveLength(5);
+      // D-07 through startQuiz: standard questions embed their sentence too (IN-04).
       for (const q of questions) {
         expect("sentence" in q).toBe(true);
-        if (q.questionType === "fill_in_the_blank") {
-          expect(q.sentence).toBe(getSentence(sentences, q.verb, q.tense, q.subject));
-        }
+        expect(q.sentence).toBe(getSentence(sentences, q.verb, q.tense, q.subject));
       }
     });
 
