@@ -88,6 +88,9 @@ function tripleKey(t: Triple): string {
 
 // D-03, D-05, D-06: blanks prefer distinct verbs, relaxed fill if too few verbs;
 // standards come from the remainder with no verb constraint.
+// Precondition (IN-03): every triple in `eligible` is also in `pool`. It is not
+// checked here; generate() upholds it by deriving eligible from pool. An
+// out-of-pool eligible triple would surface as a blank outside the filters.
 export function selectQuizTriples(
   pool: readonly Triple[],
   eligible: readonly Triple[],
