@@ -1,0 +1,44 @@
+import { StyleSheet, Text, View } from "react-native";
+import { colors, spacing, typography } from "../theme/tokens";
+
+interface FeedbackVerdictProps {
+  correct: boolean;
+  correctAnswer: string;
+}
+
+export function FeedbackVerdict({ correct, correctAnswer }: FeedbackVerdictProps) {
+  return (
+    <View testID="feedback-verdict" style={styles.container}>
+      <Text
+        style={[
+          styles.heading,
+          { color: correct ? colors.success : colors.error },
+        ]}
+      >
+        {correct ? "Correct!" : "Incorrect"}
+      </Text>
+      {correct ? null : (
+        <Text style={styles.answer}>
+          The answer is <Text style={styles.answerForm}>{correctAnswer}</Text>
+        </Text>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    marginTop: spacing.md,
+  },
+  heading: {
+    ...typography.heading,
+  },
+  answer: {
+    ...typography.body,
+    color: colors.text,
+    marginTop: spacing.sm,
+  },
+  answerForm: {
+    ...typography.bodyStrong,
+  },
+});
