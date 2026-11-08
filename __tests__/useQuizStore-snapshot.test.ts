@@ -2,6 +2,8 @@
 // Mutation guards:
 // - step 2/4 go red if refreshInBackground stops carrying `sentences`
 //   (SENT-02/SENT-03).
+// - step 1/3/4 go red if questions stop embedding their own sentence, or a
+//   mid-quiz refresh changes an in-progress question's sentence (SENT-03).
 // - step 3 goes red if the store ever reads content from the source cache
 //   instead of its startQuiz snapshot (FETCH-04/SENT-03).
 import { verbs as localVerbs } from "../src/dataset/verbs";
@@ -28,6 +30,9 @@ const remoteSentences: Sentences = {
 };
 
 const remoteVerbs: Verb[] = localVerbs.filter((v) => !v.isIrregular).slice(0, 5).map((v) => ({ ...v }));
+if (!remoteVerbs.some((v) => v.verb === "beber")) {
+  remoteVerbs.push({ ...localVerbs.find((v) => v.verb === "beber")! });
+}
 
 describe("useQuizStore snapshot vs real background refresh", () => {
   afterEach(() => {
@@ -51,6 +56,7 @@ describe("useQuizStore snapshot vs real background refresh", () => {
     const session = first.session!;
     const questions = session.questions;
     const verbs = first.verbs;
+    expect(questions.every((q) => q.questionType === "standard" && q.sentence === undefined)).toBe(true);
 
     // 2. A real refresh lands while the session is in progress.
     mockedFetch.mockResolvedValueOnce({ verbs: remoteVerbs, learning: undefined, sentences: remoteSentences });
@@ -71,6 +77,7 @@ describe("useQuizStore snapshot vs real background refresh", () => {
     expect(mid.verbs).toBe(verbs);
     expect(mid.session).toBe(session);
     expect(mid.session!.questions).toBe(questions);
+    expect(mid.session!.questions.every((q) => q.sentence === undefined)).toBe(true);
 
     // 4. A fresh startQuiz snapshots the refreshed content.
     await useQuizStore.getState().startQuiz(options);
@@ -79,5 +86,11 @@ describe("useQuizStore snapshot vs real background refresh", () => {
     expect(next.sentences).toBe(remoteSentences);
     const names = remoteVerbs.map((v) => v.verb);
     expect(next.session!.questions.every((q) => names.includes(q.verb))).toBe(true);
+    const blanks = next.session!.questions.filter((q) => q.questionType === "fill_in_the_blank");
+    expect(blanks).toHaveLength(1);
+    expect(blanks[0]!.verb).toBe("beber");
+    expect(blanks[0]!.tense).toBe("present_indicative");
+    expect(blanks[0]!.subject).toBe("eu");
+    expect(blanks[0]!.sentence).toBe(remoteSentences.verbs.beber!.present_indicative!.eu);
   });
 });

@@ -24,8 +24,9 @@ interface QuizStoreState {
   verbs: Verb[];
   learning: LearningContent | undefined;
   // Snapshotted at startQuiz like verbs/learning/source (FETCH-04) so a
-  // background refresh cannot change it mid-quiz. Per-question embedding
-  // ships in Phase 41.
+  // background refresh cannot change it mid-quiz. Each question embeds its own
+  // sentence at generation time (Phase 41, SENT-03); this field is kept for
+  // the Phase 40 snapshot tests, screens read only `question.sentence`.
   sentences: Sentences | undefined;
   // Dataset source snapshotted at startQuiz, so the OfflinePill on the
   // quiz/results screens describes the content this session actually uses
@@ -64,7 +65,7 @@ export const useQuizStore = create<QuizStoreState>((set, get) => ({
     try {
       const { verbs, learning, sentences, source } = await resolveVerbs();
       if (token !== startToken) return; // superseded by a newer call
-      const session = generate(options, undefined, verbs);
+      const session = generate(options, undefined, verbs, sentences);
       set({
         status: "in-progress",
         filters: options,

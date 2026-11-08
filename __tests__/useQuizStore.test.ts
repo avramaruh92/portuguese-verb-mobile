@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseSentences } from "../src/sentences/schema";
+import { getSentence } from "../src/sentences/lookup";
 import { useQuizStore } from "../src/store/useQuizStore";
 import * as engine from "../src/quiz/engine";
 import { resolveVerbs } from "../src/dataset/source";
@@ -158,8 +162,43 @@ describe("useQuizStore", () => {
     mockedResolveVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], source: "remote", learning: undefined, sentences: undefined });
     const spy = jest.spyOn(engine, "generate");
     await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
-    expect(spy).toHaveBeenCalledWith(ALL_TENSES_OPTIONS, undefined, [sampleRemoteVerb]);
+    expect(spy).toHaveBeenCalledWith(ALL_TENSES_OPTIONS, undefined, [sampleRemoteVerb], undefined);
     spy.mockRestore();
+  });
+
+  it("startQuiz passes the snapshotted sentences as generate's 4th argument", async () => {
+    mockedResolveVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], source: "remote", learning: undefined, sentences: sentencesA });
+    const spy = jest.spyOn(engine, "generate");
+    await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
+    expect(spy.mock.calls[0]![3]).toBe(sentencesA);
+    spy.mockRestore();
+  });
+
+  describe("per-question sentence embedding (SENT-03, D-14)", () => {
+    it("embeds each question's own sentence from the resolved snapshot", async () => {
+      const fixture = JSON.parse(
+        readFileSync(join(__dirname, "fixtures", "content-verbs-v1.2.sample.json"), "utf8"),
+      );
+      const sentences = parseSentences(fixture.sentences)!;
+      mockedResolveVerbs.mockResolvedValue({ verbs: fixture.verbs, source: "remote", learning: undefined, sentences });
+      await useQuizStore.getState().startQuiz({ ...ALL_TENSES_OPTIONS, verbMode: "mixed" });
+      const questions = useQuizStore.getState().session!.questions;
+      const blanks = questions.filter((q) => q.questionType === "fill_in_the_blank");
+      expect(blanks).toHaveLength(5);
+      for (const q of questions) {
+        expect("sentence" in q).toBe(true);
+        if (q.questionType === "fill_in_the_blank") {
+          expect(q.sentence).toBe(getSentence(sentences, q.verb, q.tense, q.subject));
+        }
+      }
+    });
+
+    it("local fallback (no sentences) yields an all-standard quiz", async () => {
+      mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: undefined, sentences: undefined });
+      await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
+      const questions = useQuizStore.getState().session!.questions;
+      expect(questions.every((q) => q.questionType === "standard" && q.sentence === undefined)).toBe(true);
+    });
   });
 
   it("selectAnswer sets lockedChoice when unlocked", async () => {
