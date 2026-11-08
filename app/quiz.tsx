@@ -235,10 +235,10 @@ export default function Quiz() {
               correctAnswer={question.correctAnswer}
             />
             <ExamplePanel sentence={question.sentence} form={question.correctAnswer} />
+            {/* WR-02: inside the measured block so the reveal scroll covers the explanation */}
+            {explanation && <ExplanationPanel text={explanation} />}
           </View>
         )}
-
-        {explanation && <ExplanationPanel text={explanation} />}
 
         <View
           style={[styles.feedbackRow, explanation ? styles.feedbackRowAfterExplanation : null]}
