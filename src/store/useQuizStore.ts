@@ -91,7 +91,7 @@ export const useQuizStore = create<QuizStoreState>((set, get) => ({
           answers: [],
           lockedChoice: null,
           // No session exists, so no snapshot may survive from a previous
-          // one (WR-02; Phase 41 reads sentences).
+          // one (WR-02, SENT-03). Screens read question.sentence, not this field.
           verbs: [],
           learning: undefined,
           sentences: undefined,
