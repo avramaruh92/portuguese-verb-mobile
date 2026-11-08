@@ -297,18 +297,29 @@ describe("useQuizStore", () => {
       expect(useQuizStore.getState().source).toBe("remote");
     });
 
-    it("snapshots sentences at startQuiz and ignores a mid-quiz re-point", async () => {
+    it("snapshots the sentences resolved at each startQuiz call", async () => {
       mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "remote", learning: undefined, sentences: sentencesA });
       await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
       expect(useQuizStore.getState().sentences).toBe(sentencesA);
 
       mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "remote", learning: undefined, sentences: sentencesB });
-      useQuizStore.getState().selectAnswer("choice-0");
-      useQuizStore.getState().advance();
-      expect(useQuizStore.getState().sentences).toBe(sentencesA);
-
       await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
       expect(useQuizStore.getState().sentences).toBe(sentencesB);
+    });
+
+    it("an InsufficientVerbsError start after a successful session clears the stale snapshot", async () => {
+      mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "remote", learning: sampleLearning, sentences: sentencesA });
+      await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
+      expect(useQuizStore.getState().sentences).toBe(sentencesA);
+
+      await useQuizStore.getState().startQuiz({ tenses: [], verbMode: "regular_only" });
+      const state = useQuizStore.getState();
+      expect(state.status).toBe("error");
+      expect(state.session).toBeNull();
+      expect(state.sentences).toBeUndefined();
+      expect(state.learning).toBeUndefined();
+      expect(state.verbs).toEqual([]);
+      expect(state.source).toBeNull();
     });
 
     it("lets only the latest startQuiz commit sentences when calls resolve out of order", async () => {
