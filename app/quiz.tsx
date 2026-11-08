@@ -1,5 +1,17 @@
-import { useEffect, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import {
+  AccessibilityInfo,
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
 import Constants from "expo-constants";
 import { Stack, useNavigation, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -14,6 +26,8 @@ import { ExplanationPanel } from "../src/components/ExplanationPanel";
 import { FeedbackVerdict } from "../src/components/FeedbackVerdict";
 import { ExamplePanel } from "../src/components/ExamplePanel";
 import { selectExplanation } from "../src/learning/explain";
+import { buildAnnouncement } from "../src/quiz/announce";
+import { computeRevealScrollY } from "../src/quiz/revealScroll";
 
 export default function Quiz() {
   const router = useRouter();
@@ -31,6 +45,26 @@ export default function Quiz() {
   const reset = useQuizStore((s) => s.reset);
   const [reportVisible, setReportVisible] = useState(false);
   const [productFeedbackVisible, setProductFeedbackVisible] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollYRef = useRef(0);
+  const viewportHRef = useRef(0);
+  const pendingRevealRef = useRef(false);
+  const reduceMotionRef = useRef(false);
+
+  // D-16: track Reduce Motion so the reveal scroll can skip animation
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (active) reduceMotionRef.current = enabled;
+    });
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", (enabled) => {
+      reduceMotionRef.current = enabled;
+    });
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
 
   function confirmExit(onConfirm: () => void) {
     Alert.alert("Quit Quiz?", "Your progress will be lost.", [
@@ -75,8 +109,40 @@ export default function Quiz() {
   const total = session.questions.length;
   const progress = (currentIndex + 1) / total;
 
+  function handleSelect(choice: string) {
+    // question! is safe: handlers only fire after the early returns above ensured it exists
+    if (useQuizStore.getState().lockedChoice !== null) return;
+    selectAnswer(choice);
+    // queue: true so iOS does not cut this off with the pressed element's state speech
+    AccessibilityInfo.announceForAccessibilityWithOptions(
+      buildAnnouncement({
+        correct: choice === question!.correctAnswer,
+        correctAnswer: question!.correctAnswer,
+        sentence: question!.sentence,
+      }),
+      { queue: true },
+    );
+    pendingRevealRef.current = true;
+  }
+
+  function handleRevealLayout(e: LayoutChangeEvent) {
+    if (!pendingRevealRef.current) return;
+    pendingRevealRef.current = false;
+    const y = computeRevealScrollY({
+      scrollY: scrollYRef.current,
+      viewportH: viewportHRef.current,
+      blockY: e.nativeEvent.layout.y,
+      blockH: e.nativeEvent.layout.height,
+    });
+    if (y !== null) {
+      scrollRef.current?.scrollTo({ y, animated: !reduceMotionRef.current });
+    }
+  }
+
   function handleAdvance() {
     advance();
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    scrollYRef.current = 0;
     const nextStatus = useQuizStore.getState().status;
     if (nextStatus === "completed") {
       router.replace("/results");
@@ -97,7 +163,18 @@ export default function Quiz() {
         }}
       />
       <View style={styles.container}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <ScrollView
+        ref={scrollRef}
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        scrollEventThrottle={16}
+        onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
+          scrollYRef.current = e.nativeEvent.contentOffset.y;
+        }}
+        onLayout={(e: LayoutChangeEvent) => {
+          viewportHRef.current = e.nativeEvent.layout.height;
+        }}
+      >
         <OfflinePill source={source} />
         <View style={styles.progressRow}>
           <Text style={styles.progressText}>
@@ -125,7 +202,7 @@ export default function Quiz() {
             return (
               <Pressable
                 key={choice}
-                onPress={() => selectAnswer(choice)}
+                onPress={() => handleSelect(choice)}
                 disabled={lockedChoice !== null}
                 accessibilityRole="button"
                 accessibilityLabel={choice}
@@ -152,7 +229,7 @@ export default function Quiz() {
         </View>
 
         {lockedChoice !== null && (
-          <View>
+          <View onLayout={handleRevealLayout}>
             <FeedbackVerdict
               correct={lockedChoice === question.correctAnswer}
               correctAnswer={question.correctAnswer}
