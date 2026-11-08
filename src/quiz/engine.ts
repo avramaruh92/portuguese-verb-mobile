@@ -114,7 +114,9 @@ export function selectQuizTriples(
   }
   const taken = new Set(blanks.map(tripleKey));
   const rest = pool.filter((t) => !taken.has(tripleKey(t)));
-  // pool.length >= 10 and blanks <= 5, so rest always has enough triples.
+  // Precondition: pool has unique triples (validateDataset rejects duplicate verb
+  // names, WR-01). With pool.length >= 10 and blanks <= 5, rest then holds at least
+  // 10 - blanks.length triples. Duplicate triples would let this slice return short.
   const standards = shuffle(rest, random).slice(0, QUESTIONS_PER_SESSION - blanks.length);
   return { blanks, standards };
 }

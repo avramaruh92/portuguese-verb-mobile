@@ -164,6 +164,16 @@ describe("fetchRemoteVerbs", () => {
     await expect(fetchRemoteVerbs()).rejects.toThrow();
   });
 
+  it("rejects when payload.verbs repeats a verb name (Phase 41 WR-01)", async () => {
+    globalThis.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ verbs: [sampleVerb, sampleVerb] }),
+    }) as unknown as typeof fetch;
+
+    await expect(fetchRemoteVerbs()).rejects.toThrow();
+  });
+
   it("rejects when payload.verbs entries fail validateDataset even on HTTP 200", async () => {
     globalThis.fetch = jest.fn().mockResolvedValue({
       ok: true,

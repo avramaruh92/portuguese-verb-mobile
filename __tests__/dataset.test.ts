@@ -32,6 +32,21 @@ describe("dataset validation", () => {
     expect(validateDataset([broken]).valid).toBe(false);
   });
 
+  it("rejects duplicate verb names (Phase 41 WR-01)", () => {
+    const first = verbs[0]!; // noUncheckedIndexedAccess-safe: dataset has 50 verbs
+    const second = verbs[1]!;
+    const dupe = { ...JSON.parse(JSON.stringify(second)), verb: first.verb };
+    const result = validateDataset([first, second, dupe]);
+    expect(result.valid).toBe(false);
+    expect(result.errors).toEqual([
+      `verbs[2]: verb: duplicate verb name "${first.verb}" (first at verbs[0])`,
+    ]);
+  });
+
+  it("accepts distinct verb names (duplicate check does not over-reject)", () => {
+    expect(validateDataset(verbs.slice(0, 2)).valid).toBe(true);
+  });
+
   it("matches the locked backend enums for Tense and Subject", () => {
     expect(TENSES).toEqual([
       "present_indicative",

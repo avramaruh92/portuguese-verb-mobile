@@ -31,6 +31,12 @@ export function validateDataset(verbs: unknown[]): {
   errors: string[];
 } {
   const errors: string[] = [];
+  // Phase 41 WR-01: verb names must be unique. The quiz engine keys triples by
+  // verb name, so a repeated name yields duplicate triples (short mix sessions)
+  // and first-vs-last lookup disagreement. Rejecting here makes a duplicated
+  // remote payload fall back to local like any other invalid payload, and
+  // leaves the engine's legacy path untouched.
+  const firstIndexByName = new Map<string, number>();
 
   verbs.forEach((v, i) => {
     const result = VerbSchema.safeParse(v);
@@ -39,6 +45,14 @@ export function validateDataset(verbs: unknown[]): {
         .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
         .join("; ");
       errors.push(`verbs[${i}]: ${issues}`);
+      return;
+    }
+    const name = result.data.verb;
+    const firstIndex = firstIndexByName.get(name);
+    if (firstIndex !== undefined) {
+      errors.push(`verbs[${i}]: verb: duplicate verb name "${name}" (first at verbs[${firstIndex}])`);
+    } else {
+      firstIndexByName.set(name, i);
     }
   });
 
