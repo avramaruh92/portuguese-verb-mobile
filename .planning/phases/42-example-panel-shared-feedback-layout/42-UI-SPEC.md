@@ -1,7 +1,8 @@
 ---
 phase: 42
 slug: example-panel-shared-feedback-layout
-status: draft
+status: approved
+reviewed_at: 2026-11-08
 shadcn_initialized: false
 preset: none
 created: 2026-11-08
@@ -82,7 +83,7 @@ Accent reserved for: the enabled "Next" button fill (and its existing pressed co
 Element colour assignments:
 - Verdict heading: `colors.success` (correct) or `colors.error` (wrong), `typography.heading`.
 - Verdict body line (wrong only): `colors.text`, `typography.body`, with the correct form in `typography.bodyStrong`.
-- Example panel: background `colors.infoSoft`; "Example" caption in `colors.info`; sentence in `colors.text`; translation in `colors.textSecondary`.
+- Example panel: background `colors.infoSoft`; "Example" caption in `colors.text` (see contrast note); left accent border `colors.info`; sentence in `colors.text`; translation in `colors.textSecondary`.
 - Footer: background `colors.background`; top divider 1 hairline in `colors.choicePressed` (`#E3DFDA`, existing token, no new token needed).
 - Next enabled: unchanged (`colors.primary` fill, `colors.background` label, `colors.pressed` while pressed).
 - Next disabled (before answering): fill `colors.surface`, label `colors.textSecondary`, not pressable. No opacity trick. (Disabled controls are exempt from contrast minimums but this pairing is legible.)
