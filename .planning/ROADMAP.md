@@ -171,7 +171,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 40-03-PLAN.md — Thread sentences through remote.ts, all three source.ts sites, and the store snapshot/reset (SENT-01, SENT-02, SENT-03)
+- [x] 40-03-PLAN.md — Thread sentences through remote.ts, all three source.ts sites, and the store snapshot/reset (SENT-01, SENT-02, SENT-03)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -282,7 +282,7 @@ Plans:
 | 37. 1.0.1 Build, TestFlight & Device Verification | v1.1 | 4/4 | Complete | 2026-10-11 |
 | 38. App Store Release & Oregon Gate Hand-back | v1.1 | 3/3 | Complete | 2026-10-13 |
 | 39. v1.0 Tech-Debt Cleanup (droppable) | v1.1 | 2/2 | Complete | 2026-10-14 |
-| 40. Sentences Data Plumbing & Contract | v1.2 | 2/4 | In Progress|  |
+| 40. Sentences Data Plumbing & Contract | v1.2 | 3/4 | In Progress|  |
 | 41. Question Engine & Mix | v1.2 | 0/TBD | Not started | - |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 0/TBD | Not started | - |
 | 43. Fill-in-the-Blank UI | v1.2 | 0/TBD | Not started | - |
