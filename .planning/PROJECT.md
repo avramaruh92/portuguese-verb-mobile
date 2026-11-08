@@ -445,6 +445,14 @@ no blockers, 12 non-blocking debt items) — see
   byte-for-byte with semantic live parity; payload budget recorded vs the 15s
   timeout — v1.2 (SENT-01..05). Validated in Phase 40: Sentences Data
   Plumbing & Contract.
+- ✓ `Question` is a `standard | fill_in_the_blank` union; `generate()` builds
+  up to 5 blanks (distinct verbs first, leak-checked, 4 same-verb options,
+  tied forms dropped via `formIndex`) plus standards, shuffled, within the
+  tense/verb-mode filters; zero eligible slots or no sentences falls through
+  to the legacy path, byte-identical with a frozen golden including RNG
+  consumption; scoring/share unchanged; each question embeds its own
+  snapshotted sentence — v1.2 (QMIX-01..06, SENT-03 embedding). Validated in
+  Phase 41: Question Engine & Mix.
 
 ### Active
 
@@ -759,4 +767,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-08 after Phase 40*
+*Last updated: 2026-11-08 after Phase 41*
