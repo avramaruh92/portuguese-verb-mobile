@@ -151,17 +151,27 @@ describe("blank eligibility (QMIX-04)", () => {
     ).toBeUndefined();
   });
 
-  it("true for a tied-form slot (D-09) without calling random", () => {
-    for (const v of verbs) {
-      const tied =
-        v.conjugations.imperfect.eu === v.conjugations.imperfect.ele_ela;
-      const slot = sentences.verbs[v.verb]?.imperfect?.eu;
-      if (!tied || !slot) continue;
-      const got = isBlankEligible({ verb: v.verb, tense: "imperfect", subject: "eu" }, v, sentences);
-      if (got) {
-        expect(got).toBe(slot);
-        return;
+  it("true for a tied-form slot (D-09) without calling Math.random", () => {
+    // isBlankEligible takes no RNG parameter; this guards against a hidden
+    // Math.random call creeping into eligibility (IN-05).
+    const randomSpy = jest.spyOn(Math, "random").mockImplementation(() => {
+      throw new Error("isBlankEligible must not consume randomness");
+    });
+    try {
+      for (const v of verbs) {
+        const tied =
+          v.conjugations.imperfect.eu === v.conjugations.imperfect.ele_ela;
+        const slot = sentences.verbs[v.verb]?.imperfect?.eu;
+        if (!tied || !slot) continue;
+        const got = isBlankEligible({ verb: v.verb, tense: "imperfect", subject: "eu" }, v, sentences);
+        if (got) {
+          expect(got).toBe(slot);
+          expect(randomSpy).not.toHaveBeenCalled();
+          return;
+        }
       }
+    } finally {
+      randomSpy.mockRestore();
     }
     // no tied+eligible example in the fixture is acceptable only if none is tied
     const anyTied = verbs.some((v) => v.conjugations.imperfect.eu === v.conjugations.imperfect.ele_ela);
@@ -363,18 +373,18 @@ describe("degradation (QMIX-03)", () => {
     ]);
     const few = trimmed((v, t, s) => keep.has(`${v}|${t}|${s}`));
     const opts: GenerateOptions = { tenses: [...TENSES], verbMode: "mixed" };
-    for (let seed = 1; seed <= 20; seed++) {
-      const qs = generate(opts, mulberry32(seed), verbs, few).questions;
-      expect(qs).toHaveLength(10);
-      expect(qs.filter((q) => q.questionType === "fill_in_the_blank").length).toBeLessThanOrEqual(2);
-    }
-    // Both slots eligible and in pool, so across seeds exactly 2 blanks always.
-    const qs = generate(opts, mulberry32(1), verbs, few).questions;
     const eligibleCount = [...keep].filter((k) => {
       const [v, t, s] = k.split("|") as [string, Tense, Subject];
       return isBlankEligible({ verb: v, tense: t, subject: s }, verbs.find((x) => x.verb === v)!, few);
     }).length;
-    expect(qs.filter((q) => q.questionType === "fill_in_the_blank")).toHaveLength(eligibleCount);
+    // Both kept slots are eligible and in the pool.
+    expect(eligibleCount).toBe(2);
+    // Exact count on every seed, not just an upper bound (IN-05).
+    for (let seed = 1; seed <= 20; seed++) {
+      const qs = generate(opts, mulberry32(seed), verbs, few).questions;
+      expect(qs).toHaveLength(10);
+      expect(qs.filter((q) => q.questionType === "fill_in_the_blank")).toHaveLength(eligibleCount);
+    }
   });
 });
 
