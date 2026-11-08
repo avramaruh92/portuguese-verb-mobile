@@ -141,7 +141,7 @@ Full phase details, plan breakdowns, and success criteria archived in
 **Milestone Goal:** After every answer the learner sees a PT-PT example sentence with the correct form highlighted plus an English translation, and each quiz mixes in up to 5 fill-in-the-blank questions. Mobile front end only; sentence content is authored, validated and served by the backend v1.2 (`../portuguese-verb-backend`). Offline or missing sentences degrade to today's standard-only quiz.
 
 - [x] **Phase 40: Sentences Data Plumbing & Contract** - Parse, carry and snapshot the optional `sentences` block; pin the contract fixture; measure payload against the 15s budget (completed 2026-11-08)
-- [ ] **Phase 41: Question Engine & Mix** - Question union with fill-in-the-blank generation, 5+5 mix, degradation and scoring parity
+- [x] **Phase 41: Question Engine & Mix** - Question union with fill-in-the-blank generation, 5+5 mix, degradation and scoring parity (completed 2026-11-08)
 - [ ] **Phase 42: Example Panel & Shared Feedback Layout** - Verdict, example sentence panel, pinned Next footer, answer-choice and Dynamic Type accessibility (UI)
 - [ ] **Phase 43: Fill-in-the-Blank UI** - Blank question screen, VoiceOver blank handling, language tagging, Report a problem
 - [ ] **Phase 44: Hardening & Release (Lafa 1.1.0)** - Quality gates, real-device checks, EAS build, App Store release, backend hand-off
@@ -213,7 +213,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 41-04-PLAN.md — startQuiz passes snapshotted sentences; per-question embedding store tests; phase gate
+- [x] 41-04-PLAN.md — startQuiz passes snapshotted sentences; per-question embedding store tests; phase gate
 
 ### Phase 42: Example Panel & Shared Feedback Layout
 
@@ -305,7 +305,7 @@ Plans:
 | 38. App Store Release & Oregon Gate Hand-back | v1.1 | 3/3 | Complete | 2026-10-13 |
 | 39. v1.0 Tech-Debt Cleanup (droppable) | v1.1 | 2/2 | Complete | 2026-10-14 |
 | 40. Sentences Data Plumbing & Contract | v1.2 | 6/6 | Complete    | 2026-11-08 |
-| 41. Question Engine & Mix | v1.2 | 3/4 | In Progress|  |
+| 41. Question Engine & Mix | v1.2 | 4/4 | Complete   | 2026-11-08 |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 0/TBD | Not started | - |
 | 43. Fill-in-the-Blank UI | v1.2 | 0/TBD | Not started | - |
 | 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 0/TBD | Not started | - |
