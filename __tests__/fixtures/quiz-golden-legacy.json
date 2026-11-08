@@ -1,0 +1,2442 @@
+{
+  "capturedFrom": "184d5f1",
+  "rng": "mulberry32",
+  "cases": [
+    {
+      "id": "local-A-seed1",
+      "verbSource": "local",
+      "options": {
+        "tenses": [
+          "present_indicative",
+          "preterite",
+          "imperfect",
+          "future"
+        ],
+        "verbMode": "mixed"
+      },
+      "seed": 1,
+      "rngCalls": 1257,
+      "questions": [
+        {
+          "verb": "falar",
+          "tense": "future",
+          "subject": "eles_elas",
+          "choices": [
+            "falarás",
+            "falarão",
+            "falaremos",
+            "falarei"
+          ],
+          "correctAnswer": "falarão"
+        },
+        {
+          "verb": "decidir",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "decides",
+            "decido",
+            "decidem",
+            "decide"
+          ],
+          "correctAnswer": "decides"
+        },
+        {
+          "verb": "prometer",
+          "tense": "imperfect",
+          "subject": "nos",
+          "choices": [
+            "prometias",
+            "prometiam",
+            "prometíamos",
+            "prometia"
+          ],
+          "correctAnswer": "prometíamos"
+        },
+        {
+          "verb": "ficar",
+          "tense": "preterite",
+          "subject": "eu",
+          "choices": [
+            "ficámos",
+            "ficaram",
+            "ficou",
+            "fiquei"
+          ],
+          "correctAnswer": "fiquei"
+        },
+        {
+          "verb": "beber",
+          "tense": "future",
+          "subject": "ele_ela",
+          "choices": [
+            "beberão",
+            "beberá",
+            "beberei",
+            "beberás"
+          ],
+          "correctAnswer": "beberá"
+        },
+        {
+          "verb": "resolver",
+          "tense": "preterite",
+          "subject": "ele_ela",
+          "choices": [
+            "resolveu",
+            "resolvemos",
+            "resolvi",
+            "resolveram"
+          ],
+          "correctAnswer": "resolveu"
+        },
+        {
+          "verb": "chamar",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "chamamos",
+            "chamo",
+            "chamam",
+            "chamas"
+          ],
+          "correctAnswer": "chamo"
+        },
+        {
+          "verb": "viver",
+          "tense": "imperfect",
+          "subject": "voces",
+          "choices": [
+            "vivias",
+            "viviam",
+            "vivíamos",
+            "vivia"
+          ],
+          "correctAnswer": "viviam"
+        },
+        {
+          "verb": "partir",
+          "tense": "future",
+          "subject": "nos",
+          "choices": [
+            "partirá",
+            "partirás",
+            "partirão",
+            "partiremos"
+          ],
+          "correctAnswer": "partiremos"
+        },
+        {
+          "verb": "bater",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "batem",
+            "batemos",
+            "bato",
+            "bates"
+          ],
+          "correctAnswer": "bates"
+        }
+      ]
+    },
+    {
+      "id": "local-A-seed42",
+      "verbSource": "local",
+      "options": {
+        "tenses": [
+          "present_indicative",
+          "preterite",
+          "imperfect",
+          "future"
+        ],
+        "verbMode": "mixed"
+      },
+      "seed": 42,
+      "rngCalls": 1256,
+      "questions": [
+        {
+          "verb": "ter",
+          "tense": "future",
+          "subject": "nos",
+          "choices": [
+            "terá",
+            "terei",
+            "teremos",
+            "terão"
+          ],
+          "correctAnswer": "teremos"
+        },
+        {
+          "verb": "viver",
+          "tense": "imperfect",
+          "subject": "eu",
+          "choices": [
+            "viviam",
+            "vivia",
+            "vivíamos",
+            "vivias"
+          ],
+          "correctAnswer": "vivia"
+        },
+        {
+          "verb": "estudar",
+          "tense": "imperfect",
+          "subject": "eles_elas",
+          "choices": [
+            "estudavas",
+            "estudávamos",
+            "estudava",
+            "estudavam"
+          ],
+          "correctAnswer": "estudavam"
+        },
+        {
+          "verb": "vender",
+          "tense": "future",
+          "subject": "nos",
+          "choices": [
+            "venderão",
+            "venderemos",
+            "venderá",
+            "venderás"
+          ],
+          "correctAnswer": "venderemos"
+        },
+        {
+          "verb": "estudar",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "estudas",
+            "estuda",
+            "estudo",
+            "estudamos"
+          ],
+          "correctAnswer": "estudamos"
+        },
+        {
+          "verb": "escrever",
+          "tense": "imperfect",
+          "subject": "eu",
+          "choices": [
+            "escrevíamos",
+            "escrevia",
+            "escrevias",
+            "escreviam"
+          ],
+          "correctAnswer": "escrevia"
+        },
+        {
+          "verb": "dividir",
+          "tense": "preterite",
+          "subject": "tu",
+          "choices": [
+            "dividiste",
+            "dividiram",
+            "dividimos",
+            "dividiu"
+          ],
+          "correctAnswer": "dividiste"
+        },
+        {
+          "verb": "ajudar",
+          "tense": "present_indicative",
+          "subject": "voces",
+          "choices": [
+            "ajudam",
+            "ajuda",
+            "ajudamos",
+            "ajudo"
+          ],
+          "correctAnswer": "ajudam"
+        },
+        {
+          "verb": "bater",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "bates",
+            "batem",
+            "bate",
+            "bato"
+          ],
+          "correctAnswer": "batem"
+        },
+        {
+          "verb": "permitir",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "permitimos",
+            "permitem",
+            "permite",
+            "permites"
+          ],
+          "correctAnswer": "permitimos"
+        }
+      ]
+    },
+    {
+      "id": "local-A-seed2026",
+      "verbSource": "local",
+      "options": {
+        "tenses": [
+          "present_indicative",
+          "preterite",
+          "imperfect",
+          "future"
+        ],
+        "verbMode": "mixed"
+      },
+      "seed": 2026,
+      "rngCalls": 1257,
+      "questions": [
+        {
+          "verb": "ter",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "temos",
+            "tens",
+            "tenho",
+            "tem"
+          ],
+          "correctAnswer": "tenho"
+        },
+        {
+          "verb": "dizer",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "dizem",
+            "dizemos",
+            "digo",
+            "dizes"
+          ],
+          "correctAnswer": "dizem"
+        },
+        {
+          "verb": "ajudar",
+          "tense": "future",
+          "subject": "eles_elas",
+          "choices": [
+            "ajudarei",
+            "ajudarás",
+            "ajudarão",
+            "ajudaremos"
+          ],
+          "correctAnswer": "ajudarão"
+        },
+        {
+          "verb": "resolver",
+          "tense": "imperfect",
+          "subject": "nos",
+          "choices": [
+            "resolvias",
+            "resolvíamos",
+            "resolvia",
+            "resolviam"
+          ],
+          "correctAnswer": "resolvíamos"
+        },
+        {
+          "verb": "gostar",
+          "tense": "future",
+          "subject": "ele_ela",
+          "choices": [
+            "gostarão",
+            "gostarás",
+            "gostarei",
+            "gostará"
+          ],
+          "correctAnswer": "gostará"
+        },
+        {
+          "verb": "saber",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "sabes",
+            "sei",
+            "sabe",
+            "sabem"
+          ],
+          "correctAnswer": "sei"
+        },
+        {
+          "verb": "estudar",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "estuda",
+            "estudam",
+            "estudamos",
+            "estudo"
+          ],
+          "correctAnswer": "estudam"
+        },
+        {
+          "verb": "chamar",
+          "tense": "imperfect",
+          "subject": "ele_ela",
+          "choices": [
+            "chamavam",
+            "chamavas",
+            "chamava",
+            "chamávamos"
+          ],
+          "correctAnswer": "chamava"
+        },
+        {
+          "verb": "trabalhar",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "trabalha",
+            "trabalho",
+            "trabalhas",
+            "trabalhamos"
+          ],
+          "correctAnswer": "trabalho"
+        },
+        {
+          "verb": "precisar",
+          "tense": "preterite",
+          "subject": "nos",
+          "choices": [
+            "precisaram",
+            "precisámos",
+            "precisaste",
+            "precisei"
+          ],
+          "correctAnswer": "precisámos"
+        }
+      ]
+    },
+    {
+      "id": "local-B-seed1",
+      "verbSource": "local",
+      "options": {
+        "tenses": [
+          "preterite",
+          "imperfect"
+        ],
+        "verbMode": "regular_only"
+      },
+      "seed": 1,
+      "rngCalls": 499,
+      "questions": [
+        {
+          "verb": "levar",
+          "tense": "preterite",
+          "subject": "voces",
+          "choices": [
+            "levaram",
+            "levei",
+            "levaste",
+            "levámos"
+          ],
+          "correctAnswer": "levaram"
+        },
+        {
+          "verb": "precisar",
+          "tense": "preterite",
+          "subject": "voces",
+          "choices": [
+            "precisaram",
+            "precisámos",
+            "precisaste",
+            "precisou"
+          ],
+          "correctAnswer": "precisaram"
+        },
+        {
+          "verb": "imprimir",
+          "tense": "preterite",
+          "subject": "eles_elas",
+          "choices": [
+            "imprimi",
+            "imprimiram",
+            "imprimimos",
+            "imprimiu"
+          ],
+          "correctAnswer": "imprimiram"
+        },
+        {
+          "verb": "assistir",
+          "tense": "preterite",
+          "subject": "eu",
+          "choices": [
+            "assistimos",
+            "assisti",
+            "assististe",
+            "assistiu"
+          ],
+          "correctAnswer": "assisti"
+        },
+        {
+          "verb": "receber",
+          "tense": "imperfect",
+          "subject": "voces",
+          "choices": [
+            "recebiam",
+            "recebíamos",
+            "recebias",
+            "recebia"
+          ],
+          "correctAnswer": "recebiam"
+        },
+        {
+          "verb": "dividir",
+          "tense": "imperfect",
+          "subject": "eu",
+          "choices": [
+            "dividiam",
+            "dividias",
+            "dividia",
+            "dividíamos"
+          ],
+          "correctAnswer": "dividia"
+        },
+        {
+          "verb": "escrever",
+          "tense": "preterite",
+          "subject": "voces",
+          "choices": [
+            "escreveu",
+            "escrevemos",
+            "escreveram",
+            "escreveste"
+          ],
+          "correctAnswer": "escreveram"
+        },
+        {
+          "verb": "receber",
+          "tense": "preterite",
+          "subject": "nos",
+          "choices": [
+            "recebemos",
+            "recebeu",
+            "receberam",
+            "recebeste"
+          ],
+          "correctAnswer": "recebemos"
+        },
+        {
+          "verb": "passar",
+          "tense": "imperfect",
+          "subject": "nos",
+          "choices": [
+            "passavas",
+            "passávamos",
+            "passavam",
+            "passava"
+          ],
+          "correctAnswer": "passávamos"
+        },
+        {
+          "verb": "morar",
+          "tense": "imperfect",
+          "subject": "nos",
+          "choices": [
+            "morávamos",
+            "moravas",
+            "morava",
+            "moravam"
+          ],
+          "correctAnswer": "morávamos"
+        }
+      ]
+    },
+    {
+      "id": "local-B-seed42",
+      "verbSource": "local",
+      "options": {
+        "tenses": [
+          "preterite",
+          "imperfect"
+        ],
+        "verbMode": "regular_only"
+      },
+      "seed": 42,
+      "rngCalls": 498,
+      "questions": [
+        {
+          "verb": "dividir",
+          "tense": "imperfect",
+          "subject": "eu",
+          "choices": [
+            "dividíamos",
+            "dividia",
+            "dividias",
+            "dividiam"
+          ],
+          "correctAnswer": "dividia"
+        },
+        {
+          "verb": "pagar",
+          "tense": "preterite",
+          "subject": "eles_elas",
+          "choices": [
+            "pagou",
+            "pagaram",
+            "pagaste",
+            "pagámos"
+          ],
+          "correctAnswer": "pagaram"
+        },
+        {
+          "verb": "ajudar",
+          "tense": "imperfect",
+          "subject": "eles_elas",
+          "choices": [
+            "ajudava",
+            "ajudavam",
+            "ajudávamos",
+            "ajudavas"
+          ],
+          "correctAnswer": "ajudavam"
+        },
+        {
+          "verb": "permitir",
+          "tense": "preterite",
+          "subject": "nos",
+          "choices": [
+            "permitiram",
+            "permitiu",
+            "permitimos",
+            "permiti"
+          ],
+          "correctAnswer": "permitimos"
+        },
+        {
+          "verb": "decidir",
+          "tense": "preterite",
+          "subject": "tu",
+          "choices": [
+            "decidiu",
+            "decidimos",
+            "decidi",
+            "decidiste"
+          ],
+          "correctAnswer": "decidiste"
+        },
+        {
+          "verb": "pagar",
+          "tense": "imperfect",
+          "subject": "eles_elas",
+          "choices": [
+            "pagavam",
+            "pagávamos",
+            "pagavas",
+            "pagava"
+          ],
+          "correctAnswer": "pagavam"
+        },
+        {
+          "verb": "vender",
+          "tense": "imperfect",
+          "subject": "nos",
+          "choices": [
+            "vendiam",
+            "vendia",
+            "vendias",
+            "vendíamos"
+          ],
+          "correctAnswer": "vendíamos"
+        },
+        {
+          "verb": "morar",
+          "tense": "imperfect",
+          "subject": "tu",
+          "choices": [
+            "moravam",
+            "morava",
+            "moravas",
+            "morávamos"
+          ],
+          "correctAnswer": "moravas"
+        },
+        {
+          "verb": "assistir",
+          "tense": "preterite",
+          "subject": "eu",
+          "choices": [
+            "assistiu",
+            "assisti",
+            "assistimos",
+            "assististe"
+          ],
+          "correctAnswer": "assisti"
+        },
+        {
+          "verb": "comer",
+          "tense": "preterite",
+          "subject": "eu",
+          "choices": [
+            "comi",
+            "comemos",
+            "comeram",
+            "comeste"
+          ],
+          "correctAnswer": "comi"
+        }
+      ]
+    },
+    {
+      "id": "local-B-seed2026",
+      "verbSource": "local",
+      "options": {
+        "tenses": [
+          "preterite",
+          "imperfect"
+        ],
+        "verbMode": "regular_only"
+      },
+      "seed": 2026,
+      "rngCalls": 497,
+      "questions": [
+        {
+          "verb": "falar",
+          "tense": "imperfect",
+          "subject": "voces",
+          "choices": [
+            "falavas",
+            "falávamos",
+            "falavam",
+            "falava"
+          ],
+          "correctAnswer": "falavam"
+        },
+        {
+          "verb": "falar",
+          "tense": "imperfect",
+          "subject": "eu",
+          "choices": [
+            "falavas",
+            "falavam",
+            "falava",
+            "falávamos"
+          ],
+          "correctAnswer": "falava"
+        },
+        {
+          "verb": "viver",
+          "tense": "preterite",
+          "subject": "eu",
+          "choices": [
+            "vivi",
+            "viveu",
+            "viveram",
+            "viveste"
+          ],
+          "correctAnswer": "vivi"
+        },
+        {
+          "verb": "ficar",
+          "tense": "preterite",
+          "subject": "ele_ela",
+          "choices": [
+            "ficámos",
+            "ficou",
+            "ficaram",
+            "ficaste"
+          ],
+          "correctAnswer": "ficou"
+        },
+        {
+          "verb": "levar",
+          "tense": "imperfect",
+          "subject": "eles_elas",
+          "choices": [
+            "levavas",
+            "levavam",
+            "levávamos",
+            "levava"
+          ],
+          "correctAnswer": "levavam"
+        },
+        {
+          "verb": "escrever",
+          "tense": "preterite",
+          "subject": "tu",
+          "choices": [
+            "escrevemos",
+            "escreveste",
+            "escrevi",
+            "escreveram"
+          ],
+          "correctAnswer": "escreveste"
+        },
+        {
+          "verb": "insistir",
+          "tense": "preterite",
+          "subject": "eu",
+          "choices": [
+            "insististe",
+            "insisti",
+            "insistimos",
+            "insistiram"
+          ],
+          "correctAnswer": "insisti"
+        },
+        {
+          "verb": "ajudar",
+          "tense": "imperfect",
+          "subject": "voces",
+          "choices": [
+            "ajudavam",
+            "ajudava",
+            "ajudávamos",
+            "ajudavas"
+          ],
+          "correctAnswer": "ajudavam"
+        },
+        {
+          "verb": "assistir",
+          "tense": "imperfect",
+          "subject": "eles_elas",
+          "choices": [
+            "assistias",
+            "assistíamos",
+            "assistia",
+            "assistiam"
+          ],
+          "correctAnswer": "assistiam"
+        },
+        {
+          "verb": "insistir",
+          "tense": "imperfect",
+          "subject": "eu",
+          "choices": [
+            "insistíamos",
+            "insistias",
+            "insistiam",
+            "insistia"
+          ],
+          "correctAnswer": "insistia"
+        }
+      ]
+    },
+    {
+      "id": "local-C-seed1",
+      "verbSource": "local",
+      "options": {
+        "tenses": [
+          "present_indicative"
+        ],
+        "verbMode": "irregular_only"
+      },
+      "seed": 1,
+      "rngCalls": 137,
+      "questions": [
+        {
+          "verb": "dar",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "dou",
+            "dá",
+            "damos",
+            "dão"
+          ],
+          "correctAnswer": "dou"
+        },
+        {
+          "verb": "dar",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "damos",
+            "dá",
+            "dás",
+            "dão"
+          ],
+          "correctAnswer": "dás"
+        },
+        {
+          "verb": "pôr",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "ponho",
+            "pomos",
+            "pões",
+            "põe"
+          ],
+          "correctAnswer": "pomos"
+        },
+        {
+          "verb": "ir",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "vamos",
+            "vão",
+            "vai",
+            "vais"
+          ],
+          "correctAnswer": "vamos"
+        },
+        {
+          "verb": "ter",
+          "tense": "present_indicative",
+          "subject": "ele_ela",
+          "choices": [
+            "têm",
+            "tens",
+            "temos",
+            "tem"
+          ],
+          "correctAnswer": "tem"
+        },
+        {
+          "verb": "estar",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "estou",
+            "estás",
+            "está",
+            "estão"
+          ],
+          "correctAnswer": "estão"
+        },
+        {
+          "verb": "ver",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "vemos",
+            "vê",
+            "vês",
+            "vejo"
+          ],
+          "correctAnswer": "vês"
+        },
+        {
+          "verb": "dar",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "dou",
+            "dás",
+            "dá",
+            "damos"
+          ],
+          "correctAnswer": "damos"
+        },
+        {
+          "verb": "fazer",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "faço",
+            "faz",
+            "fazemos",
+            "fazem"
+          ],
+          "correctAnswer": "fazemos"
+        },
+        {
+          "verb": "dizer",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "diz",
+            "dizes",
+            "digo",
+            "dizem"
+          ],
+          "correctAnswer": "dizem"
+        }
+      ]
+    },
+    {
+      "id": "local-C-seed42",
+      "verbSource": "local",
+      "options": {
+        "tenses": [
+          "present_indicative"
+        ],
+        "verbMode": "irregular_only"
+      },
+      "seed": 42,
+      "rngCalls": 137,
+      "questions": [
+        {
+          "verb": "pôr",
+          "tense": "present_indicative",
+          "subject": "voces",
+          "choices": [
+            "põe",
+            "põem",
+            "pões",
+            "ponho"
+          ],
+          "correctAnswer": "põem"
+        },
+        {
+          "verb": "poder",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "posso",
+            "pode",
+            "podem",
+            "podes"
+          ],
+          "correctAnswer": "posso"
+        },
+        {
+          "verb": "ter",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "temos",
+            "tem",
+            "tens",
+            "tenho"
+          ],
+          "correctAnswer": "tens"
+        },
+        {
+          "verb": "vir",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "vem",
+            "vêm",
+            "venho",
+            "vimos"
+          ],
+          "correctAnswer": "vimos"
+        },
+        {
+          "verb": "ser",
+          "tense": "present_indicative",
+          "subject": "voces",
+          "choices": [
+            "és",
+            "são",
+            "é",
+            "somos"
+          ],
+          "correctAnswer": "são"
+        },
+        {
+          "verb": "ver",
+          "tense": "present_indicative",
+          "subject": "voces",
+          "choices": [
+            "vemos",
+            "vejo",
+            "veem",
+            "vê"
+          ],
+          "correctAnswer": "veem"
+        },
+        {
+          "verb": "fazer",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "faz",
+            "fazes",
+            "faço",
+            "fazemos"
+          ],
+          "correctAnswer": "faço"
+        },
+        {
+          "verb": "ter",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "temos",
+            "tem",
+            "tenho",
+            "têm"
+          ],
+          "correctAnswer": "temos"
+        },
+        {
+          "verb": "vir",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "vêm",
+            "vimos",
+            "vem",
+            "vens"
+          ],
+          "correctAnswer": "vens"
+        },
+        {
+          "verb": "ir",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "vou",
+            "vão",
+            "vamos",
+            "vais"
+          ],
+          "correctAnswer": "vamos"
+        }
+      ]
+    },
+    {
+      "id": "local-C-seed2026",
+      "verbSource": "local",
+      "options": {
+        "tenses": [
+          "present_indicative"
+        ],
+        "verbMode": "irregular_only"
+      },
+      "seed": 2026,
+      "rngCalls": 137,
+      "questions": [
+        {
+          "verb": "poder",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "pode",
+            "podem",
+            "posso",
+            "podemos"
+          ],
+          "correctAnswer": "posso"
+        },
+        {
+          "verb": "dar",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "dás",
+            "dão",
+            "dá",
+            "dou"
+          ],
+          "correctAnswer": "dás"
+        },
+        {
+          "verb": "fazer",
+          "tense": "present_indicative",
+          "subject": "ele_ela",
+          "choices": [
+            "fazes",
+            "faz",
+            "fazemos",
+            "fazem"
+          ],
+          "correctAnswer": "faz"
+        },
+        {
+          "verb": "estar",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "estão",
+            "estamos",
+            "estou",
+            "está"
+          ],
+          "correctAnswer": "estou"
+        },
+        {
+          "verb": "pôr",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "pomos",
+            "ponho",
+            "põe",
+            "põem"
+          ],
+          "correctAnswer": "põem"
+        },
+        {
+          "verb": "dar",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "dás",
+            "dá",
+            "damos",
+            "dou"
+          ],
+          "correctAnswer": "damos"
+        },
+        {
+          "verb": "fazer",
+          "tense": "present_indicative",
+          "subject": "voces",
+          "choices": [
+            "fazemos",
+            "faz",
+            "fazes",
+            "fazem"
+          ],
+          "correctAnswer": "fazem"
+        },
+        {
+          "verb": "dar",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "damos",
+            "dá",
+            "dás",
+            "dão"
+          ],
+          "correctAnswer": "dão"
+        },
+        {
+          "verb": "estar",
+          "tense": "present_indicative",
+          "subject": "ele_ela",
+          "choices": [
+            "estamos",
+            "está",
+            "estou",
+            "estás"
+          ],
+          "correctAnswer": "está"
+        },
+        {
+          "verb": "pôr",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "põem",
+            "pões",
+            "pomos",
+            "ponho"
+          ],
+          "correctAnswer": "ponho"
+        }
+      ]
+    },
+    {
+      "id": "fixture-A-seed1",
+      "verbSource": "fixture",
+      "options": {
+        "tenses": [
+          "present_indicative",
+          "preterite",
+          "imperfect",
+          "future"
+        ],
+        "verbMode": "mixed"
+      },
+      "seed": 1,
+      "rngCalls": 1257,
+      "questions": [
+        {
+          "verb": "abrir",
+          "tense": "future",
+          "subject": "eles_elas",
+          "choices": [
+            "abrirás",
+            "abrirão",
+            "abriremos",
+            "abrirei"
+          ],
+          "correctAnswer": "abrirão"
+        },
+        {
+          "verb": "passar",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "passas",
+            "passo",
+            "passam",
+            "passa"
+          ],
+          "correctAnswer": "passas"
+        },
+        {
+          "verb": "pagar",
+          "tense": "imperfect",
+          "subject": "nos",
+          "choices": [
+            "pagavas",
+            "pagavam",
+            "pagávamos",
+            "pagava"
+          ],
+          "correctAnswer": "pagávamos"
+        },
+        {
+          "verb": "comprar",
+          "tense": "preterite",
+          "subject": "eu",
+          "choices": [
+            "comprámos",
+            "compraram",
+            "comprou",
+            "comprei"
+          ],
+          "correctAnswer": "comprei"
+        },
+        {
+          "verb": "fazer",
+          "tense": "future",
+          "subject": "ele_ela",
+          "choices": [
+            "farão",
+            "fará",
+            "farei",
+            "farás"
+          ],
+          "correctAnswer": "fará"
+        },
+        {
+          "verb": "levar",
+          "tense": "preterite",
+          "subject": "ele_ela",
+          "choices": [
+            "levou",
+            "levámos",
+            "levei",
+            "levaram"
+          ],
+          "correctAnswer": "levou"
+        },
+        {
+          "verb": "estar",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "estamos",
+            "estou",
+            "estão",
+            "estás"
+          ],
+          "correctAnswer": "estou"
+        },
+        {
+          "verb": "gostar",
+          "tense": "imperfect",
+          "subject": "voces",
+          "choices": [
+            "gostavas",
+            "gostavam",
+            "gostávamos",
+            "gostava"
+          ],
+          "correctAnswer": "gostavam"
+        },
+        {
+          "verb": "ajudar",
+          "tense": "future",
+          "subject": "nos",
+          "choices": [
+            "ajudará",
+            "ajudarás",
+            "ajudarão",
+            "ajudaremos"
+          ],
+          "correctAnswer": "ajudaremos"
+        },
+        {
+          "verb": "morar",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "moram",
+            "moramos",
+            "moro",
+            "moras"
+          ],
+          "correctAnswer": "moras"
+        }
+      ]
+    },
+    {
+      "id": "fixture-A-seed42",
+      "verbSource": "fixture",
+      "options": {
+        "tenses": [
+          "present_indicative",
+          "preterite",
+          "imperfect",
+          "future"
+        ],
+        "verbMode": "mixed"
+      },
+      "seed": 42,
+      "rngCalls": 1256,
+      "questions": [
+        {
+          "verb": "receber",
+          "tense": "future",
+          "subject": "nos",
+          "choices": [
+            "receberá",
+            "receberei",
+            "receberemos",
+            "receberão"
+          ],
+          "correctAnswer": "receberemos"
+        },
+        {
+          "verb": "gostar",
+          "tense": "imperfect",
+          "subject": "eu",
+          "choices": [
+            "gostavam",
+            "gostava",
+            "gostávamos",
+            "gostavas"
+          ],
+          "correctAnswer": "gostava"
+        },
+        {
+          "verb": "chamar",
+          "tense": "imperfect",
+          "subject": "eles_elas",
+          "choices": [
+            "chamavas",
+            "chamávamos",
+            "chamava",
+            "chamavam"
+          ],
+          "correctAnswer": "chamavam"
+        },
+        {
+          "verb": "jogar",
+          "tense": "future",
+          "subject": "nos",
+          "choices": [
+            "jogarão",
+            "jogaremos",
+            "jogará",
+            "jogarás"
+          ],
+          "correctAnswer": "jogaremos"
+        },
+        {
+          "verb": "chamar",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "chamas",
+            "chama",
+            "chamo",
+            "chamamos"
+          ],
+          "correctAnswer": "chamamos"
+        },
+        {
+          "verb": "insistir",
+          "tense": "imperfect",
+          "subject": "eu",
+          "choices": [
+            "insistíamos",
+            "insistia",
+            "insistias",
+            "insistiam"
+          ],
+          "correctAnswer": "insistia"
+        },
+        {
+          "verb": "permitir",
+          "tense": "preterite",
+          "subject": "tu",
+          "choices": [
+            "permitiste",
+            "permitiram",
+            "permitimos",
+            "permitiu"
+          ],
+          "correctAnswer": "permitiste"
+        },
+        {
+          "verb": "entrar",
+          "tense": "present_indicative",
+          "subject": "voces",
+          "choices": [
+            "entram",
+            "entra",
+            "entramos",
+            "entro"
+          ],
+          "correctAnswer": "entram"
+        },
+        {
+          "verb": "morar",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "moras",
+            "moram",
+            "mora",
+            "moro"
+          ],
+          "correctAnswer": "moram"
+        },
+        {
+          "verb": "pôr",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "pomos",
+            "põem",
+            "põe",
+            "pões"
+          ],
+          "correctAnswer": "pomos"
+        }
+      ]
+    },
+    {
+      "id": "fixture-A-seed2026",
+      "verbSource": "fixture",
+      "options": {
+        "tenses": [
+          "present_indicative",
+          "preterite",
+          "imperfect",
+          "future"
+        ],
+        "verbMode": "mixed"
+      },
+      "seed": 2026,
+      "rngCalls": 1257,
+      "questions": [
+        {
+          "verb": "receber",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "recebemos",
+            "recebes",
+            "recebo",
+            "recebe"
+          ],
+          "correctAnswer": "recebo"
+        },
+        {
+          "verb": "trabalhar",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "trabalham",
+            "trabalhamos",
+            "trabalho",
+            "trabalhas"
+          ],
+          "correctAnswer": "trabalham"
+        },
+        {
+          "verb": "entrar",
+          "tense": "future",
+          "subject": "eles_elas",
+          "choices": [
+            "entrarei",
+            "entrarás",
+            "entrarão",
+            "entraremos"
+          ],
+          "correctAnswer": "entrarão"
+        },
+        {
+          "verb": "levar",
+          "tense": "imperfect",
+          "subject": "nos",
+          "choices": [
+            "levavas",
+            "levávamos",
+            "levava",
+            "levavam"
+          ],
+          "correctAnswer": "levávamos"
+        },
+        {
+          "verb": "assistir",
+          "tense": "future",
+          "subject": "ele_ela",
+          "choices": [
+            "assistirão",
+            "assistirás",
+            "assistirei",
+            "assistirá"
+          ],
+          "correctAnswer": "assistirá"
+        },
+        {
+          "verb": "vir",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "vens",
+            "venho",
+            "vem",
+            "vêm"
+          ],
+          "correctAnswer": "venho"
+        },
+        {
+          "verb": "chamar",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "chama",
+            "chamam",
+            "chamamos",
+            "chamo"
+          ],
+          "correctAnswer": "chamam"
+        },
+        {
+          "verb": "estar",
+          "tense": "imperfect",
+          "subject": "ele_ela",
+          "choices": [
+            "estavam",
+            "estavas",
+            "estava",
+            "estávamos"
+          ],
+          "correctAnswer": "estava"
+        },
+        {
+          "verb": "beber",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "bebe",
+            "bebo",
+            "bebes",
+            "bebemos"
+          ],
+          "correctAnswer": "bebo"
+        },
+        {
+          "verb": "dar",
+          "tense": "preterite",
+          "subject": "nos",
+          "choices": [
+            "deram",
+            "demos",
+            "deste",
+            "dei"
+          ],
+          "correctAnswer": "demos"
+        }
+      ]
+    },
+    {
+      "id": "fixture-B-seed1",
+      "verbSource": "fixture",
+      "options": {
+        "tenses": [
+          "preterite",
+          "imperfect"
+        ],
+        "verbMode": "regular_only"
+      },
+      "seed": 1,
+      "rngCalls": 499,
+      "questions": [
+        {
+          "verb": "gostar",
+          "tense": "preterite",
+          "subject": "voces",
+          "choices": [
+            "gostaram",
+            "gostei",
+            "gostaste",
+            "gostámos"
+          ],
+          "correctAnswer": "gostaram"
+        },
+        {
+          "verb": "correr",
+          "tense": "preterite",
+          "subject": "voces",
+          "choices": [
+            "correram",
+            "corremos",
+            "correste",
+            "correu"
+          ],
+          "correctAnswer": "correram"
+        },
+        {
+          "verb": "vender",
+          "tense": "preterite",
+          "subject": "eles_elas",
+          "choices": [
+            "vendi",
+            "venderam",
+            "vendemos",
+            "vendeu"
+          ],
+          "correctAnswer": "venderam"
+        },
+        {
+          "verb": "trabalhar",
+          "tense": "preterite",
+          "subject": "eu",
+          "choices": [
+            "trabalhámos",
+            "trabalhei",
+            "trabalhaste",
+            "trabalhou"
+          ],
+          "correctAnswer": "trabalhei"
+        },
+        {
+          "verb": "pagar",
+          "tense": "imperfect",
+          "subject": "voces",
+          "choices": [
+            "pagavam",
+            "pagávamos",
+            "pagavas",
+            "pagava"
+          ],
+          "correctAnswer": "pagavam"
+        },
+        {
+          "verb": "resolver",
+          "tense": "imperfect",
+          "subject": "eu",
+          "choices": [
+            "resolviam",
+            "resolvias",
+            "resolvia",
+            "resolvíamos"
+          ],
+          "correctAnswer": "resolvia"
+        },
+        {
+          "verb": "morar",
+          "tense": "preterite",
+          "subject": "voces",
+          "choices": [
+            "morou",
+            "morámos",
+            "moraram",
+            "moraste"
+          ],
+          "correctAnswer": "moraram"
+        },
+        {
+          "verb": "pagar",
+          "tense": "preterite",
+          "subject": "nos",
+          "choices": [
+            "pagámos",
+            "pagou",
+            "pagaram",
+            "pagaste"
+          ],
+          "correctAnswer": "pagámos"
+        },
+        {
+          "verb": "ficar",
+          "tense": "imperfect",
+          "subject": "nos",
+          "choices": [
+            "ficavas",
+            "ficávamos",
+            "ficavam",
+            "ficava"
+          ],
+          "correctAnswer": "ficávamos"
+        },
+        {
+          "verb": "assistir",
+          "tense": "imperfect",
+          "subject": "nos",
+          "choices": [
+            "assistíamos",
+            "assistias",
+            "assistia",
+            "assistiam"
+          ],
+          "correctAnswer": "assistíamos"
+        }
+      ]
+    },
+    {
+      "id": "fixture-B-seed42",
+      "verbSource": "fixture",
+      "options": {
+        "tenses": [
+          "preterite",
+          "imperfect"
+        ],
+        "verbMode": "regular_only"
+      },
+      "seed": 42,
+      "rngCalls": 498,
+      "questions": [
+        {
+          "verb": "resolver",
+          "tense": "imperfect",
+          "subject": "eu",
+          "choices": [
+            "resolvíamos",
+            "resolvia",
+            "resolvias",
+            "resolviam"
+          ],
+          "correctAnswer": "resolvia"
+        },
+        {
+          "verb": "entrar",
+          "tense": "preterite",
+          "subject": "eles_elas",
+          "choices": [
+            "entrou",
+            "entraram",
+            "entraste",
+            "entrámos"
+          ],
+          "correctAnswer": "entraram"
+        },
+        {
+          "verb": "escrever",
+          "tense": "imperfect",
+          "subject": "eles_elas",
+          "choices": [
+            "escrevia",
+            "escreviam",
+            "escrevíamos",
+            "escrevias"
+          ],
+          "correctAnswer": "escreviam"
+        },
+        {
+          "verb": "usar",
+          "tense": "preterite",
+          "subject": "nos",
+          "choices": [
+            "usaram",
+            "usou",
+            "usámos",
+            "usei"
+          ],
+          "correctAnswer": "usámos"
+        },
+        {
+          "verb": "receber",
+          "tense": "preterite",
+          "subject": "tu",
+          "choices": [
+            "recebeu",
+            "recebemos",
+            "recebi",
+            "recebeste"
+          ],
+          "correctAnswer": "recebeste"
+        },
+        {
+          "verb": "entrar",
+          "tense": "imperfect",
+          "subject": "eles_elas",
+          "choices": [
+            "entravam",
+            "entrávamos",
+            "entravas",
+            "entrava"
+          ],
+          "correctAnswer": "entravam"
+        },
+        {
+          "verb": "partir",
+          "tense": "imperfect",
+          "subject": "nos",
+          "choices": [
+            "partiam",
+            "partia",
+            "partias",
+            "partíamos"
+          ],
+          "correctAnswer": "partíamos"
+        },
+        {
+          "verb": "assistir",
+          "tense": "imperfect",
+          "subject": "tu",
+          "choices": [
+            "assistiam",
+            "assistia",
+            "assistias",
+            "assistíamos"
+          ],
+          "correctAnswer": "assistias"
+        },
+        {
+          "verb": "trabalhar",
+          "tense": "preterite",
+          "subject": "eu",
+          "choices": [
+            "trabalhou",
+            "trabalhei",
+            "trabalhámos",
+            "trabalhaste"
+          ],
+          "correctAnswer": "trabalhei"
+        },
+        {
+          "verb": "achar",
+          "tense": "preterite",
+          "subject": "eu",
+          "choices": [
+            "achei",
+            "achámos",
+            "acharam",
+            "achaste"
+          ],
+          "correctAnswer": "achei"
+        }
+      ]
+    },
+    {
+      "id": "fixture-B-seed2026",
+      "verbSource": "fixture",
+      "options": {
+        "tenses": [
+          "preterite",
+          "imperfect"
+        ],
+        "verbMode": "regular_only"
+      },
+      "seed": 2026,
+      "rngCalls": 497,
+      "questions": [
+        {
+          "verb": "abrir",
+          "tense": "imperfect",
+          "subject": "voces",
+          "choices": [
+            "abrias",
+            "abríamos",
+            "abriam",
+            "abria"
+          ],
+          "correctAnswer": "abriam"
+        },
+        {
+          "verb": "abrir",
+          "tense": "imperfect",
+          "subject": "eu",
+          "choices": [
+            "abrias",
+            "abriam",
+            "abria",
+            "abríamos"
+          ],
+          "correctAnswer": "abria"
+        },
+        {
+          "verb": "jogar",
+          "tense": "preterite",
+          "subject": "eu",
+          "choices": [
+            "joguei",
+            "jogou",
+            "jogaram",
+            "jogaste"
+          ],
+          "correctAnswer": "joguei"
+        },
+        {
+          "verb": "comer",
+          "tense": "preterite",
+          "subject": "ele_ela",
+          "choices": [
+            "comemos",
+            "comeu",
+            "comeram",
+            "comeste"
+          ],
+          "correctAnswer": "comeu"
+        },
+        {
+          "verb": "gostar",
+          "tense": "imperfect",
+          "subject": "eles_elas",
+          "choices": [
+            "gostavas",
+            "gostavam",
+            "gostávamos",
+            "gostava"
+          ],
+          "correctAnswer": "gostavam"
+        },
+        {
+          "verb": "morar",
+          "tense": "preterite",
+          "subject": "tu",
+          "choices": [
+            "morámos",
+            "moraste",
+            "morei",
+            "moraram"
+          ],
+          "correctAnswer": "moraste"
+        },
+        {
+          "verb": "viver",
+          "tense": "preterite",
+          "subject": "eu",
+          "choices": [
+            "viveste",
+            "vivi",
+            "vivemos",
+            "viveram"
+          ],
+          "correctAnswer": "vivi"
+        },
+        {
+          "verb": "escrever",
+          "tense": "imperfect",
+          "subject": "voces",
+          "choices": [
+            "escreviam",
+            "escrevia",
+            "escrevíamos",
+            "escrevias"
+          ],
+          "correctAnswer": "escreviam"
+        },
+        {
+          "verb": "trabalhar",
+          "tense": "imperfect",
+          "subject": "eles_elas",
+          "choices": [
+            "trabalhavas",
+            "trabalhávamos",
+            "trabalhava",
+            "trabalhavam"
+          ],
+          "correctAnswer": "trabalhavam"
+        },
+        {
+          "verb": "viver",
+          "tense": "imperfect",
+          "subject": "eu",
+          "choices": [
+            "vivíamos",
+            "vivias",
+            "viviam",
+            "vivia"
+          ],
+          "correctAnswer": "vivia"
+        }
+      ]
+    },
+    {
+      "id": "fixture-C-seed1",
+      "verbSource": "fixture",
+      "options": {
+        "tenses": [
+          "present_indicative"
+        ],
+        "verbMode": "irregular_only"
+      },
+      "seed": 1,
+      "rngCalls": 137,
+      "questions": [
+        {
+          "verb": "ser",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "sou",
+            "é",
+            "somos",
+            "são"
+          ],
+          "correctAnswer": "sou"
+        },
+        {
+          "verb": "ser",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "somos",
+            "é",
+            "és",
+            "são"
+          ],
+          "correctAnswer": "és"
+        },
+        {
+          "verb": "vir",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "venho",
+            "vimos",
+            "vens",
+            "vem"
+          ],
+          "correctAnswer": "vimos"
+        },
+        {
+          "verb": "fazer",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "fazemos",
+            "fazem",
+            "faz",
+            "fazes"
+          ],
+          "correctAnswer": "fazemos"
+        },
+        {
+          "verb": "estar",
+          "tense": "present_indicative",
+          "subject": "ele_ela",
+          "choices": [
+            "estão",
+            "estás",
+            "estamos",
+            "está"
+          ],
+          "correctAnswer": "está"
+        },
+        {
+          "verb": "dizer",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "digo",
+            "dizes",
+            "diz",
+            "dizem"
+          ],
+          "correctAnswer": "dizem"
+        },
+        {
+          "verb": "saber",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "sabemos",
+            "sabe",
+            "sabes",
+            "sei"
+          ],
+          "correctAnswer": "sabes"
+        },
+        {
+          "verb": "ser",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "sou",
+            "és",
+            "é",
+            "somos"
+          ],
+          "correctAnswer": "somos"
+        },
+        {
+          "verb": "ir",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "vou",
+            "vai",
+            "vamos",
+            "vão"
+          ],
+          "correctAnswer": "vamos"
+        },
+        {
+          "verb": "querer",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "quer",
+            "queres",
+            "quero",
+            "querem"
+          ],
+          "correctAnswer": "querem"
+        }
+      ]
+    },
+    {
+      "id": "fixture-C-seed42",
+      "verbSource": "fixture",
+      "options": {
+        "tenses": [
+          "present_indicative"
+        ],
+        "verbMode": "irregular_only"
+      },
+      "seed": 42,
+      "rngCalls": 137,
+      "questions": [
+        {
+          "verb": "vir",
+          "tense": "present_indicative",
+          "subject": "voces",
+          "choices": [
+            "vem",
+            "vêm",
+            "vens",
+            "venho"
+          ],
+          "correctAnswer": "vêm"
+        },
+        {
+          "verb": "poder",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "posso",
+            "pode",
+            "podem",
+            "podes"
+          ],
+          "correctAnswer": "posso"
+        },
+        {
+          "verb": "estar",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "estamos",
+            "está",
+            "estás",
+            "estou"
+          ],
+          "correctAnswer": "estás"
+        },
+        {
+          "verb": "ter",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "tem",
+            "têm",
+            "tenho",
+            "temos"
+          ],
+          "correctAnswer": "temos"
+        },
+        {
+          "verb": "dar",
+          "tense": "present_indicative",
+          "subject": "voces",
+          "choices": [
+            "dás",
+            "dão",
+            "dá",
+            "damos"
+          ],
+          "correctAnswer": "dão"
+        },
+        {
+          "verb": "saber",
+          "tense": "present_indicative",
+          "subject": "voces",
+          "choices": [
+            "sabemos",
+            "sei",
+            "sabem",
+            "sabe"
+          ],
+          "correctAnswer": "sabem"
+        },
+        {
+          "verb": "ir",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "vai",
+            "vais",
+            "vou",
+            "vamos"
+          ],
+          "correctAnswer": "vou"
+        },
+        {
+          "verb": "estar",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "estamos",
+            "está",
+            "estou",
+            "estão"
+          ],
+          "correctAnswer": "estamos"
+        },
+        {
+          "verb": "ter",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "têm",
+            "temos",
+            "tem",
+            "tens"
+          ],
+          "correctAnswer": "tens"
+        },
+        {
+          "verb": "fazer",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "faço",
+            "fazem",
+            "fazemos",
+            "fazes"
+          ],
+          "correctAnswer": "fazemos"
+        }
+      ]
+    },
+    {
+      "id": "fixture-C-seed2026",
+      "verbSource": "fixture",
+      "options": {
+        "tenses": [
+          "present_indicative"
+        ],
+        "verbMode": "irregular_only"
+      },
+      "seed": 2026,
+      "rngCalls": 137,
+      "questions": [
+        {
+          "verb": "poder",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "pode",
+            "podem",
+            "posso",
+            "podemos"
+          ],
+          "correctAnswer": "posso"
+        },
+        {
+          "verb": "ser",
+          "tense": "present_indicative",
+          "subject": "tu",
+          "choices": [
+            "és",
+            "são",
+            "é",
+            "sou"
+          ],
+          "correctAnswer": "és"
+        },
+        {
+          "verb": "ir",
+          "tense": "present_indicative",
+          "subject": "ele_ela",
+          "choices": [
+            "vais",
+            "vai",
+            "vamos",
+            "vão"
+          ],
+          "correctAnswer": "vai"
+        },
+        {
+          "verb": "dizer",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "dizem",
+            "dizemos",
+            "digo",
+            "diz"
+          ],
+          "correctAnswer": "digo"
+        },
+        {
+          "verb": "vir",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "vimos",
+            "venho",
+            "vem",
+            "vêm"
+          ],
+          "correctAnswer": "vêm"
+        },
+        {
+          "verb": "ser",
+          "tense": "present_indicative",
+          "subject": "nos",
+          "choices": [
+            "és",
+            "é",
+            "somos",
+            "sou"
+          ],
+          "correctAnswer": "somos"
+        },
+        {
+          "verb": "ir",
+          "tense": "present_indicative",
+          "subject": "voces",
+          "choices": [
+            "vamos",
+            "vai",
+            "vais",
+            "vão"
+          ],
+          "correctAnswer": "vão"
+        },
+        {
+          "verb": "ser",
+          "tense": "present_indicative",
+          "subject": "eles_elas",
+          "choices": [
+            "somos",
+            "é",
+            "és",
+            "são"
+          ],
+          "correctAnswer": "são"
+        },
+        {
+          "verb": "dizer",
+          "tense": "present_indicative",
+          "subject": "ele_ela",
+          "choices": [
+            "dizemos",
+            "diz",
+            "digo",
+            "dizes"
+          ],
+          "correctAnswer": "diz"
+        },
+        {
+          "verb": "vir",
+          "tense": "present_indicative",
+          "subject": "eu",
+          "choices": [
+            "vêm",
+            "vens",
+            "vimos",
+            "venho"
+          ],
+          "correctAnswer": "venho"
+        }
+      ]
+    }
+  ]
+}
