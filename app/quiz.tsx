@@ -11,6 +11,8 @@ import { ProductFeedbackModal } from "../src/productFeedback/ProductFeedbackModa
 import { colors, spacing, radius, typography } from "../src/theme/tokens";
 import { OfflinePill } from "../src/components/OfflinePill";
 import { ExplanationPanel } from "../src/components/ExplanationPanel";
+import { FeedbackVerdict } from "../src/components/FeedbackVerdict";
+import { ExamplePanel } from "../src/components/ExamplePanel";
 import { selectExplanation } from "../src/learning/explain";
 
 export default function Quiz() {
@@ -94,10 +96,8 @@ export default function Quiz() {
           ),
         }}
       />
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom }]}
-      >
+      <View style={styles.container}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <OfflinePill source={source} />
         <View style={styles.progressRow}>
           <Text style={styles.progressText}>
@@ -126,6 +126,13 @@ export default function Quiz() {
               <Pressable
                 key={choice}
                 onPress={() => selectAnswer(choice)}
+                disabled={lockedChoice !== null}
+                accessibilityRole="button"
+                accessibilityLabel={choice}
+                accessibilityState={{
+                  selected: lockedChoice === choice,
+                  disabled: lockedChoice !== null,
+                }}
                 style={({ pressed }) => [
                   styles.choice,
                   {
@@ -144,21 +151,21 @@ export default function Quiz() {
           })}
         </View>
 
+        {lockedChoice !== null && (
+          <View>
+            <FeedbackVerdict
+              correct={lockedChoice === question.correctAnswer}
+              correctAnswer={question.correctAnswer}
+            />
+            <ExamplePanel sentence={question.sentence} form={question.correctAnswer} />
+          </View>
+        )}
+
         {explanation && <ExplanationPanel text={explanation} />}
 
-        <Pressable
-          onPress={handleAdvance}
-          style={({ pressed }) => [
-            styles.nextButton,
-            lockedChoice === null && styles.nextButtonHidden,
-            pressed && { backgroundColor: colors.pressed },
-          ]}
-          pointerEvents={lockedChoice === null ? "none" : "auto"}
+        <View
+          style={[styles.feedbackRow, explanation ? styles.feedbackRowAfterExplanation : null]}
         >
-          <Text style={styles.nextButtonText}>Next</Text>
-        </Pressable>
-
-        <View style={styles.feedbackRow}>
           <Pressable
             onPress={() => setReportVisible(true)}
             style={[styles.reportButton, lockedChoice === null && styles.reportButtonHidden]}
@@ -195,6 +202,27 @@ export default function Quiz() {
           onClose={() => setProductFeedbackVisible(false)}
         />
       </ScrollView>
+
+      <View style={[styles.footer, { paddingBottom: spacing.md + insets.bottom }]}>
+        <Pressable
+          onPress={handleAdvance}
+          disabled={lockedChoice === null}
+          accessibilityRole="button"
+          accessibilityLabel="Next"
+          accessibilityState={{ disabled: lockedChoice === null }}
+          style={({ pressed }) => [
+            styles.nextButton,
+            lockedChoice === null
+              ? styles.nextButtonDisabled
+              : pressed && { backgroundColor: colors.pressed },
+          ]}
+        >
+          <Text style={[styles.nextButtonText, lockedChoice === null && styles.nextButtonTextDisabled]}>
+            Next
+          </Text>
+        </Pressable>
+      </View>
+      </View>
     </>
   );
 }
@@ -208,9 +236,20 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  scroll: {
+    flex: 1,
+  },
   content: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.lg,
+  },
+  footer: {
+    backgroundColor: colors.background,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.choicePressed,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
   },
   progressRow: {
     marginBottom: spacing.lg,
@@ -245,7 +284,6 @@ const styles = StyleSheet.create({
   },
   choices: {
     gap: spacing.choiceGap,
-    marginBottom: spacing.lg,
   },
   choice: {
     minHeight: 44,
@@ -264,8 +302,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  nextButtonHidden: {
-    opacity: 0,
+  nextButtonDisabled: {
+    backgroundColor: colors.surface,
+  },
+  nextButtonTextDisabled: {
+    color: colors.textSecondary,
   },
   nextButtonText: {
     ...typography.bodyStrong,
@@ -274,7 +315,10 @@ const styles = StyleSheet.create({
   feedbackRow: {
     flexDirection: "row",
     gap: spacing.md,
-    marginTop: spacing.md,
+    marginTop: spacing.lg,
+  },
+  feedbackRowAfterExplanation: {
+    marginTop: 0,
   },
   reportButton: {
     flex: 1,
