@@ -1,118 +1,102 @@
 ---
 phase: 40-sentences-data-plumbing-contract
-reviewed: 2026-11-08T00:00:00Z
+reviewed: 2026-11-08T10:28:45Z
 depth: standard
-files_reviewed: 13
+files_reviewed: 9
 files_reviewed_list:
-  - src/sentences/types.ts
   - src/sentences/schema.ts
   - src/sentences/lookup.ts
-  - src/dataset/remote.ts
-  - src/dataset/source.ts
   - src/store/useQuizStore.ts
   - scripts/preflight.ts
   - __tests__/sentences-schema.test.ts
   - __tests__/sentences-lookup.test.ts
-  - __tests__/dataset-remote.test.ts
-  - __tests__/dataset-source.test.ts
-  - __tests__/useQuizStore.test.ts
   - __tests__/contract-fixture-v1.2.test.ts
+  - __tests__/useQuizStore.test.ts
+  - __tests__/useQuizStore-snapshot.test.ts
 findings:
-  critical: 1
-  warning: 3
+  critical: 0
+  warning: 1
   info: 4
-  total: 8
+  total: 5
 status: issues_found
 ---
 
-# Phase 40: Code Review Report
+# Phase 40: Code Review Report (re-review after gap closure 40-05 / 40-06)
 
-**Reviewed:** 2026-11-08
+**Reviewed:** 2026-11-08T10:28:45Z
 **Depth:** standard
-**Files Reviewed:** 13
+**Files Reviewed:** 9
 **Status:** issues_found
 
 ## Summary
 
-I reviewed the `sentences` plumbing against diff base `567de3b`. That covers the tolerant per-slot parser, the remote and source wiring, the store snapshot, the preflight parity check, and the new tests.
+This is a re-review of the gap-closure changes, diff `b39aa69..HEAD`, against the prior report (commit `16d071c`). The 5 in-scope suites pass (89 tests) and `tsc --noEmit` is clean.
 
-The phase's main invariant holds. A bad or missing `sentences` block cannot fail the verb dataset, `learning`, or quiz start: `parseSentences` is wrapped in try/catch, is only reached after `validateDataset` passes, and both remote result sites in `source.ts` carry `sentences`. `tsc --noEmit`, `jest` (26 suites, 342 tests) and `expo lint` all pass.
+The critical finding is fixed. `parseSentences` now builds null-prototype containers at all three levels and reads input maps by own property only. `getSentence` checks own properties at the verb, tense and subject levels. New tests cover 7 inherited names and assert that the built-ins stay unmodified. All prior warnings are resolved.
 
-The main defect is in the T-40-01 prototype-pollution guard. It only covers three keys, and I confirmed with a throwaway Jest probe (since deleted) that a verb key such as `toString` makes the parser write payload data onto shared built-in functions. Several new tests also cannot fail by construction, so they give false assurance.
+One new warning comes from the fix itself. The parsed `Sentences` object is now null-prototype at runtime, but its declared type is a normal `Record`. Code that typechecks can still throw at runtime. I confirmed this with a throwaway probe test, which I deleted afterwards: `out.verbs.hasOwnProperty("falar")` throws `TypeError: ... is not a function`, and `String(out.verbs.falar)` throws `Cannot convert object to primitive value`. Nothing in `app/` or `src/` reads `sentences` yet. Phase 41 will be the first consumer, so this should be addressed before then.
 
-## Critical Issues
+## Prior Findings Status
 
-### CR-01: The prototype guard is incomplete: inherited verb keys write payload data onto global built-ins
-
-**File:** `src/sentences/schema.ts:35,42-54`
-**Issue:** `out` is a normal `{}` literal, so it inherits from `Object.prototype`. `UNSAFE_KEYS` blocks only `__proto__`, `constructor` and `prototype`. For any other inherited name (`toString`, `valueOf`, `hasOwnProperty`, `isPrototypeOf`, `propertyIsEnumerable`, `toLocaleString`, `__defineGetter__`, `__lookupGetter__`, ...), `out[verb] ??= {}` finds the inherited function and does not assign. The next step, `[tense] ??= {}`, then writes onto that shared function object, and so does the slot write. I ran a probe with `{ version: 1, verbs: { toString: { present_indicative: { eu: slot } } } }`. Afterwards `Object.prototype.toString.present_indicative` was `{ eu: { before, after, translation } }`, `hasOwnProperty.future` was set the same way, and `parseSentences` returned `undefined`. So network input mutates process-wide built-ins and also silently loses the data. Real exploitability is low because it needs a compromised or buggy backend over HTTPS. Still, T-40-01 is a claimed mitigation, it can be bypassed, and the fix is trivial. The existing test (`sentences-schema.test.ts:81`) covers only `__proto__`, so it does not catch this.
-**Fix:**
-```ts
-const out: Sentences["verbs"] = Object.create(null) as Sentences["verbs"];
-for (const [verb, tenses] of Object.entries(raw.verbs)) {
-  if (UNSAFE_KEYS.has(verb) || !isPlainObject(tenses)) continue;
-  for (const tense of TENSES) {
-    // ...
-    if (!Object.prototype.hasOwnProperty.call(out, verb)) out[verb] = {};
-    const byTense = out[verb]!;
-    const bySubject = (byTense[tense] ??= {}); // tense is a known literal, safe
-    bySubject[subject] = result.data;
-  }
-}
-```
-Alternatively, use a `Map` internally and convert it with `Object.fromEntries`. Add `it.each(["toString", "hasOwnProperty", "valueOf"])` cases that assert the built-ins stay unmodified and that the verb is either kept as an own key or dropped deliberately. If you use `Object.create(null)`, check that `toEqual` against plain objects in the tests still passes. Jest's `toEqual` ignores prototypes, so it should.
+| ID | Prior finding | Status | Evidence |
+|----|---------------|--------|----------|
+| CR-01 | Incomplete prototype guard; inherited verb keys wrote onto built-ins | **Resolved** | `src/sentences/schema.ts:54,66-75` uses `Object.create(null)` containers plus `hasOwn`. `ownValue` reads input by own property (`:39-41,59,62`). Tests at `__tests__/sentences-schema.test.ts` "inherited-name verb keys (T-40-01)" check 7 keys, null prototypes, and own-property input reads. See WR-01 for a side effect of this fix. |
+| WR-01a | Tautological join-rule test | **Resolved** | `__tests__/contract-fixture-v1.2.test.ts` now asserts 3 literal composed sentences, including `pôr/preterite/ele_ela`. It also checks every fixture slot with a Unicode whole-word boundary, and the `checked === countLeaves(...)` assertion confirms that every raw leaf survived parsing. |
+| WR-01b | Tautological mid-quiz snapshot test | **Resolved (one caveat, IN-01)** | The false claim was removed from `useQuizStore.test.ts`. The new `__tests__/useQuizStore-snapshot.test.ts` drives the real `source.ts` with a background refresh that lands mid-quiz. |
+| WR-02 | InsufficientVerbsError start left a stale snapshot | **Resolved** | `src/store/useQuizStore.ts:94-97` clears `verbs`, `learning`, `sentences` and `source`. A regression test was added (`useQuizStore.test.ts`, "an InsufficientVerbsError start after a successful session clears the stale snapshot"). |
+| WR-03 | Preflight parity mislabeled; pushed a blind re-pin | **Resolved** | `scripts/preflight.ts:114` is labeled `/content/verbs fixture parity`. Lines 152-167 report which sections differ and the first differing `verbs[i]` with its name. The advice now says "inspect the diff; re-copy ... only if the backend change is intended". |
+| IN-01 | NFD verb keys kept | **Resolved** | `schema.ts:56` adds `!isNfc(verb)`, and a test was added ("drops NFD verb keys and keeps NFC siblings"). |
+| IN-02 | Test sample slots violate join spacing | **Unresolved** | Carried forward as IN-02 below. |
+| IN-03 | Preflight fixture path depends on cwd | **Accepted** | Documented at `scripts/preflight.ts:15-17`. `npm run` always runs scripts from the package root, so the documented entry point works. Running `node scripts/preflight.ts` from a subdirectory still gives a generic ENOENT error. Not re-counted. |
+| IN-04 | Hand-written `Sentences` envelope with a type-only cycle and no comment | **Unresolved** | `src/sentences/types.ts` is unchanged. Carried forward as IN-03 below, and it is now related to WR-01. |
 
 ## Warnings
 
-### WR-01: Tautological tests give false assurance for the join rule and the mid-quiz snapshot
+### WR-01: The parsed `Sentences` object is null-prototype, but its type says it is a plain `Record`, so code that typechecks can throw
 
-**File:** `__tests__/contract-fixture-v1.2.test.ts:116-118`, `__tests__/useQuizStore.test.ts:300-312`
-**Issue:**
-- The "join rule holds" test asserts `composeSentence(slot, conj) === slot.before + conj + slot.after`, which reimplements the function under test. It then asserts `toContain(conj)`, which is always true for that concatenation. Neither assertion can fail, and nothing checks the contract property that matters: the conjugated word is never inside the slot.
-- The store test "snapshots sentences at startQuiz and ignores a mid-quiz re-point" re-points the `resolveVerbs` mock and then calls `selectAnswer`/`advance`. Neither of those calls ever invokes `resolveVerbs`, so the assertion cannot fail regardless of the implementation. The FETCH-04 tests just above it follow the same pre-existing pattern.
-
-**Fix:** For the join rule, assert a known literal from the fixture, for example `expect(composeSentence(getSentence(parsed,"falar","present_indicative","eu")!, "falo")).toBe("<exact expected sentence>")`. Also assert that `slot.before` does not end with `conj` and `slot.after` does not start with it, for every fixture slot. For the snapshot, either drop the claim or make the test meaningful: call the real `source.ts` (not mocked) so that a background refresh actually lands mid-quiz, then assert the store is unchanged.
-
-### WR-02: A failed InsufficientVerbsError start leaves the previous session's `sentences`, `verbs`, `learning` and `source` in the store
-
-**File:** `src/store/useQuizStore.ts:83-93`
-**Issue:** The error branch resets `session`, `filters`, `currentIndex`, `answers` and `lockedChoice`, but not the snapshot fields. After a completed quiz, a Try Again or new setup that hits `InsufficientVerbsError` leaves `status: "error"` and `session: null` while `sentences` (and `verbs`/`learning`/`source`) still describe the old session. The `verbs`/`learning`/`source` part predates this phase. This phase adds another field to that stale snapshot, and Phase 41 will read `sentences` for per-question embedding, so the store can hold a snapshot that belongs to no session.
-**Fix:** In the error branch, also set `verbs: [], learning: undefined, sentences: undefined, source: null`. Alternatively, snapshot the freshly resolved values there too: `{ verbs, learning, sentences, source }` are in scope if you hoist the destructure above `generate`. Add a test that runs startQuiz (success, `sentencesA`), then startQuiz (Insufficient), and asserts that `sentences` is not `sentencesA`.
-
-### WR-03: The preflight parity failure message pushes a blind fixture re-pin and is mislabeled as a sentences check
-
-**File:** `scripts/preflight.ts:114,142-156`
-**Issue:** The check deep-equals the entire payload (`verbs`, `learning`, `sentences`), as D-05 intends, but it is labeled "sentences parity". When the sentence counts and top-level keys match, every mismatch (a changed conjugation, a `learning` template edit, a `verbs[]` reorder) is reported only as "deep-equal failed — re-copy fixture from backend and update the pin". That message tells the operator to accept the drift without showing which section diverged, so a backend content regression can be absorbed into the pin unexamined.
-**Fix:** Compare each top-level key separately and report which one differs, for example `differs: verbs (index 12 "pôr"), learning`. Rename the label to `/content/verbs fixture parity`, or report `sentences` parity separately from full-payload parity. Change the advice to "inspect the diff, then re-copy if the change is intended".
+**File:** `src/sentences/schema.ts:54,67,72`, `src/sentences/types.ts:7-10`
+**Issue:** The CR-01 fix casts `Object.create(null)` to `Sentences["verbs"]` and its nested types. TypeScript gives every object type the apparent members of `Object`, so `sentences.verbs.hasOwnProperty(v)`, `sentences.verbs[v].toString()`, `` `${byTense}` `` and `String(bySubject)` all compile. On data from `parseSentences` they throw a `TypeError`, which I confirmed with the probe described above. The same type also describes the plain-prototype objects that tests and hand-built fixtures create (for example `__tests__/sentences-lookup.test.ts`, `useQuizStore.test.ts`). So one type now covers two runtime shapes, and a Phase 41 consumer tested against hand-built fixtures would pass in Jest and crash in production on remote data. This is also why the new tests round-trip through `JSON.parse(JSON.stringify(...))` before `toEqual`.
+**Fix:** The preferred option is to return plain-prototype objects that are still safe. Accumulate into `Map`s, then materialize with `Object.fromEntries`. `Object.fromEntries` uses CreateDataProperty, so `toString` becomes an own data property, the shared built-ins are never touched, and even `__proto__` would become an own key rather than triggering the setter:
+```ts
+const acc = new Map<string, Map<Tense, Map<Subject, SentenceSlot>>>();
+// ... same loops, acc.get(verb) ?? acc.set(verb, new Map()).get(verb)!, etc.
+const out = Object.fromEntries(
+  [...acc].map(([verb, tenses]) => [
+    verb,
+    Object.fromEntries([...tenses].map(([t, subs]) => [t, Object.fromEntries(subs)])),
+  ]),
+) as Sentences["verbs"];
+```
+`getSentence`'s own-property checks keep `"toString"` from resolving to the inherited function on a plain object. If you keep null prototypes instead, document them on `Sentences` in `types.ts` ("null-prototype at runtime: never call Object.prototype methods or stringify; use getSentence"), and make test fixtures null-prototype too so tests exercise the production shape.
 
 ## Info
 
-### IN-01: Sentence verb keys are not NFC-checked, unlike leaves
+### IN-01: The snapshot test's step-3 mutation-guard comment overstates what it guards
 
-**File:** `src/sentences/schema.ts:43-54`
-**Issue:** Leaves are dropped when they are not NFC, but the verb key is kept as-is. My probe kept an NFD key `"cá"`. Such a key can never match an NFC `Verb.verb` through `getSentence`, so its slots are unreachable but still kept. The outcome is "ineligible", which is acceptable, but it is inconsistent with the stated NFC rule.
-**Fix:** `if (UNSAFE_KEYS.has(verb) || !isNfc(verb) || !isPlainObject(tenses)) continue;`
+**File:** `__tests__/useQuizStore-snapshot.test.ts:5-6,64-73`
+**Issue:** The header says step 3 "goes red if the store ever reads content from the source cache instead of its startQuiz snapshot". `selectAnswer` and `advance` never call `resolveVerbs`, so the only way step 3 can fail is if those two actions themselves write to `verbs`, `sentences`, `source` or `session`. The test's real value is in steps 2 and 4: the actual `refreshInBackground` carries `sentences`, and the next `startQuiz` picks them up. That part is genuine.
+**Fix:** Reword the comment to "step 3 goes red if selectAnswer/advance touch the content snapshot". Alternatively, add a store subscription that resolves the source mid-quiz, if such a path is ever introduced.
 
-### IN-02: Test sample slots violate the join spacing convention
+### IN-02: Test sample slots still violate the join spacing convention (carried from prior IN-02)
 
-**File:** `__tests__/dataset-remote.test.ts:12`, `__tests__/dataset-source.test.ts:10`, `__tests__/useQuizStore.test.ts:15,23`
-**Issue:** Samples such as `{ before: "Eu", after: "português." }` compose to `"Eufaloportuguês."`. They are harmless now, but they are poor examples to copy into Phase 41 blank or compose tests.
-**Fix:** Use `"Eu "` / `" português."`, as `sentences-schema.test.ts` already does.
+**File:** `__tests__/dataset-source.test.ts:10`, `__tests__/dataset-remote.test.ts:12,281`, `__tests__/useQuizStore.test.ts:18`
+**Issue:** `{ before: "Eu", after: "água." }` composes to `"Eubeboágua."`. This is harmless for plumbing tests, but these are likely to be copied into Phase 41 compose and blank tests.
+**Fix:** Use `"Eu "` / `" água."`, as `sentences-schema.test.ts` and `useQuizStore-snapshot.test.ts` already do.
 
-### IN-03: The preflight fixture path depends on `process.cwd()`
-
-**File:** `scripts/preflight.ts:18-21`
-**Issue:** Running `node scripts/preflight.ts` from any directory other than the repo root makes the parity check fail with ENOENT. That failure is reported as a generic "error after Nms", which looks like a network problem.
-**Fix:** Check `existsSync(SENTENCES_FIXTURE_PATH)` before the fetch and return a clear "fixture not found — run from repo root" failure.
-
-### IN-04: The `Sentences` envelope is a hand-written interface beside a Zod leaf schema, with a type-only import cycle
+### IN-03: `Sentences` envelope is still undocumented as hand-written, with a type-only import cycle (carried from prior IN-04)
 
 **File:** `src/sentences/types.ts:3,7-10`, `src/sentences/schema.ts:3`
-**Issue:** `types.ts` imports a type from `schema.ts` and `schema.ts` imports a type from `types.ts`. It is erased at runtime, so it is harmless, but it goes against the "Zod is the single source, `types.ts` derives" layout. The envelope can be hand-written legitimately because it is parsed manually, but a comment should say so.
-**Fix:** Add a one-line comment on `Sentences` explaining why it is not `z.infer`, or move `SentenceSlot` into `schema.ts` and re-export the type only from `types.ts`.
+**Issue:** This is unchanged from the prior review. It now matters more because the hand-written type is exactly where the null-prototype runtime shape from WR-01 goes undocumented.
+**Fix:** Add a comment explaining why the envelope is not `z.infer` (it is parsed manually, per slot), together with the runtime-shape note from WR-01.
+
+### IN-04: `checkSentencesParity` name no longer matches what it checks
+
+**File:** `scripts/preflight.ts:113,204`
+**Issue:** The label was corrected to full-payload parity, but the function is still named `checkSentencesParity`, and `SENTENCES_FIXTURE_PATH` (`:18`) points at the whole v1.2 content fixture. Also, when the `verbs[]` arrays differ in length, the message does not name a first differing index (`:161`).
+**Fix:** Rename to `checkContentFixtureParity` / `CONTENT_FIXTURE_PATH`. For a length mismatch, append `; verbs[] length live N vs fixture M`.
 
 ---
 
-_Reviewed: 2026-11-08_
+_Reviewed: 2026-11-08T10:28:45Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
