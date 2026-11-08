@@ -76,7 +76,7 @@ describe("useQuizStore", () => {
   beforeEach(() => {
     useQuizStore.getState().reset();
     mockedResolveVerbs.mockReset();
-    mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: undefined });
+    mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: undefined, sentences: undefined });
   });
 
   it("has the correct initial state", () => {
@@ -110,7 +110,7 @@ describe("useQuizStore", () => {
   });
 
   it("startQuiz sets state.learning to the LearningContent resolved from resolveVerbs", async () => {
-    mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: sampleLearning });
+    mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: sampleLearning, sentences: undefined });
     await useQuizStore.getState().startQuiz(VALID_OPTIONS);
     const state = useQuizStore.getState();
     expect(state.learning).toEqual(sampleLearning);
@@ -136,7 +136,7 @@ describe("useQuizStore", () => {
   });
 
   it("startQuiz awaits resolveVerbs and feeds the resolved snapshot into generate", async () => {
-    mockedResolveVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], source: "remote", learning: undefined });
+    mockedResolveVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], source: "remote", learning: undefined, sentences: undefined });
     const spy = jest.spyOn(engine, "generate");
     await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
     expect(spy).toHaveBeenCalledWith(ALL_TENSES_OPTIONS, undefined, [sampleRemoteVerb]);
@@ -194,7 +194,7 @@ describe("useQuizStore", () => {
   });
 
   it("reset returns all state to initial values", async () => {
-    mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: sampleLearning });
+    mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: sampleLearning, sentences: undefined });
     await useQuizStore.getState().startQuiz(VALID_OPTIONS);
     useQuizStore.getState().selectAnswer("choice-0");
     useQuizStore.getState().reset();
@@ -239,24 +239,24 @@ describe("useQuizStore", () => {
 
   describe("startQuiz dataset snapshot (FETCH-04)", () => {
     it("keeps an in-progress session's questions unchanged after resolveVerbs is re-pointed to a different dataset", async () => {
-      mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: undefined });
+      mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: undefined, sentences: undefined });
       await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
       const snapshotQuestions = useQuizStore.getState().session?.questions;
       expect(snapshotQuestions).toBeDefined();
 
       // Simulate a background refresh completing with a different dataset —
       // no new startQuiz call, so the in-progress session must be untouched.
-      mockedResolveVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], source: "remote", learning: undefined });
+      mockedResolveVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], source: "remote", learning: undefined, sentences: undefined });
 
       expect(useQuizStore.getState().session?.questions).toEqual(snapshotQuestions);
     });
 
     it("snapshots the dataset at call time — two startQuiz calls under different mocked datasets produce sessions drawn from their respective snapshots", async () => {
-      mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: undefined });
+      mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: undefined, sentences: undefined });
       await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
       const sessionA = useQuizStore.getState().session;
 
-      mockedResolveVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], source: "remote", learning: undefined });
+      mockedResolveVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], source: "remote", learning: undefined, sentences: undefined });
       await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
       const sessionB = useQuizStore.getState().session;
 
@@ -265,12 +265,12 @@ describe("useQuizStore", () => {
     });
 
     it("snapshots the dataset source at startQuiz so a later resolver switch to remote does not change it", async () => {
-      mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: undefined });
+      mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: undefined, sentences: undefined });
       await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
       expect(useQuizStore.getState().source).toBe("local");
 
       // A background retry succeeding mid-session must not touch the snapshot.
-      mockedResolveVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], source: "remote", learning: undefined });
+      mockedResolveVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], source: "remote", learning: undefined, sentences: undefined });
       expect(useQuizStore.getState().source).toBe("local");
 
       await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
