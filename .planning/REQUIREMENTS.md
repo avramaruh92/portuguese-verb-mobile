@@ -34,12 +34,12 @@
   - With fewer than 5 eligible slots, standard questions fill the remainder.
   - No new error states are introduced. `InsufficientVerbsError` semantics are unchanged.
   - No triple appears twice.
-- [ ] **QMIX-04**: Each blank question has exactly 4 distinct options, exactly one of which is correct.
+- [x] **QMIX-04**: Each blank question has exactly 4 distinct options, exactly one of which is correct.
   - Distractors come from the same verb: same tense with other subjects first, then other tenses (preterite/imperfect pair first).
   - A distractor that is also valid for the slot is rejected (`formIndex` guard).
   - A slot is ineligible if 4 distinct same-verb options can't be built, or if `before`/`after` contains the correct form as a whole token.
 - [ ] **QMIX-05**: Generation prefers at most one fill-in-the-blank question per verb per quiz. This is a preference: it may be relaxed to reach the blank target.
-- [ ] **QMIX-06**: Both question types count equally toward the score. `score()`, share text and the Results screen are unchanged, and pinned by tests.
+- [x] **QMIX-06**: Both question types count equally toward the score. `score()`, share text and the Results screen are unchanged, and pinned by tests.
 
 ### EXMP — Example sentence after every answer
 
@@ -121,9 +121,9 @@
 | QMIX-01 | Phase 41 | Pending |
 | QMIX-02 | Phase 41 | Pending |
 | QMIX-03 | Phase 41 | Complete |
-| QMIX-04 | Phase 41 | Pending |
+| QMIX-04 | Phase 41 | Complete |
 | QMIX-05 | Phase 41 | Pending |
-| QMIX-06 | Phase 41 | Pending |
+| QMIX-06 | Phase 41 | Complete |
 | EXMP-01 | Phase 42 | Pending |
 | EXMP-02 | Phase 42 | Pending |
 | EXMP-03 | Phase 42 | Pending |
