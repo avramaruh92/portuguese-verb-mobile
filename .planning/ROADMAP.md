@@ -238,7 +238,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 42-03-PLAN.md — Quiz screen restructure: pinned Next footer, feedback layout, choice a11y, announcement and reveal scroll (EXMP-01/03/05/06/07, A11Y-02/03/04)
+- [x] 42-03-PLAN.md — Quiz screen restructure: pinned Next footer, feedback layout, choice a11y, announcement and reveal scroll (EXMP-01/03/05/06/07, A11Y-02/03/04)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -321,7 +321,7 @@ Plans:
 | 39. v1.0 Tech-Debt Cleanup (droppable) | v1.1 | 2/2 | Complete | 2026-10-14 |
 | 40. Sentences Data Plumbing & Contract | v1.2 | 6/6 | Complete    | 2026-11-08 |
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
-| 42. Example Panel & Shared Feedback Layout | v1.2 | 2/4 | In Progress|  |
+| 42. Example Panel & Shared Feedback Layout | v1.2 | 3/4 | In Progress|  |
 | 43. Fill-in-the-Blank UI | v1.2 | 0/TBD | Not started | - |
 | 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 0/TBD | Not started | - |
 
