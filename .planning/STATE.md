@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Quiz Learning Improvements
 status: ready_to_plan
-stopped_at: Phase 40 complete (6/6) — ready to discuss Phase 999.1
+stopped_at: Phase 40 complete (6/6) — ready to discuss Phase 41
 last_updated: 2026-11-08T10:30:36.835Z
-last_activity: 2026-11-08 -- Phase 40 execution started
+last_activity: 2026-11-08 -- Phase 40 complete (gap closure 40-05, 40-06; re-verification passed)
 progress:
   total_phases: 6
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 6
   completed_plans: 6
-  percent: 0
+  percent: 20
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-04)
 
 **Core value:** A learner can open the app, pick what to practice, complete a 10-question conjugation quiz entirely offline, and see an accurate score.
-**Current focus:** Phase 999.1 — add analytics sdk for usage metrics
+**Current focus:** Phase 41 — Question Engine & Mix
 
 ## Current Position
 
-Phase: 999.1
+Phase: 41
 Plan: Not started
 Status: Ready to plan
 Last activity: 2026-11-08
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██░░░░░░░░] 20%
 
 ## Performance Metrics
 
