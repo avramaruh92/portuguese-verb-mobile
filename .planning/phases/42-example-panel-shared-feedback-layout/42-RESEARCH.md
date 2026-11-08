@@ -251,11 +251,14 @@ useEffect(() => {
 | A3 | `queue: true` makes iOS announcement survive the post-tap focus speech | Pitfall 1 | Announcement truncated; verify on device |
 | A4 | Smallest supported iPhone ≈ 375x667 | Pitfall 8 | Test device choice |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Gap choices -> verdict**: `choices.marginBottom: lg` (24) plus verdict `marginTop: md` (16) = 40 vs UI-SPEC "md". Recommend: planner picks verdict marginTop 0 (keeping today's lg spacing) or reduces choices margin only when answered; either keeps "choices don't move" (D-05) because spacing is below them.
+   - **RESOLVED (42-03):** `choices.marginBottom: lg` removed; `FeedbackVerdict` keeps `marginTop: spacing.md`, so the gap is exactly md per UI-SPEC.
 2. **Announcement punctuation**: check real sentence data for trailing punctuation in `after` to avoid ".." (see Code Examples).
+   - **RESOLVED (42-02):** all fixture `after` strings end in `.`, `!` or `?`; `buildAnnouncement` joins sentence and translation with a single space and appends no extra ".".
 3. **Last-question Next label**: spec says unchanged ("Next").
+   - **RESOLVED (42-03):** label stays "Next" on every question, including the last (EXMP-05 / D-01).
 
 ## Environment Availability
 
