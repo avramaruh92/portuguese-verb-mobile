@@ -161,7 +161,7 @@ Full phase details, plan breakdowns, and success criteria archived in
   4. Our v1.2 fixture copy passes `cmp` against `../portuguese-verb-backend/contracts/content-verbs-v1.2.sample.json` at commit `7a97fe1` or later, with the commit recorded; live parity is checked semantically (parse both, deep-equal); contract tests pass against sparse coverage built from trimmed fixture copies
   5. The live payload size and fetch time versus the 15s timeout are recorded, citing the backend's measurement (about 261 KB raw, about 39 KB br, warm p95 ≤ 160 ms), with an optional re-check; no gzip/ETag note is needed
 
-**Plans**: 4 plans
+**Plans**: 6 plans (4 + 2 gap closure)
 
 Plans:
 **Wave 1**
@@ -176,6 +176,11 @@ Plans:
 **Wave 3** *(blocked on Wave 2 completion)*
 
 - [x] 40-04-PLAN.md — v1.2 contract test: sha256 pin, join rule by name, sparse clones, v0.4 regression (SENT-04)
+
+**Gap closure** *(from 40-VERIFICATION.md; 40-05 and 40-06 run in parallel)*
+
+- [ ] 40-05-PLAN.md — Null-prototype sentences parser + own-property lookup (CR-01/T-40-01), literal join-rule contract test, preflight parity diff (SENT-01, SENT-04)
+- [ ] 40-06-PLAN.md — Clear stale snapshot on InsufficientVerbsError, real mid-quiz background-refresh snapshot test (SENT-03)
 
 ### Phase 41: Question Engine & Mix
 
