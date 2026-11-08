@@ -32,6 +32,9 @@ const styles = StyleSheet.create({
   },
   heading: {
     ...typography.heading,
+    // IN-01: colors.error on background is 4.20:1, so the 20px heading is bold
+    // (700) to qualify for WCAG's large-text 3:1 threshold. Token colors unchanged.
+    fontWeight: "700",
   },
   answer: {
     ...typography.body,
