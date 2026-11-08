@@ -2,6 +2,18 @@ import { API_BASE_URL } from "../src/config/api";
 import { fetchRemoteVerbs } from "../src/dataset/remote";
 import type { Verb } from "../src/dataset/types";
 import type { LearningContent } from "../src/learning/types";
+import type { Sentences } from "../src/sentences/types";
+
+const sampleSentences: Sentences = {
+  version: 1,
+  verbs: {
+    falar: {
+      present_indicative: {
+        eu: { before: "Eu", after: "português.", translation: "I speak Portuguese." },
+      },
+    },
+  },
+};
 
 const sampleLearningContent: LearningContent = {
   version: 1,
@@ -219,5 +231,73 @@ describe("fetchRemoteVerbs", () => {
     }) as unknown as typeof fetch;
 
     await expect(fetchRemoteVerbs()).rejects.toThrow();
+  });
+
+  describe("sentences block (SENT-01)", () => {
+    function mockPayload(extra: Record<string, unknown>) {
+      globalThis.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ verbs: [sampleVerb], learning: sampleLearningContent, ...extra }),
+      }) as unknown as typeof fetch;
+    }
+
+    it("returns the parsed sentences alongside intact verbs and learning", async () => {
+      mockPayload({ sentences: sampleSentences });
+      const result = await fetchRemoteVerbs();
+      expect(result.sentences).toEqual(sampleSentences);
+      expect(result.verbs).toEqual([sampleVerb]);
+      expect(result.learning).toEqual(sampleLearningContent);
+    });
+
+    it("returns sentences undefined when the key is absent", async () => {
+      mockPayload({});
+      const result = await fetchRemoteVerbs();
+      expect(result.sentences).toBeUndefined();
+      expect(result.verbs).toEqual([sampleVerb]);
+      expect(result.learning).toEqual(sampleLearningContent);
+    });
+
+    it.each([
+      ["a string", "garbage"],
+      ["null", null],
+      ["an array", []],
+      ["version 2", { version: 2, verbs: {} }],
+    ])("resolves with sentences undefined when sentences is %s", async (_label, bad) => {
+      mockPayload({ sentences: bad });
+      const result = await fetchRemoteVerbs();
+      expect(result.sentences).toBeUndefined();
+      expect(result.verbs).toEqual([sampleVerb]);
+      expect(result.learning).toEqual(sampleLearningContent);
+    });
+
+    it("keeps only the valid slot when one leaf is corrupt", async () => {
+      mockPayload({
+        sentences: {
+          version: 1,
+          verbs: {
+            falar: {
+              present_indicative: {
+                eu: { before: "Eu", after: "português.", translation: "I speak Portuguese." },
+                tu: { before: 5 },
+              },
+            },
+          },
+        },
+      });
+      const result = await fetchRemoteVerbs();
+      expect(result.sentences).toEqual(sampleSentences);
+      expect(result.verbs).toEqual([sampleVerb]);
+      expect(result.learning).toEqual(sampleLearningContent);
+    });
+
+    it("still rejects on invalid verbs even with valid sentences", async () => {
+      globalThis.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ verbs: [{ verb: "falar" }], sentences: sampleSentences }),
+      }) as unknown as typeof fetch;
+      await expect(fetchRemoteVerbs()).rejects.toThrow();
+    });
   });
 });

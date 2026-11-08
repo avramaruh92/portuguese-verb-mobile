@@ -6,6 +6,7 @@ import { resolveVerbs } from "../dataset/source";
 import type { VerbSource } from "../dataset/source";
 import type { Verb } from "../dataset/types";
 import type { LearningContent } from "../learning/types";
+import type { Sentences } from "../sentences/types";
 
 type QuizStatus = "idle" | "error" | "in-progress" | "completed";
 
@@ -22,6 +23,10 @@ interface QuizStoreState {
   errorMessage: string | null;
   verbs: Verb[];
   learning: LearningContent | undefined;
+  // Snapshotted at startQuiz like verbs/learning/source (FETCH-04) so a
+  // background refresh cannot change it mid-quiz. Per-question embedding
+  // ships in Phase 41.
+  sentences: Sentences | undefined;
   // Dataset source snapshotted at startQuiz, so the OfflinePill on the
   // quiz/results screens describes the content this session actually uses
   // even if a background retry later switches resolveVerbs() to remote.
@@ -42,6 +47,7 @@ const initialState = {
   errorMessage: null,
   verbs: [] as Verb[],
   learning: undefined as LearningContent | undefined,
+  sentences: undefined as Sentences | undefined,
   source: null as VerbSource | null,
 };
 
@@ -56,7 +62,7 @@ export const useQuizStore = create<QuizStoreState>((set, get) => ({
   startQuiz: async (options: GenerateOptions) => {
     const token = ++startToken;
     try {
-      const { verbs, learning, source } = await resolveVerbs();
+      const { verbs, learning, sentences, source } = await resolveVerbs();
       if (token !== startToken) return; // superseded by a newer call
       const session = generate(options, undefined, verbs);
       set({
@@ -69,6 +75,7 @@ export const useQuizStore = create<QuizStoreState>((set, get) => ({
         errorMessage: null,
         verbs,
         learning,
+        sentences,
         source,
       });
     } catch (error) {

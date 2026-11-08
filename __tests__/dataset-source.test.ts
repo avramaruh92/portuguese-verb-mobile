@@ -1,5 +1,17 @@
 import type { Verb } from "../src/dataset/types";
 import { verbs as localVerbs } from "../src/dataset/verbs";
+import type { Sentences } from "../src/sentences/types";
+
+const sampleSentences: Sentences = {
+  version: 1,
+  verbs: {
+    beber: {
+      present_indicative: {
+        eu: { before: "Eu", after: "água.", translation: "I drink water." },
+      },
+    },
+  },
+};
 
 jest.mock("../src/dataset/remote");
 
@@ -51,7 +63,7 @@ describe("resolveVerbs / prefetch", () => {
 
   it("resolves { verbs: <remote>, source: 'remote' } when fetchRemoteVerbs resolves", async () => {
     const { fetchRemoteVerbs } = require("../src/dataset/remote");
-    fetchRemoteVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], learning: undefined });
+    fetchRemoteVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], learning: undefined, sentences: undefined });
 
     const { resolveVerbs } = require("../src/dataset/source");
 
@@ -82,7 +94,7 @@ describe("resolveVerbs / prefetch", () => {
 
   it("invokes fetchRemoteVerbs at most once across multiple resolveVerbs() calls", async () => {
     const { fetchRemoteVerbs } = require("../src/dataset/remote");
-    fetchRemoteVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], learning: undefined });
+    fetchRemoteVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], learning: undefined, sentences: undefined });
 
     const { resolveVerbs } = require("../src/dataset/source");
 
@@ -100,7 +112,7 @@ describe("resolveVerbs / prefetch", () => {
       const { fetchRemoteVerbs } = require("../src/dataset/remote");
       fetchRemoteVerbs
         .mockRejectedValueOnce(new Error("cold boot timeout"))
-        .mockResolvedValueOnce({ verbs: [sampleRemoteVerb], learning: undefined });
+        .mockResolvedValueOnce({ verbs: [sampleRemoteVerb], learning: undefined, sentences: undefined });
 
       const { resolveVerbs } = require("../src/dataset/source");
 
@@ -150,7 +162,7 @@ describe("resolveVerbs / prefetch", () => {
 
     it("never re-fetches once a remote result is cached", async () => {
       const { fetchRemoteVerbs } = require("../src/dataset/remote");
-      fetchRemoteVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], learning: undefined });
+      fetchRemoteVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], learning: undefined, sentences: undefined });
 
       const { resolveVerbs } = require("../src/dataset/source");
 
@@ -165,7 +177,7 @@ describe("resolveVerbs / prefetch", () => {
 
   it("prefetch() triggers resolution once without requiring the caller to await it", async () => {
     const { fetchRemoteVerbs } = require("../src/dataset/remote");
-    fetchRemoteVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], learning: undefined });
+    fetchRemoteVerbs.mockResolvedValue({ verbs: [sampleRemoteVerb], learning: undefined, sentences: undefined });
 
     const { prefetch, resolveVerbs } = require("../src/dataset/source");
 
@@ -198,5 +210,64 @@ describe("resolveVerbs / prefetch", () => {
     const result = await resolveVerbs();
 
     expect(result).toEqual({ verbs: [sampleRemoteVerb], source: "remote", learning: sampleLearning });
+  });
+
+  describe("sentences (SENT-02)", () => {
+    const flush = () => new Promise((r) => setTimeout(r, 0));
+
+    it("carries sentences on the remote path", async () => {
+      const { fetchRemoteVerbs } = require("../src/dataset/remote");
+      fetchRemoteVerbs.mockResolvedValue({
+        verbs: [sampleRemoteVerb],
+        learning: undefined,
+        sentences: sampleSentences,
+      });
+      const { resolveVerbs } = require("../src/dataset/source");
+      const result = await resolveVerbs();
+      expect(result.source).toBe("remote");
+      expect(result.sentences).toBe(sampleSentences);
+    });
+
+    it("has no sentences on the local fallback (D-11)", async () => {
+      const { fetchRemoteVerbs } = require("../src/dataset/remote");
+      fetchRemoteVerbs.mockRejectedValue(new Error("offline"));
+      const { resolveVerbs } = require("../src/dataset/source");
+      const result = await resolveVerbs();
+      expect(result.source).toBe("local");
+      expect(result.sentences).toBeUndefined();
+    });
+
+    it("carries sentences after a background refresh retry", async () => {
+      const { fetchRemoteVerbs } = require("../src/dataset/remote");
+      fetchRemoteVerbs
+        .mockRejectedValueOnce(new Error("cold boot timeout"))
+        .mockResolvedValueOnce({
+          verbs: [sampleRemoteVerb],
+          learning: undefined,
+          sentences: sampleSentences,
+        });
+      const { resolveVerbs } = require("../src/dataset/source");
+      const first = await resolveVerbs();
+      expect(first.source).toBe("local");
+      expect(first.sentences).toBeUndefined();
+      await resolveVerbs();
+      await flush();
+      const next = await resolveVerbs();
+      expect(next.source).toBe("remote");
+      expect(next.sentences).toBe(sampleSentences);
+    });
+
+    it("keeps sentences undefined for a pre-sentences backend", async () => {
+      const { fetchRemoteVerbs } = require("../src/dataset/remote");
+      fetchRemoteVerbs.mockResolvedValue({
+        verbs: [sampleRemoteVerb],
+        learning: undefined,
+        sentences: undefined,
+      });
+      const { resolveVerbs } = require("../src/dataset/source");
+      const result = await resolveVerbs();
+      expect(result.source).toBe("remote");
+      expect(result.sentences).toBeUndefined();
+    });
   });
 });
