@@ -114,4 +114,69 @@ describe("parseSentences", () => {
     parseSentences(raw);
     expect(raw).toEqual(copy);
   });
+
+  describe("inherited-name verb keys (T-40-01)", () => {
+    const KEYS = [
+      "toString",
+      "hasOwnProperty",
+      "valueOf",
+      "isPrototypeOf",
+      "propertyIsEnumerable",
+      "toLocaleString",
+      "__defineGetter__",
+    ];
+    const leaf = JSON.stringify(slot);
+
+    afterEach(() => {
+      const proto = Object.prototype as unknown as Record<string, object>;
+      for (const key of KEYS) {
+        Reflect.deleteProperty(proto[key]!, "present_indicative");
+        Reflect.deleteProperty(proto[key]!, "future");
+      }
+    });
+
+    it.each(KEYS)("keeps %s as an own key without touching built-ins", (key) => {
+      const raw = JSON.parse(
+        `{"version":1,"verbs":{"${key}":{"present_indicative":{"eu":${leaf}},"future":{"tu":${leaf}}},"falar":{"present_indicative":{"eu":${leaf}}}}}`,
+      );
+      const out = parseSentences(raw)!;
+      const builtin = (Object.prototype as unknown as Record<string, object>)[key]!;
+      expect(Object.prototype.hasOwnProperty.call(builtin, "present_indicative")).toBe(false);
+      expect(Object.prototype.hasOwnProperty.call(builtin, "future")).toBe(false);
+      expect(({} as Record<string, unknown>).present_indicative).toBeUndefined();
+      expect(Object.prototype.hasOwnProperty.call(out.verbs, key)).toBe(true);
+      expect(JSON.parse(JSON.stringify(out.verbs[key]))).toEqual({
+        present_indicative: { eu: slot },
+        future: { tu: slot },
+      });
+      expect(JSON.parse(JSON.stringify(out.verbs.falar))).toEqual({
+        present_indicative: { eu: slot },
+      });
+    });
+
+    it("builds null-prototype containers", () => {
+      const out = parseSentences(block({ falar: { present_indicative: { eu: slot } } }))!;
+      expect(Object.getPrototypeOf(out.verbs)).toBeNull();
+      expect(Object.getPrototypeOf(out.verbs.falar)).toBeNull();
+      expect(Object.getPrototypeOf(out.verbs.falar!.present_indicative)).toBeNull();
+    });
+
+    it("reads input tense and subject maps by own property only", () => {
+      const inheritedTense = Object.create({ present_indicative: { eu: slot } });
+      const inheritedSubject = { present_indicative: Object.create({ eu: slot }) };
+      expect(parseSentences(block({ falar: inheritedTense }))).toBeUndefined();
+      expect(parseSentences(block({ falar: inheritedSubject }))).toBeUndefined();
+    });
+
+    it("drops NFD verb keys and keeps NFC siblings (IN-01)", () => {
+      const nfd = "pôr".normalize("NFD");
+      const nfc = "pôr".normalize("NFC");
+      const raw = block({
+        [nfd]: { future: { eu: slot } },
+        [nfc]: { future: { eu: slot } },
+      });
+      const out = parseSentences(raw)!;
+      expect(Object.keys(out.verbs)).toEqual([nfc]);
+    });
+  });
 });

@@ -111,7 +111,7 @@ function countSentences(payload: unknown): { verbs: number; slots: number } {
 // Order-sensitive semantic parity of live /content/verbs vs the pinned v1.2 fixture (D-05).
 // Never compares raw bytes: live is compact, the fixture is pretty-printed.
 async function checkSentencesParity(): Promise<CheckResult> {
-  const label = "/content/verbs sentences parity";
+  const label = "/content/verbs fixture parity";
   const expected = "live deep-equals v1.2 fixture (key and verbs[] order)";
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -149,10 +149,27 @@ async function checkSentencesParity(): Promise<CheckResult> {
     ) {
       reason = "top-level keys differ";
     }
+    const differing: string[] = [];
+    if (isRecord(live) && isRecord(fixture)) {
+      for (const section of ["verbs", "learning", "sentences"]) {
+        if (JSON.stringify(live[section]) !== JSON.stringify(fixture[section])) {
+          differing.push(section);
+        }
+      }
+      const lv = live.verbs;
+      const fv = fixture.verbs;
+      if (Array.isArray(lv) && Array.isArray(fv) && lv.length === fv.length) {
+        const i = lv.findIndex((v, idx) => JSON.stringify(v) !== JSON.stringify(fv[idx]));
+        if (i >= 0) {
+          const name = isRecord(lv[i]) && typeof lv[i].verb === "string" ? ` (${lv[i].verb})` : "";
+          reason += `; first differing verbs[${i}]${name}`;
+        }
+      }
+    }
     return {
       label,
       ok: false,
-      actual: `${reason} — re-copy fixture from backend and update the pin`,
+      actual: `${reason}; differs: ${differing.join(", ") || "unknown"} — inspect the diff; re-copy the fixture and update the pin only if the backend change is intended`,
       expected,
     };
   } catch (error) {

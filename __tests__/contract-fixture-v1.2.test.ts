@@ -16,6 +16,13 @@ import { LearningContentSchema } from "../src/learning/schema";
 import { composeSentence, getSentence } from "../src/sentences/lookup";
 import { parseSentences } from "../src/sentences/schema";
 
+// Whole-word match with a Unicode letter boundary (the join rule: the
+// conjugated word is never inside the slot).
+function containsWord(text: string, word: string): boolean {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<!\\p{L})${escaped}(?!\\p{L})`, "u").test(text);
+}
+
 const PINNED_SHA256 = "d7803364771e639a2240f81d8b613bd95327b7c5368cdd0febee493a2a4ab86f";
 const PINNED_BYTES = 444831;
 
@@ -101,25 +108,37 @@ describe("backend v1.2 contract fixture", () => {
     expect(result.sentences).toEqual(parseSentences(fixture.sentences));
   });
 
-  it("join rule holds for falar and pôr (by verb name)", () => {
-    const parsed = parseSentences(fixture.sentences);
-    for (const name of ["falar", "pôr"]) {
+  it.each([
+    ["falar", "present_indicative", "eu", "falo", "Hoje em dia, eu falo português com o vizinho."],
+    ["pôr", "present_indicative", "eu", "ponho", "Atualmente, eu ponho o livro na mesa."],
+    ["pôr", "preterite", "ele_ela", "pôs", "No mês passado, a Inês pôs fotografias no quarto."],
+  ] as const)("join rule composes %s/%s/%s to a literal sentence", (name, t, s, conj, sentence) => {
+    const verb = fixture.verbs.find((v) => v.verb === name);
+    expect(verb).toBeDefined();
+    expect(verb!.conjugations[t]![s]).toBe(conj);
+    const slot = getSentence(parseSentences(fixture.sentences), name, t, s);
+    expect(slot).toBeDefined();
+    expect(composeSentence(slot!, conj)).toBe(sentence);
+  });
+
+  it("no slot contains its conjugated form as a whole word", () => {
+    const parsed = parseSentences(fixture.sentences)!;
+    let checked = 0;
+    for (const [name, tenses] of Object.entries(parsed.verbs)) {
       const verb = fixture.verbs.find((v) => v.verb === name);
       expect(verb).toBeDefined();
-      let seen = 0;
       for (const t of TENSES) {
         for (const s of SUBJECTS) {
-          const slot = getSentence(parsed, name, t, s);
+          const slot = tenses[t]?.[s];
           if (!slot) continue;
-          seen++;
+          checked++;
           const conj = verb!.conjugations[t]![s]!;
-          const composed = composeSentence(slot, conj);
-          expect(composed).toBe(slot.before + conj + slot.after);
-          expect(composed).toContain(conj);
+          expect(containsWord(slot.before, conj)).toBe(false);
+          expect(containsWord(slot.after, conj)).toBe(false);
         }
       }
-      expect(seen).toBeGreaterThan(0);
     }
+    expect(checked).toBe(countLeaves(fixture.sentences.verbs));
   });
 
   it("every parsed slot can be joined against the fixture's own verbs", () => {

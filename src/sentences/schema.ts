@@ -31,7 +31,18 @@ function isNfc(s: string): boolean {
   }
 }
 
-// Prototype-pollution guard for verb keys (T-40-01)
+function hasOwn(obj: object, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+// Input maps are read by own property only, so inherited names never resolve (T-40-01)
+function ownValue(obj: Record<string, unknown>, key: string): unknown {
+  return hasOwn(obj, key) ? obj[key] : undefined;
+}
+
+// Prototype-pollution guard for verb keys (T-40-01). These three are skipped
+// outright; the null-prototype containers below are what make every other
+// inherited name (toString, valueOf, ...) a plain own key.
 const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 export function parseSentences(raw: unknown): Sentences | undefined {
@@ -39,19 +50,29 @@ export function parseSentences(raw: unknown): Sentences | undefined {
     if (!isPlainObject(raw) || raw.version !== 1 || !isPlainObject(raw.verbs)) {
       return undefined;
     }
-    const out: Sentences["verbs"] = {};
+    // T-40-01: null prototype so inherited names like toString are plain own keys
+    const out = Object.create(null) as Sentences["verbs"];
     for (const [verb, tenses] of Object.entries(raw.verbs)) {
-      if (UNSAFE_KEYS.has(verb) || !isPlainObject(tenses)) continue;
+      if (UNSAFE_KEYS.has(verb) || !isNfc(verb) || !isPlainObject(tenses)) continue;
       // Only known TENSES x SUBJECTS are read: bounds work and hides unknown keys (T-40-02)
       for (const tense of TENSES) {
-        const bySubject = tenses[tense];
+        const bySubject = ownValue(tenses, tense);
         if (!isPlainObject(bySubject)) continue;
         for (const subject of SUBJECTS) {
-          const result = SentenceSlotSchema.safeParse(bySubject[subject]);
+          const result = SentenceSlotSchema.safeParse(ownValue(bySubject, subject));
           if (!result.success) continue;
           const { before, after, translation } = result.data;
           if (!isNfc(before) || !isNfc(after) || !isNfc(translation)) continue;
-          ((out[verb] ??= {})[tense] ??= {})[subject] = result.data;
+          if (!hasOwn(out, verb)) {
+            out[verb] = Object.create(null) as Sentences["verbs"][string];
+          }
+          // noUncheckedIndexedAccess-safe: container created on the line above if absent
+          const perVerb = out[verb]!;
+          if (!hasOwn(perVerb, tense)) {
+            perVerb[tense] = Object.create(null) as NonNullable<Sentences["verbs"][string][typeof tense]>;
+          }
+          // noUncheckedIndexedAccess-safe: container created on the line above if absent
+          perVerb[tense]![subject] = result.data;
         }
       }
     }
