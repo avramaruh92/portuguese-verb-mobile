@@ -51,8 +51,9 @@ export function generate(
   // falls through to the untouched legacy path so output and RNG count match the golden.
   const eligibleTriples: Triple[] = [];
   const slotByKey = new Map<string, SentenceSlot>();
+  // Built once, shared by eligibility and blank construction (IN-01). RNG-free.
+  const verbByName = new Map(eligibleVerbs.map((v) => [v.verb, v]));
   if (sentences) {
-    const verbByName = new Map(eligibleVerbs.map((v) => [v.verb, v]));
     for (const triple of pool) {
       // noUncheckedIndexedAccess-safe: pool is built from eligibleVerbs
       const slot = isBlankEligible(triple, verbByName.get(triple.verb)!, sentences);
@@ -65,7 +66,6 @@ export function generate(
   if (sentences && eligibleTriples.length > 0) {
     // RNG order: selectQuizTriples -> blank choices -> standard choices -> final shuffle.
     const { blanks, standards } = selectQuizTriples(pool, eligibleTriples, random);
-    const verbByName = new Map(eligibleVerbs.map((v) => [v.verb, v]));
     const blankQs = blanks.map((t) =>
       // noUncheckedIndexedAccess-safe: blanks come from eligibleTriples (map + slot set together)
       toBlankQuestion(t, verbByName.get(t.verb)!, slotByKey.get(tripleKey(t))!, random),
