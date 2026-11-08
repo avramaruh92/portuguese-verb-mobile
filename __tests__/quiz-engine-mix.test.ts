@@ -82,7 +82,7 @@ describe("blank eligibility (QMIX-04)", () => {
           .map((t) => t.toLowerCase());
         expect(leakTokens(text)).toEqual(expected);
       }
-      expect(slotLeaksAnswer(sl, sl.verb.conjugations[sl.tense][sl.subject])).toBe(false);
+      expect(slotLeaksAnswer({ before: sl.before, after: sl.after, translation: "" }, sl.verb.conjugations[sl.tense][sl.subject])).toBe(false);
     }
   });
 
