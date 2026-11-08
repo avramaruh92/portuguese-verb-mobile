@@ -233,8 +233,8 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 42-01-PLAN.md — sentenceParts helper + FeedbackVerdict and ExamplePanel components (EXMP-01, EXMP-02, EXMP-04, EXMP-07)
-- [ ] 42-02-PLAN.md — buildAnnouncement and computeRevealScrollY pure helpers with tests (A11Y-03, EXMP-05)
+- [x] 42-01-PLAN.md — sentenceParts helper + FeedbackVerdict and ExamplePanel components (EXMP-01, EXMP-02, EXMP-04, EXMP-07)
+- [x] 42-02-PLAN.md — buildAnnouncement and computeRevealScrollY pure helpers with tests (A11Y-03, EXMP-05)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -321,7 +321,7 @@ Plans:
 | 39. v1.0 Tech-Debt Cleanup (droppable) | v1.1 | 2/2 | Complete | 2026-10-14 |
 | 40. Sentences Data Plumbing & Contract | v1.2 | 6/6 | Complete    | 2026-11-08 |
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
-| 42. Example Panel & Shared Feedback Layout | v1.2 | 0/TBD | Not started | - |
+| 42. Example Panel & Shared Feedback Layout | v1.2 | 2/4 | In Progress|  |
 | 43. Fill-in-the-Blank UI | v1.2 | 0/TBD | Not started | - |
 | 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 0/TBD | Not started | - |
 
