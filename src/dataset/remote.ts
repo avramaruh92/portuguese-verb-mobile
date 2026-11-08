@@ -3,6 +3,8 @@ import type { Verb } from "./types";
 import { validateDataset } from "./validate";
 import { LearningContentSchema } from "../learning/schema";
 import type { LearningContent } from "../learning/types";
+import { parseSentences } from "../sentences/schema";
+import type { Sentences } from "../sentences/types";
 
 const CONTENT_ENDPOINT = `${API_BASE_URL}/content/verbs`;
 const TIMEOUT_MS = 15_000;
@@ -10,6 +12,7 @@ const TIMEOUT_MS = 15_000;
 export async function fetchRemoteVerbs(): Promise<{
   verbs: Verb[];
   learning: LearningContent | undefined;
+  sentences: Sentences | undefined;
 }> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -37,7 +40,11 @@ export async function fetchRemoteVerbs(): Promise<{
     const learningResult = LearningContentSchema.safeParse(payload.learning);
     const learning = learningResult.success ? learningResult.data : undefined;
 
-    return { verbs: payload.verbs as Verb[], learning };
+    // Optional sub-payload parsed per slot and never throws, so a sentences
+    // defect can never fail the dataset or learning (SENT-01).
+    const sentences = parseSentences(payload.sentences);
+
+    return { verbs: payload.verbs as Verb[], learning, sentences };
   } finally {
     clearTimeout(timeoutId);
   }
