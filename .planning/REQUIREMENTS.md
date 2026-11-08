@@ -29,7 +29,7 @@
 
 - [ ] **QMIX-01**: When sentences are available, a quiz has 10 questions: up to 5 `fill_in_the_blank` and the rest standard, in random order. "5 blanks" is a target, not a guarantee.
 - [ ] **QMIX-02**: Fill-in-the-blank questions respect the selected tenses and verb mode, exactly as standard questions do.
-- [ ] **QMIX-03**: Degradation:
+- [x] **QMIX-03**: Degradation:
   - With `sentences` undefined, the quiz output is identical to today's (golden test, same RNG consumption).
   - With fewer than 5 eligible slots, standard questions fill the remainder.
   - No new error states are introduced. `InsufficientVerbsError` semantics are unchanged.
@@ -120,7 +120,7 @@
 | SENT-05 | Phase 40 | Complete |
 | QMIX-01 | Phase 41 | Pending |
 | QMIX-02 | Phase 41 | Pending |
-| QMIX-03 | Phase 41 | Pending |
+| QMIX-03 | Phase 41 | Complete |
 | QMIX-04 | Phase 41 | Pending |
 | QMIX-05 | Phase 41 | Pending |
 | QMIX-06 | Phase 41 | Pending |
