@@ -5,10 +5,28 @@ import { verbs as localVerbs } from "../src/dataset/verbs";
 import type { Verb } from "../src/dataset/types";
 import type { GenerateOptions } from "../src/quiz/types";
 import type { LearningContent } from "../src/learning/types";
+import type { Sentences } from "../src/sentences/types";
 
 jest.mock("../src/dataset/source");
 
 const mockedResolveVerbs = resolveVerbs as jest.MockedFunction<typeof resolveVerbs>;
+
+const sentencesA: Sentences = {
+  version: 1,
+  verbs: {
+    beber: {
+      present_indicative: { eu: { before: "Eu", after: "água.", translation: "I drink water." } },
+    },
+  },
+};
+const sentencesB: Sentences = {
+  version: 1,
+  verbs: {
+    beber: {
+      present_indicative: { tu: { before: "Tu", after: "café.", translation: "You drink coffee." } },
+    },
+  },
+};
 
 const VALID_OPTIONS: GenerateOptions = {
   tenses: ["present_indicative"],
@@ -107,6 +125,7 @@ describe("useQuizStore", () => {
     expect(state.answers).toEqual([]);
     expect(state.verbs).toEqual(localVerbs);
     expect(state.learning).toBeUndefined();
+    expect(state.sentences).toBeUndefined();
   });
 
   it("startQuiz sets state.learning to the LearningContent resolved from resolveVerbs", async () => {
@@ -194,8 +213,9 @@ describe("useQuizStore", () => {
   });
 
   it("reset returns all state to initial values", async () => {
-    mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: sampleLearning, sentences: undefined });
+    mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: sampleLearning, sentences: sentencesA });
     await useQuizStore.getState().startQuiz(VALID_OPTIONS);
+    expect(useQuizStore.getState().sentences).toBe(sentencesA);
     useQuizStore.getState().selectAnswer("choice-0");
     useQuizStore.getState().reset();
     const state = useQuizStore.getState();
@@ -275,6 +295,44 @@ describe("useQuizStore", () => {
 
       await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
       expect(useQuizStore.getState().source).toBe("remote");
+    });
+
+    it("snapshots sentences at startQuiz and ignores a mid-quiz re-point", async () => {
+      mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "remote", learning: undefined, sentences: sentencesA });
+      await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
+      expect(useQuizStore.getState().sentences).toBe(sentencesA);
+
+      mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "remote", learning: undefined, sentences: sentencesB });
+      useQuizStore.getState().selectAnswer("choice-0");
+      useQuizStore.getState().advance();
+      expect(useQuizStore.getState().sentences).toBe(sentencesA);
+
+      await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
+      expect(useQuizStore.getState().sentences).toBe(sentencesB);
+    });
+
+    it("lets only the latest startQuiz commit sentences when calls resolve out of order", async () => {
+      let resolveFirst!: (v: Awaited<ReturnType<typeof resolveVerbs>>) => void;
+      let resolveSecond!: (v: Awaited<ReturnType<typeof resolveVerbs>>) => void;
+      mockedResolveVerbs
+        .mockReturnValueOnce(new Promise((r) => { resolveFirst = r; }))
+        .mockReturnValueOnce(new Promise((r) => { resolveSecond = r; }));
+
+      const first = useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
+      const second = useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
+      resolveSecond({ verbs: localVerbs, source: "remote", learning: undefined, sentences: sentencesB });
+      await second;
+      resolveFirst({ verbs: localVerbs, source: "remote", learning: undefined, sentences: sentencesA });
+      await first;
+
+      expect(useQuizStore.getState().sentences).toBe(sentencesB);
+    });
+
+    it("starts normally on the local fallback with sentences undefined", async () => {
+      mockedResolveVerbs.mockResolvedValue({ verbs: localVerbs, source: "local", learning: undefined, sentences: undefined });
+      await useQuizStore.getState().startQuiz(ALL_TENSES_OPTIONS);
+      expect(useQuizStore.getState().status).toBe("in-progress");
+      expect(useQuizStore.getState().sentences).toBeUndefined();
     });
   });
 });
