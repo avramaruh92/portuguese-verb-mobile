@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   },
   translation: {
     ...typography.body,
-    color: colors.textSecondary,
+    color: colors.text,
     marginTop: spacing.sm,
   },
 });
