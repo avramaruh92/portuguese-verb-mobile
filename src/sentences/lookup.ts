@@ -1,4 +1,5 @@
 import type { Subject, Tense } from "../dataset/types";
+import { sentenceParts } from "../quiz/sentenceParts";
 import type { SentenceSlot, Sentences } from "./types";
 
 // Keyed by verb name, never array position (D-04). Own-property checks at the
@@ -20,7 +21,9 @@ export function getSentence(
 }
 
 // Backend join rule: before + conjugations[tense][subject] + after; the
-// conjugated word is never inside the slot.
+// conjugated word is never inside the slot. IN-03: built from sentenceParts so
+// the spoken string (announce.ts) and the visual ExamplePanel share one split.
 export function composeSentence(slot: SentenceSlot, conjugated: string): string {
-  return slot.before + conjugated + slot.after;
+  const { before, form, after } = sentenceParts(slot, conjugated);
+  return before + form + after;
 }
