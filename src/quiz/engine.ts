@@ -241,7 +241,8 @@ export function pickDistractors(
 // the fixture is pinned by test. No `u` flag needed.
 const NON_LETTER_RUN = /[^A-Za-zÀ-ÖØ-öø-ɏ]+/;
 
-// D-08: case-folded via toLowerCase only (accent-exact, no normalize).
+// D-08: case-folded via toLowerCase only (accent-exact, no normalize here; callers
+// that compare strings NFC-normalize first, see slotLeaksAnswer).
 export function leakTokens(text: string): string[] {
   return text
     .split(NON_LETTER_RUN)
@@ -249,10 +250,36 @@ export function leakTokens(text: string): string[] {
     .map((t) => t.toLowerCase());
 }
 
-// D-08, T-41-05: a slot leaks if any surrounding token equals the correct form.
+// WR-02: NFC for comparison only; the dataset strings are never rewritten. Fails
+// open to the raw string because Hermes `normalize` support is unverified (A1),
+// matching isNfc in src/sentences/schema.ts.
+function nfcForCompare(s: string): string {
+  try {
+    if (typeof s.normalize !== "function") return s;
+    return s.normalize("NFC");
+  } catch {
+    return s;
+  }
+}
+
+function containsTokenRun(haystack: readonly string[], needle: readonly string[]): boolean {
+  for (let i = 0; i + needle.length <= haystack.length; i++) {
+    if (needle.every((tok, j) => haystack[i + j] === tok)) return true;
+  }
+  return false;
+}
+
+// D-08, T-41-05, WR-02: a slot leaks if `before` or `after` contains the correct
+// form's token sequence (so hyphenated / multi-word forms are caught), compared
+// after NFC so an NFD-encoded sentence or form still matches. before/after are
+// checked separately: the blank sits between them, so a run spanning both is not
+// visible text. RNG-free.
 export function slotLeaksAnswer(slot: SentenceSlot, correctAnswer: string): boolean {
-  const tokens = [...leakTokens(slot.before), ...leakTokens(slot.after)];
-  return tokens.includes(correctAnswer.toLowerCase());
+  const answer = leakTokens(nfcForCompare(correctAnswer));
+  if (answer.length === 0) return false;
+  return [slot.before, slot.after].some((text) =>
+    containsTokenRun(leakTokens(nfcForCompare(text)), answer),
+  );
 }
 
 // D-11, T-41-02: own-property guard so "constructor"/"__proto__" never resolve.

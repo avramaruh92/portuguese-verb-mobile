@@ -77,6 +77,35 @@ describe("blank eligibility (QMIX-04)", () => {
     expect(slotLeaksAnswer(slotOf("Eu ", " por ti."), "pôr")).toBe(false);
   });
 
+  it("detects a hyphenated (clitic) correct form by token sequence (WR-02)", () => {
+    expect(slotLeaksAnswer(slotOf("Ele ", " e lembra-se bem."), "lembra-se")).toBe(true);
+    expect(slotLeaksAnswer(slotOf("Ele lembra-se ", "."), "lembra-se")).toBe(true);
+    // tokens present but not adjacent / in order: no leak
+    expect(slotLeaksAnswer(slotOf("Ele lembra ", " que se foi."), "lembra-se")).toBe(false);
+    expect(slotLeaksAnswer(slotOf("Se ", " lembra."), "lembra-se")).toBe(false);
+  });
+
+  it("detects a two-word correct form by token sequence (WR-02)", () => {
+    expect(slotLeaksAnswer(slotOf("Eu ", " e ainda hei de ir."), "hei de")).toBe(true);
+    expect(slotLeaksAnswer(slotOf("Eu hei ", " de ir."), "hei de")).toBe(false);
+  });
+
+  it("detects a leak when the sentence or form is NFD-encoded (WR-02)", () => {
+    const nfdAfter = " e está aqui.".normalize("NFD");
+    expect(nfdAfter).not.toBe(" e está aqui.");
+    expect(slotLeaksAnswer(slotOf("Ele ", nfdAfter), "está")).toBe(true);
+    expect(slotLeaksAnswer(slotOf("Ele ", " e está aqui."), "está".normalize("NFD"))).toBe(true);
+    // still accent-exact after normalization
+    expect(slotLeaksAnswer(slotOf("Ele ", " esta aqui.".normalize("NFD")), "está")).toBe(false);
+  });
+
+  it("does not mutate the slot strings when comparing (WR-02)", () => {
+    const after = " e está aqui.".normalize("NFD");
+    const slot = slotOf("Ele ", after);
+    slotLeaksAnswer(slot, "está");
+    expect(slot.after).toBe(after);
+  });
+
   it("matches the \\p{L} split on all fixture slots and finds zero leaks", () => {
     const slots = allSlots();
     expect(slots.length).toBe(1200);
