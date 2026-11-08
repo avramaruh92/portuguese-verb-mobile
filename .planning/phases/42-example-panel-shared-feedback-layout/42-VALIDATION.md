@@ -1,7 +1,7 @@
 ---
 phase: 42
 slug: example-panel-shared-feedback-layout
-status: draft
+status: approved
 nyquist_compliant: true
 wave_0_complete: true
 created: 2026-11-08
@@ -46,7 +46,7 @@ Gate observed green (Node v25.0.0 shell): npm test 32 suites / 484 tests passed;
 | 42-02-02 | EXMP-05 | Reveal scroll offset math | unit | `npx jest __tests__/quiz-revealScroll.test.ts` | ✅ | ✅ green |
 | 42-03-01 | EXMP-03 / EXMP-05 / EXMP-06 / EXMP-07, A11Y-02 / A11Y-04 | Quiz screen layout, ordering, pinned footer | typecheck + lint + greps | `npm run typecheck && npm run lint` | ✅ | ✅ green |
 | 42-03-02 | A11Y-03 dispatch, EXMP-05 scroll | No ref access / scroll / announce during render | lint (React Compiler rules) | `npm run lint` | ✅ | ✅ green |
-| 42-04-02 | EXMP-03/05/06/07, A11Y-02/03/04 | VoiceOver, Dynamic Type, Reduce Motion, order, no-gap | manual (device) | - | - | pending (checkpoint) |
+| 42-04-02 | EXMP-03/05/06/07, A11Y-02/03/04 | VoiceOver, Dynamic Type, Reduce Motion, order, no-gap | manual (device) | - | - | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -74,15 +74,17 @@ No framework install needed.
 | Largest Dynamic Type, no clipping | A11Y-04 | Device text scaling | Settings > Accessibility > Larger Text at max on iPhone SE-size simulator; all content wraps, Next reachable |
 | Offline fallback path | EXMP-07 | Network state | Airplane mode at launch; quiz still works, no empty panels |
 
+**Manual results (2026-11-08, user-reported "okay all good"):** all rows passed. Steps 1-5, 7, 8 (before-answer state, verdict/example/explanation order, Next scroll reset and label, no-gap for sentence-less/offline, largest Dynamic Type, Reduce Motion) on the iOS Simulator (iPhone SE 3rd gen). Step 6 (VoiceOver roles/states, single uncut announcement) on a physical iPhone 14 Pro via a local `npx expo run:ios --device` debug build. Step 9 (VoiceOver focus on hidden "Report a problem" before answering; pre-existing, out of scope): not observed.
+
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 30s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 30s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved 2026-11-08
