@@ -89,6 +89,12 @@ export const useQuizStore = create<QuizStoreState>((set, get) => ({
           currentIndex: 0,
           answers: [],
           lockedChoice: null,
+          // No session exists, so no snapshot may survive from a previous
+          // one (WR-02; Phase 41 reads sentences).
+          verbs: [],
+          learning: undefined,
+          sentences: undefined,
+          source: null,
         });
         return;
       }
