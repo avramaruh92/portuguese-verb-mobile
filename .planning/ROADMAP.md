@@ -179,8 +179,8 @@ Plans:
 
 **Gap closure** *(from 40-VERIFICATION.md; 40-05 and 40-06 run in parallel)*
 
-- [ ] 40-05-PLAN.md — Null-prototype sentences parser + own-property lookup (CR-01/T-40-01), literal join-rule contract test, preflight parity diff (SENT-01, SENT-04)
-- [ ] 40-06-PLAN.md — Clear stale snapshot on InsufficientVerbsError, real mid-quiz background-refresh snapshot test (SENT-03)
+- [x] 40-05-PLAN.md — Null-prototype sentences parser + own-property lookup (CR-01/T-40-01), literal join-rule contract test, preflight parity diff (SENT-01, SENT-04)
+- [x] 40-06-PLAN.md — Clear stale snapshot on InsufficientVerbsError, real mid-quiz background-refresh snapshot test (SENT-03)
 
 ### Phase 41: Question Engine & Mix
 
@@ -287,7 +287,7 @@ Plans:
 | 37. 1.0.1 Build, TestFlight & Device Verification | v1.1 | 4/4 | Complete | 2026-10-11 |
 | 38. App Store Release & Oregon Gate Hand-back | v1.1 | 3/3 | Complete | 2026-10-13 |
 | 39. v1.0 Tech-Debt Cleanup (droppable) | v1.1 | 2/2 | Complete | 2026-10-14 |
-| 40. Sentences Data Plumbing & Contract | v1.2 | 4/4 | Complete   | 2026-11-08 |
+| 40. Sentences Data Plumbing & Contract | v1.2 | 6/6 | Complete   | 2026-11-08 |
 | 41. Question Engine & Mix | v1.2 | 0/TBD | Not started | - |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 0/TBD | Not started | - |
 | 43. Fill-in-the-Blank UI | v1.2 | 0/TBD | Not started | - |
