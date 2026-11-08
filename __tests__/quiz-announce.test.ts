@@ -56,11 +56,11 @@ describe("buildAnnouncement", () => {
       fs.readFileSync(path.join(__dirname, "fixtures", "content-verbs-v1.2.sample.json"), "utf-8"),
     );
     let count = 0;
-    for (const [verb, tenses] of Object.entries<any>(f.sentences.verbs)) { // eslint-disable-line @typescript-eslint/no-explicit-any
+    for (const [verb, tenses] of Object.entries<any>(f.sentences.verbs)) {
       const entry = f.verbs.find((v: { verb: string }) => v.verb === verb);
       if (!entry) throw new Error(`missing verb ${verb}`);
-      for (const [tense, subjects] of Object.entries<any>(tenses)) { // eslint-disable-line @typescript-eslint/no-explicit-any
-        for (const [subject, s] of Object.entries<any>(subjects)) { // eslint-disable-line @typescript-eslint/no-explicit-any
+      for (const [tense, subjects] of Object.entries<any>(tenses)) {
+        for (const [subject, s] of Object.entries<any>(subjects)) {
           const form: string = entry.conjugations[tense][subject];
           expect(buildAnnouncement({ correct: false, correctAnswer: form, sentence: s })).toBe(
             `Incorrect. The answer is ${form}. Example: ${s.before}${form}${s.after} ${s.translation}`,
