@@ -228,7 +228,22 @@ Plans:
   4. A question without a sentence shows no example panel and no empty gap, matching today's layout
   5. Answer choices expose button role, label and selected/disabled state to VoiceOver, which announces the result and correct form after answering; at the largest Dynamic Type all content wraps without clipping on the smallest supported iPhone
 
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 42-01-PLAN.md — sentenceParts helper + FeedbackVerdict and ExamplePanel components (EXMP-01, EXMP-02, EXMP-04, EXMP-07)
+- [ ] 42-02-PLAN.md — buildAnnouncement and computeRevealScrollY pure helpers with tests (A11Y-03, EXMP-05)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 42-03-PLAN.md — Quiz screen restructure: pinned Next footer, feedback layout, choice a11y, announcement and reveal scroll (EXMP-01/03/05/06/07, A11Y-02/03/04)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 42-04-PLAN.md — Full gate, verification map, device checkpoint (VoiceOver, Dynamic Type, Reduce Motion)
+
 **UI hint**: yes
 
 ### Phase 43: Fill-in-the-Blank UI
