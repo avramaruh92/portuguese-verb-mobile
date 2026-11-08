@@ -4,10 +4,11 @@ import fs from "fs";
 import path from "path";
 
 import { verbs as localVerbs } from "../src/dataset/verbs";
-import type { Verb } from "../src/dataset/types";
-import { generate } from "../src/quiz/engine";
+import type { Subject, Tense, Verb } from "../src/dataset/types";
+import { SUBJECTS, TENSES } from "../src/dataset/types";
+import { generate, isBlankEligible } from "../src/quiz/engine";
 import { getSentence } from "../src/sentences/lookup";
-import { parseSentences } from "../src/sentences/schema";
+import type { Sentences } from "../src/sentences/types";
 import type { GenerateOptions, Question } from "../src/quiz/types";
 
 function mulberry32(seed: number): () => number {
@@ -84,22 +85,77 @@ describe("golden: sentences undefined shape (D-13)", () => {
   });
 });
 
-describe("sentences threading on the legacy path (D-07, SENT-03)", () => {
-  // Plan 41-03 replaces this expectation once the mix branch exists (the full
-  // fixture is eligible and will produce blanks) - move it to a zero-eligible fixture then.
-  it("attaches getSentence() without consuming RNG (fixture-A-seed1)", () => {
-    const c = golden.cases.find((x) => x.id === "fixture-A-seed1");
-    if (!c) throw new Error("fixture-A-seed1 missing from golden");
-    const raw = JSON.parse(
-      fs.readFileSync(path.join(__dirname, "fixtures", "content-verbs-v1.2.sample.json"), "utf8"),
-    ) as { sentences: unknown };
-    const sentences = parseSentences(raw.sentences);
-    expect(sentences).toBeDefined();
+function buildSentences(
+  source: Verb[],
+  slotFor: (v: Verb, t: Tense, s: Subject) => { before: string; after: string } | undefined,
+): Sentences {
+  const out: Sentences = { version: 1, verbs: {} };
+  for (const v of source) {
+    for (const t of TENSES) {
+      for (const s of SUBJECTS) {
+        const sl = slotFor(v, t, s);
+        if (!sl) continue;
+        const byTense = (out.verbs[v.verb] ??= {});
+        const bySubject = (byTense[t] ??= {});
+        bySubject[s] = { ...sl, translation: "x" };
+      }
+    }
+  }
+  return out;
+}
+
+describe("golden: sentences present, zero eligible (D-02)", () => {
+  // Every slot contains the correct form as a token, so every slot fails the D-08 leak check.
+  const leakBySource = {
+    local: buildSentences(localVerbs, (v, t, s) => ({
+      before: "X ",
+      after: " " + v.conjugations[t][s] + ".",
+    })),
+    fixture: buildSentences(fixtureVerbs, (v, t, s) => ({
+      before: "X ",
+      after: " " + v.conjugations[t][s] + ".",
+    })),
+  };
+
+  it.each(golden.cases)("leak-injected: $id", (c) => {
+    const sentences = leakBySource[c.verbSource];
     const counter = counting(mulberry32(c.seed));
     const session = generate(c.options, counter.random, verbsFor(c.verbSource), sentences);
+    expect(session.questions.map(stripEmbedded)).toEqual(c.questions);
     expect(counter.calls()).toBe(c.rngCalls);
     for (const q of session.questions) {
+      expect(q.questionType).toBe("standard");
       expect(q.sentence).toBe(getSentence(sentences, q.verb, q.tense, q.subject));
+    }
+    expect(session.questions.some((q) => q.sentence !== undefined)).toBe(true);
+  });
+
+  const outOfFilter = golden.cases.filter((c) => /-[BC]-/.test(c.id));
+  it("out-of-filter set covers B and C for both sources", () => {
+    expect(outOfFilter).toHaveLength(12);
+  });
+
+  it.each(outOfFilter)("out-of-filter: $id", (c) => {
+    const source = verbsFor(c.verbSource);
+    const isB = c.id.includes("-B-");
+    const name = isB ? "ser" : "falar";
+    const tense: Tense = "present_indicative";
+    const sentences = buildSentences(source, (v, t) =>
+      v.verb === name && t === tense ? { before: "Eu ", after: " bem." } : undefined,
+    );
+    const verb = source.find((v) => v.verb === name);
+    // Sanity: the slots really are eligible for their own triples.
+    if (verb) {
+      expect(isBlankEligible({ verb: name, tense, subject: "eu" }, verb, sentences)).toBeDefined();
+    }
+    const counter = counting(mulberry32(c.seed));
+    const session = generate(c.options, counter.random, source, sentences);
+    expect(session.questions.map(stripEmbedded)).toEqual(c.questions);
+    expect(counter.calls()).toBe(c.rngCalls);
+    for (const q of session.questions) {
+      expect(q.questionType).toBe("standard");
+      expect(q.sentence).toBe(getSentence(sentences, q.verb, q.tense, q.subject));
+      expect(q.sentence).toBeUndefined();
     }
   });
 });
