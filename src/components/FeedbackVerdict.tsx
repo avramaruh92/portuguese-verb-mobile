@@ -10,6 +10,7 @@ export function FeedbackVerdict({ correct, correctAnswer }: FeedbackVerdictProps
   return (
     <View testID="feedback-verdict" style={styles.container}>
       <Text
+        accessibilityRole="header"
         style={[
           styles.heading,
           { color: correct ? colors.success : colors.error },
