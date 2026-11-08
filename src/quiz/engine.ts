@@ -5,6 +5,7 @@ import { getSentence } from "../sentences/lookup";
 import type { SentenceSlot, Sentences } from "../sentences/types";
 import { shuffle } from "./random";
 import type {
+  BlankQuestion,
   GenerateOptions,
   QuestionCore,
   QuizSession,
@@ -15,6 +16,8 @@ import { InsufficientVerbsError } from "./types";
 
 const QUESTIONS_PER_SESSION = 10;
 const DISTRACTOR_COUNT = 3;
+// Always 5 blanks when >= 5 eligible slots; no randomised count (D-03).
+const MAX_BLANKS = 5;
 
 // Preterite/imperfect are the classic beginner confusion pair (D-01) — when the
 // question tense is one of these, its pair is the top-priority tier-2 candidate.
@@ -44,11 +47,91 @@ export function generate(
   if (pool.length < QUESTIONS_PER_SESSION) {
     throw new InsufficientVerbsError(pool.length, QUESTIONS_PER_SESSION);
   }
+  // QMIX-01..05, D-02: eligibility is RNG-free; zero eligible (or no sentences)
+  // falls through to the untouched legacy path so output and RNG count match the golden.
+  const eligibleTriples: Triple[] = [];
+  const slotByKey = new Map<string, SentenceSlot>();
+  if (sentences) {
+    const verbByName = new Map(eligibleVerbs.map((v) => [v.verb, v]));
+    for (const triple of pool) {
+      // noUncheckedIndexedAccess-safe: pool is built from eligibleVerbs
+      const slot = isBlankEligible(triple, verbByName.get(triple.verb)!, sentences);
+      if (slot) {
+        eligibleTriples.push(triple);
+        slotByKey.set(tripleKey(triple), slot);
+      }
+    }
+  }
+  if (sentences && eligibleTriples.length > 0) {
+    // RNG order: selectQuizTriples -> blank choices -> standard choices -> final shuffle.
+    const { blanks, standards } = selectQuizTriples(pool, eligibleTriples, random);
+    const verbByName = new Map(eligibleVerbs.map((v) => [v.verb, v]));
+    const blankQs = blanks.map((t) =>
+      // noUncheckedIndexedAccess-safe: blanks come from eligibleTriples (map + slot set together)
+      toBlankQuestion(t, verbByName.get(t.verb)!, slotByKey.get(tripleKey(t))!, random),
+    );
+    const standardQs = standards.map((t) =>
+      toStandardQuestion(buildQuestion(t, eligibleVerbs, random), sentences),
+    );
+    return { questions: shuffle([...blankQs, ...standardQs], random) };
+  }
   const sampled = sampleTriples(pool, QUESTIONS_PER_SESSION, random);
   const questions = sampled.map((triple) =>
     toStandardQuestion(buildQuestion(triple, eligibleVerbs, random), sentences),
   );
   return { questions };
+}
+
+function tripleKey(t: Triple): string {
+  return `${t.verb}|${t.tense}|${t.subject}`;
+}
+
+// D-03, D-05, D-06: blanks prefer distinct verbs, relaxed fill if too few verbs;
+// standards come from the remainder with no verb constraint.
+export function selectQuizTriples(
+  pool: readonly Triple[],
+  eligible: readonly Triple[],
+  random: () => number,
+): { blanks: Triple[]; standards: Triple[] } {
+  const blankCount = Math.min(MAX_BLANKS, eligible.length);
+  const shuffled = shuffle(eligible, random);
+  const blanks: Triple[] = [];
+  const usedVerbs = new Set<string>();
+  for (const t of shuffled) {
+    if (blanks.length >= blankCount) break;
+    if (usedVerbs.has(t.verb)) continue;
+    usedVerbs.add(t.verb);
+    blanks.push(t);
+  }
+  if (blanks.length < blankCount) {
+    const picked = new Set(blanks.map(tripleKey));
+    for (const t of shuffled) {
+      if (blanks.length >= blankCount) break;
+      if (picked.has(tripleKey(t))) continue;
+      picked.add(tripleKey(t));
+      blanks.push(t);
+    }
+  }
+  const taken = new Set(blanks.map(tripleKey));
+  const rest = pool.filter((t) => !taken.has(tripleKey(t)));
+  // pool.length >= 10 and blanks <= 5, so rest always has enough triples.
+  const standards = shuffle(rest, random).slice(0, QUESTIONS_PER_SESSION - blanks.length);
+  return { blanks, standards };
+}
+
+// D-10, D-13: correctAnswer is the bare conjugated form; choices are same-verb only.
+export function toBlankQuestion(
+  triple: Triple,
+  verb: Verb,
+  slot: SentenceSlot,
+  random: () => number,
+): BlankQuestion {
+  const correctAnswer = verb.conjugations[triple.tense][triple.subject];
+  const choices = shuffle(
+    [correctAnswer, ...pickBlankDistractors(verb, triple.tense, triple.subject, random)],
+    random,
+  );
+  return { ...triple, choices, correctAnswer, questionType: "fill_in_the_blank", sentence: slot };
 }
 
 // D-02, D-07: embeds the sentence slot (if any) without consuming RNG.

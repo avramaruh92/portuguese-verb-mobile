@@ -6,11 +6,17 @@ import type { Subject, Tense, Verb } from "../src/dataset/types";
 import { SUBJECTS, TENSES } from "../src/dataset/types";
 import {
   blankDistractorCandidates,
+  generate,
   isBlankEligible,
   leakTokens,
   pickBlankDistractors,
+  selectQuizTriples,
   slotLeaksAnswer,
 } from "../src/quiz/engine";
+import { score } from "../src/quiz/scoring";
+import { InsufficientVerbsError } from "../src/quiz/types";
+import type { GenerateOptions, Triple } from "../src/quiz/types";
+import { getSentence } from "../src/sentences/lookup";
 import { parseSentences } from "../src/sentences/schema";
 import type { Sentences } from "../src/sentences/types";
 
@@ -195,5 +201,164 @@ describe("blank distractors (QMIX-04, D-10, D-11)", () => {
   it("throws when asked to pick on an ineligible verb", () => {
     const v = makeVerb(() => "igual");
     expect(() => pickBlankDistractors(v, "preterite", "eu", mulberry32(1))).toThrow();
+  });
+});
+
+const key = (t: Triple) => `${t.verb}|${t.tense}|${t.subject}`;
+const triple = (verb: string, n: number): Triple => ({
+  verb,
+  tense: TENSES[n % 4]!,
+  subject: SUBJECTS[Math.floor(n / 4) % 6]!,
+});
+
+// Trimmed sentences: keep slots only for the listed triples (deep clone, re-parse).
+function trimmed(keep: (v: string, t: Tense, s: Subject) => boolean): Sentences {
+  const clone = JSON.parse(JSON.stringify(raw.sentences)) as {
+    verbs: Record<string, Record<string, Record<string, unknown>>>;
+  };
+  for (const [v, byT] of Object.entries(clone.verbs)) {
+    for (const [t, byS] of Object.entries(byT)) {
+      for (const sub of Object.keys(byS)) {
+        if (!keep(v, t as Tense, sub as Subject)) delete byS[sub];
+      }
+    }
+  }
+  return parseSentences(clone) as Sentences;
+}
+
+describe("selectQuizTriples (QMIX-05, D-05)", () => {
+  const pool = verbs.flatMap((v) =>
+    TENSES.flatMap((t) => SUBJECTS.map((s) => ({ verb: v.verb, tense: t, subject: s }))),
+  );
+
+  it("picks 5 distinct-verb blanks when >= 5 verbs eligible", () => {
+    const eligible = pool.slice(0, 120);
+    for (let seed = 1; seed <= 50; seed++) {
+      const { blanks, standards } = selectQuizTriples(pool, eligible, mulberry32(seed));
+      expect(blanks).toHaveLength(5);
+      expect(new Set(blanks.map((b) => b.verb)).size).toBe(5);
+      expect(standards).toHaveLength(5);
+      const keys = new Set([...blanks, ...standards].map(key));
+      expect(keys.size).toBe(10);
+      for (const b of blanks) expect(eligible.map(key)).toContain(key(b));
+    }
+  });
+
+  it("relaxes verb distinctness: 8 triples on 3 verbs -> 5 blanks covering all 3", () => {
+    const eligible = [
+      ...[0, 1, 2].map((n) => triple("a", n)),
+      ...[0, 1, 2].map((n) => triple("b", n)),
+      ...[0, 1].map((n) => triple("c", n)),
+    ];
+    const bigPool = [...eligible, ...Array.from({ length: 12 }, (_, i) => triple("d", i))];
+    for (let seed = 1; seed <= 30; seed++) {
+      const { blanks, standards } = selectQuizTriples(bigPool, eligible, mulberry32(seed));
+      expect(blanks).toHaveLength(5);
+      expect(new Set(blanks.map((b) => b.verb))).toEqual(new Set(["a", "b", "c"]));
+      expect(new Set(blanks.map(key)).size).toBe(5);
+      expect(standards).toHaveLength(5);
+    }
+  });
+
+  it("2 eligible triples on one verb -> 2 blanks, 8 standards", () => {
+    const eligible = [triple("a", 0), triple("a", 1)];
+    const bigPool = [...eligible, ...Array.from({ length: 12 }, (_, i) => triple("d", i))];
+    const { blanks, standards } = selectQuizTriples(bigPool, eligible, mulberry32(3));
+    expect(blanks).toHaveLength(2);
+    expect(standards).toHaveLength(8);
+  });
+});
+
+describe("mix generation (QMIX-01, QMIX-02, D-03, D-04)", () => {
+  const optionSets: GenerateOptions[] = [
+    { tenses: [...TENSES], verbMode: "mixed" },
+    { tenses: ["preterite", "imperfect"], verbMode: "regular_only" },
+    { tenses: ["present_indicative"], verbMode: "irregular_only" },
+  ];
+
+  it.each(optionSets.map((o, i) => [i, o] as const))("option set %i over 200 seeds", (_i, opts) => {
+    const blankIdx = new Set<number>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const session = generate(opts, mulberry32(seed), verbs, sentences);
+      const qs = session.questions;
+      expect(qs).toHaveLength(10);
+      expect(new Set(qs.map(key)).size).toBe(10);
+      const blanks = qs.filter((q) => q.questionType === "fill_in_the_blank");
+      expect(blanks).toHaveLength(5);
+      expect(new Set(blanks.map((b) => b.verb)).size).toBe(5);
+      qs.forEach((q, i) => {
+        if (q.questionType === "fill_in_the_blank") blankIdx.add(i);
+      });
+      for (const q of qs) {
+        expect(opts.tenses).toContain(q.tense);
+        const v = verbs.find((x) => x.verb === q.verb)!;
+        if (opts.verbMode === "regular_only") expect(v.isIrregular).toBe(false);
+        if (opts.verbMode === "irregular_only") expect(v.isIrregular).toBe(true);
+        const slot = getSentence(sentences, q.verb, q.tense, q.subject);
+        if (q.questionType === "fill_in_the_blank") {
+          expect(q.sentence).toBe(slot);
+          expect(q.correctAnswer).toBe(v.conjugations[q.tense][q.subject]);
+          expect(q.choices).toHaveLength(4);
+          expect(new Set(q.choices).size).toBe(4);
+          expect(q.choices.filter((c) => c === q.correctAnswer)).toHaveLength(1);
+          const own = new Set(TENSES.flatMap((t) => SUBJECTS.map((s) => v.conjugations[t][s])));
+          for (const c of q.choices) expect(own.has(c)).toBe(true);
+          expect(slotLeaksAnswer(q.sentence, q.correctAnswer)).toBe(false);
+        } else {
+          expect("sentence" in q).toBe(true);
+          expect(q.sentence).toBe(slot);
+        }
+      }
+    }
+    expect(blankIdx.size).toBeGreaterThan(5); // D-04: positions vary, not always 0-4
+  });
+
+  it("is deterministic under the same seed", () => {
+    const a = generate(optionSets[0]!, mulberry32(9), verbs, sentences);
+    const b = generate(optionSets[0]!, mulberry32(9), verbs, sentences);
+    expect(a).toEqual(b);
+  });
+
+  it("still throws InsufficientVerbsError for a small pool with sentences", () => {
+    expect(() =>
+      generate({ tenses: ["future"], verbMode: "irregular_only" }, mulberry32(1), verbs.slice(0, 1), sentences),
+    ).toThrow(InsufficientVerbsError);
+  });
+});
+
+describe("degradation (QMIX-03)", () => {
+  it("2 eligible slots -> 2 blanks + 8 standards, no throw", () => {
+    const keep = new Set([
+      `${verbs[0]!.verb}|present_indicative|eu`,
+      `${verbs[1]!.verb}|present_indicative|tu`,
+    ]);
+    const few = trimmed((v, t, s) => keep.has(`${v}|${t}|${s}`));
+    const opts: GenerateOptions = { tenses: [...TENSES], verbMode: "mixed" };
+    for (let seed = 1; seed <= 20; seed++) {
+      const qs = generate(opts, mulberry32(seed), verbs, few).questions;
+      expect(qs).toHaveLength(10);
+      expect(qs.filter((q) => q.questionType === "fill_in_the_blank").length).toBeLessThanOrEqual(2);
+    }
+    // Both slots eligible and in pool, so across seeds exactly 2 blanks always.
+    const qs = generate(opts, mulberry32(1), verbs, few).questions;
+    const eligibleCount = [...keep].filter((k) => {
+      const [v, t, s] = k.split("|") as [string, Tense, Subject];
+      return isBlankEligible({ verb: v, tense: t, subject: s }, verbs.find((x) => x.verb === v)!, few);
+    }).length;
+    expect(qs.filter((q) => q.questionType === "fill_in_the_blank")).toHaveLength(eligibleCount);
+  });
+});
+
+describe("mixed session scoring (QMIX-06)", () => {
+  it("scores 10/10 with correct answers and 0/10 with nulls", () => {
+    const opts: GenerateOptions = { tenses: [...TENSES], verbMode: "mixed" };
+    for (let seed = 1; seed <= 20; seed++) {
+      const session = generate(opts, mulberry32(seed), verbs, sentences);
+      expect(score(session, session.questions.map((q) => q.correctAnswer))).toEqual({
+        correct: 10,
+        total: 10,
+      });
+      expect(score(session, session.questions.map(() => null))).toEqual({ correct: 0, total: 10 });
+    }
   });
 });
