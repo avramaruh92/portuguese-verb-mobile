@@ -245,8 +245,13 @@ export default function Quiz() {
         >
           <Pressable
             onPress={() => setReportVisible(true)}
+            // WR-03: gated until an answer is locked; hidden from VoiceOver too, not just visually
+            disabled={lockedChoice === null}
+            accessibilityElementsHidden={lockedChoice === null}
+            importantForAccessibility={lockedChoice === null ? "no-hide-descendants" : "auto"}
+            accessibilityRole="button"
+            accessibilityLabel="Report a problem"
             style={[styles.reportButton, lockedChoice === null && styles.reportButtonHidden]}
-            pointerEvents={lockedChoice === null ? "none" : "auto"}
           >
             <Text style={styles.reportButtonText}>Report a problem</Text>
           </Pressable>
