@@ -438,6 +438,13 @@ no blockers, 12 non-blocking debt items) — see
   `src/theme/lockup.ts`, 37 checks); ignored `ios.buildNumber` documented;
   stale 30-02/35-06 SUMMARYs and screenshots README corrected — v1.1
   (DEBT-01..05). Validated in Phase 39.
+- ✓ Optional `sentences` block from `GET /content/verbs` parsed per slot
+  (never throws, prototype-pollution safe), carried through both remote
+  `ResolvedVerbs` sites (undefined on local fallback), snapshotted at
+  `startQuiz` and cleared on reset/error; v1.2 contract fixture pinned
+  byte-for-byte with semantic live parity; payload budget recorded vs the 15s
+  timeout — v1.2 (SENT-01..05). Validated in Phase 40: Sentences Data
+  Plumbing & Contract.
 
 ### Active
 
@@ -752,4 +759,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-04 at v1.2 milestone start*
+*Last updated: 2026-11-08 after Phase 40*
