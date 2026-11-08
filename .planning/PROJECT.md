@@ -453,6 +453,16 @@ no blockers, 12 non-blocking debt items) — see
   consumption; scoring/share unchanged; each question embeds its own
   snapshotted sentence — v1.2 (QMIX-01..06, SENT-03 embedding). Validated in
   Phase 41: Question Engine & Mix.
+- ✓ After answering, the quiz shows a text verdict ("Correct!" / "Incorrect"
+  + correct form), then the PT-PT example sentence with the correct form bold
+  and underlined and its English translation (never before answering), then
+  the explanation on wrong answers; no panel and no gap without a sentence.
+  "Next" sits in a pinned safe-area footer and the revealed block scrolls into
+  view (instant under Reduce Motion). Choices expose button role, label and
+  selected/disabled state; one queued VoiceOver announcement gives the result
+  and correct form; content wraps at the largest Dynamic Type — v1.2
+  (EXMP-01..07, A11Y-02/03/04). Validated in Phase 42: Example Panel & Shared
+  Feedback Layout (device-checked; review advisories WR-01..03 open).
 
 ### Active
 
@@ -767,4 +777,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-08 after Phase 41*
+*Last updated: 2026-11-08 after Phase 42*
