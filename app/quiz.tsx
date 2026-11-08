@@ -163,147 +163,147 @@ export default function Quiz() {
         }}
       />
       <View style={styles.container}>
-      <ScrollView
-        ref={scrollRef}
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        scrollEventThrottle={16}
-        onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
-          scrollYRef.current = e.nativeEvent.contentOffset.y;
-        }}
-        onLayout={(e: LayoutChangeEvent) => {
-          viewportHRef.current = e.nativeEvent.layout.height;
-        }}
-      >
-        <OfflinePill source={source} />
-        <View style={styles.progressRow}>
-          <Text style={styles.progressText}>
-            {currentIndex + 1} / {total}
-          </Text>
-          <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
-          </View>
-        </View>
-
-        <View style={styles.questionBlock}>
-          <Text style={styles.verbHeading}>{question.verb}</Text>
-          <Text style={styles.metaRow}>
-            {currentVerb?.translation ?? ""} · {tenseLabels[question.tense]}
-            {tenseGrammarNames[question.tense]
-              ? ` (${tenseGrammarNames[question.tense]})`
-              : ""}{" "}
-            · {subjectLabels[question.subject]}
-          </Text>
-        </View>
-
-        <View style={styles.choices}>
-          {question.choices.map((choice) => {
-            const base = resolveChoiceStyle(choice, question.correctAnswer, lockedChoice, false);
-            return (
-              <Pressable
-                key={choice}
-                onPress={() => handleSelect(choice)}
-                disabled={lockedChoice !== null}
-                accessibilityRole="button"
-                accessibilityLabel={choice}
-                accessibilityState={{
-                  selected: lockedChoice === choice,
-                  disabled: lockedChoice !== null,
-                }}
-                style={({ pressed }) => [
-                  styles.choice,
-                  {
-                    backgroundColor: resolveChoiceStyle(
-                      choice,
-                      question.correctAnswer,
-                      lockedChoice,
-                      pressed,
-                    ).backgroundColor,
-                  },
-                ]}
-              >
-                <Text style={[styles.choiceText, { color: base.textColor }]}>{choice}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {lockedChoice !== null && (
-          <View onLayout={handleRevealLayout}>
-            <FeedbackVerdict
-              correct={lockedChoice === question.correctAnswer}
-              correctAnswer={question.correctAnswer}
-            />
-            <ExamplePanel sentence={question.sentence} form={question.correctAnswer} />
-            {/* WR-02: inside the measured block so the reveal scroll covers the explanation */}
-            {explanation && <ExplanationPanel text={explanation} />}
-          </View>
-        )}
-
-        <View
-          style={[styles.feedbackRow, explanation ? styles.feedbackRowAfterExplanation : null]}
+        <ScrollView
+          ref={scrollRef}
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          scrollEventThrottle={16}
+          onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
+            scrollYRef.current = e.nativeEvent.contentOffset.y;
+          }}
+          onLayout={(e: LayoutChangeEvent) => {
+            viewportHRef.current = e.nativeEvent.layout.height;
+          }}
         >
+          <OfflinePill source={source} />
+          <View style={styles.progressRow}>
+            <Text style={styles.progressText}>
+              {currentIndex + 1} / {total}
+            </Text>
+            <View style={styles.progressTrack}>
+              <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
+            </View>
+          </View>
+
+          <View style={styles.questionBlock}>
+            <Text style={styles.verbHeading}>{question.verb}</Text>
+            <Text style={styles.metaRow}>
+              {currentVerb?.translation ?? ""} · {tenseLabels[question.tense]}
+              {tenseGrammarNames[question.tense]
+                ? ` (${tenseGrammarNames[question.tense]})`
+                : ""}{" "}
+              · {subjectLabels[question.subject]}
+            </Text>
+          </View>
+
+          <View style={styles.choices}>
+            {question.choices.map((choice) => {
+              const base = resolveChoiceStyle(choice, question.correctAnswer, lockedChoice, false);
+              return (
+                <Pressable
+                  key={choice}
+                  onPress={() => handleSelect(choice)}
+                  disabled={lockedChoice !== null}
+                  accessibilityRole="button"
+                  accessibilityLabel={choice}
+                  accessibilityState={{
+                    selected: lockedChoice === choice,
+                    disabled: lockedChoice !== null,
+                  }}
+                  style={({ pressed }) => [
+                    styles.choice,
+                    {
+                      backgroundColor: resolveChoiceStyle(
+                        choice,
+                        question.correctAnswer,
+                        lockedChoice,
+                        pressed,
+                      ).backgroundColor,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.choiceText, { color: base.textColor }]}>{choice}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {lockedChoice !== null && (
+            <View onLayout={handleRevealLayout}>
+              <FeedbackVerdict
+                correct={lockedChoice === question.correctAnswer}
+                correctAnswer={question.correctAnswer}
+              />
+              <ExamplePanel sentence={question.sentence} form={question.correctAnswer} />
+              {/* WR-02: inside the measured block so the reveal scroll covers the explanation */}
+              {explanation && <ExplanationPanel text={explanation} />}
+            </View>
+          )}
+
+          <View
+            style={[styles.feedbackRow, explanation ? styles.feedbackRowAfterExplanation : null]}
+          >
+            <Pressable
+              onPress={() => setReportVisible(true)}
+              // WR-03: gated until an answer is locked; hidden from VoiceOver too, not just visually
+              disabled={lockedChoice === null}
+              accessibilityElementsHidden={lockedChoice === null}
+              importantForAccessibility={lockedChoice === null ? "no-hide-descendants" : "auto"}
+              accessibilityRole="button"
+              accessibilityLabel="Report a problem"
+              style={[styles.reportButton, lockedChoice === null && styles.reportButtonHidden]}
+            >
+              <Text style={styles.reportButtonText}>Report a problem</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => setProductFeedbackVisible(true)}
+              style={styles.reportButton}
+            >
+              <Text style={styles.reportButtonText}>Help us improve</Text>
+            </Pressable>
+          </View>
+
+          <ReportFeedbackModal
+            visible={reportVisible}
+            verb={question.verb}
+            tense={question.tense}
+            subject={question.subject}
+            correctAnswer={question.correctAnswer}
+            selectedAnswer={lockedChoice ?? ""}
+            appVersion={appVersion}
+            platform={platform}
+            onClose={() => setReportVisible(false)}
+          />
+
+          <ProductFeedbackModal
+            visible={productFeedbackVisible}
+            screen="quiz"
+            appVersion={appVersion}
+            platform={platform}
+            onClose={() => setProductFeedbackVisible(false)}
+          />
+        </ScrollView>
+
+        <View style={[styles.footer, { paddingBottom: spacing.md + insets.bottom }]}>
           <Pressable
-            onPress={() => setReportVisible(true)}
-            // WR-03: gated until an answer is locked; hidden from VoiceOver too, not just visually
+            onPress={handleAdvance}
             disabled={lockedChoice === null}
-            accessibilityElementsHidden={lockedChoice === null}
-            importantForAccessibility={lockedChoice === null ? "no-hide-descendants" : "auto"}
             accessibilityRole="button"
-            accessibilityLabel="Report a problem"
-            style={[styles.reportButton, lockedChoice === null && styles.reportButtonHidden]}
+            accessibilityLabel="Next"
+            accessibilityState={{ disabled: lockedChoice === null }}
+            style={({ pressed }) => [
+              styles.nextButton,
+              lockedChoice === null
+                ? styles.nextButtonDisabled
+                : pressed && { backgroundColor: colors.pressed },
+            ]}
           >
-            <Text style={styles.reportButtonText}>Report a problem</Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => setProductFeedbackVisible(true)}
-            style={styles.reportButton}
-          >
-            <Text style={styles.reportButtonText}>Help us improve</Text>
+            <Text style={[styles.nextButtonText, lockedChoice === null && styles.nextButtonTextDisabled]}>
+              Next
+            </Text>
           </Pressable>
         </View>
-
-        <ReportFeedbackModal
-          visible={reportVisible}
-          verb={question.verb}
-          tense={question.tense}
-          subject={question.subject}
-          correctAnswer={question.correctAnswer}
-          selectedAnswer={lockedChoice ?? ""}
-          appVersion={appVersion}
-          platform={platform}
-          onClose={() => setReportVisible(false)}
-        />
-
-        <ProductFeedbackModal
-          visible={productFeedbackVisible}
-          screen="quiz"
-          appVersion={appVersion}
-          platform={platform}
-          onClose={() => setProductFeedbackVisible(false)}
-        />
-      </ScrollView>
-
-      <View style={[styles.footer, { paddingBottom: spacing.md + insets.bottom }]}>
-        <Pressable
-          onPress={handleAdvance}
-          disabled={lockedChoice === null}
-          accessibilityRole="button"
-          accessibilityLabel="Next"
-          accessibilityState={{ disabled: lockedChoice === null }}
-          style={({ pressed }) => [
-            styles.nextButton,
-            lockedChoice === null
-              ? styles.nextButtonDisabled
-              : pressed && { backgroundColor: colors.pressed },
-          ]}
-        >
-          <Text style={[styles.nextButtonText, lockedChoice === null && styles.nextButtonTextDisabled]}>
-            Next
-          </Text>
-        </Pressable>
-      </View>
       </View>
     </>
   );
