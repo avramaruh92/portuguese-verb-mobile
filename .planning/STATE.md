@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Quiz Learning Improvements
-status: ready_to_plan
-stopped_at: Phase 40 complete (6/6) — ready to discuss Phase 41
-last_updated: 2026-11-08T10:30:36.835Z
-last_activity: 2026-11-08 -- Phase 40 complete (gap closure 40-05, 40-06; re-verification passed)
+status: planning
+stopped_at: Phase 41 context gathered
+last_updated: "2026-11-08T10:40:44.103Z"
+last_activity: 2026-11-08
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 6
   completed_plans: 6
-  percent: 20
+  percent: 17
 ---
 
 # Project State
@@ -88,9 +88,9 @@ Known non-blocking tech debt: see PROJECT.md "Carried-forward tech debt" and `.p
 
 ## Session Continuity
 
-Last session: 2026-11-07T21:51:43.120Z
-Stopped at: Phase 40 context gathered
-Resume file: .planning/phases/40-sentences-data-plumbing-contract/40-CONTEXT.md
+Last session: 2026-11-08T10:40:44.094Z
+Stopped at: Phase 41 context gathered
+Resume file: .planning/phases/41-question-engine-mix/41-CONTEXT.md
 
 ## Operator Next Steps
 
