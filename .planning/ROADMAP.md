@@ -209,7 +209,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 41-03-PLAN.md — selectQuizTriples + mix branch in generate, property tests, zero-eligible golden
+- [x] 41-03-PLAN.md — selectQuizTriples + mix branch in generate, property tests, zero-eligible golden
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -305,7 +305,7 @@ Plans:
 | 38. App Store Release & Oregon Gate Hand-back | v1.1 | 3/3 | Complete | 2026-10-13 |
 | 39. v1.0 Tech-Debt Cleanup (droppable) | v1.1 | 2/2 | Complete | 2026-10-14 |
 | 40. Sentences Data Plumbing & Contract | v1.2 | 6/6 | Complete    | 2026-11-08 |
-| 41. Question Engine & Mix | v1.2 | 2/4 | In Progress|  |
+| 41. Question Engine & Mix | v1.2 | 3/4 | In Progress|  |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 0/TBD | Not started | - |
 | 43. Fill-in-the-Blank UI | v1.2 | 0/TBD | Not started | - |
 | 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 0/TBD | Not started | - |

@@ -27,8 +27,8 @@
 
 ### QMIX — Question generation and mix
 
-- [ ] **QMIX-01**: When sentences are available, a quiz has 10 questions: up to 5 `fill_in_the_blank` and the rest standard, in random order. "5 blanks" is a target, not a guarantee.
-- [ ] **QMIX-02**: Fill-in-the-blank questions respect the selected tenses and verb mode, exactly as standard questions do.
+- [x] **QMIX-01**: When sentences are available, a quiz has 10 questions: up to 5 `fill_in_the_blank` and the rest standard, in random order. "5 blanks" is a target, not a guarantee.
+- [x] **QMIX-02**: Fill-in-the-blank questions respect the selected tenses and verb mode, exactly as standard questions do.
 - [x] **QMIX-03**: Degradation:
   - With `sentences` undefined, the quiz output is identical to today's (golden test, same RNG consumption).
   - With fewer than 5 eligible slots, standard questions fill the remainder.
@@ -38,7 +38,7 @@
   - Distractors come from the same verb: same tense with other subjects first, then other tenses (preterite/imperfect pair first).
   - A distractor that is also valid for the slot is rejected (`formIndex` guard).
   - A slot is ineligible if 4 distinct same-verb options can't be built, or if `before`/`after` contains the correct form as a whole token.
-- [ ] **QMIX-05**: Generation prefers at most one fill-in-the-blank question per verb per quiz. This is a preference: it may be relaxed to reach the blank target.
+- [x] **QMIX-05**: Generation prefers at most one fill-in-the-blank question per verb per quiz. This is a preference: it may be relaxed to reach the blank target.
 - [x] **QMIX-06**: Both question types count equally toward the score. `score()`, share text and the Results screen are unchanged, and pinned by tests.
 
 ### EXMP — Example sentence after every answer
@@ -118,11 +118,11 @@
 | SENT-03 | Phase 40 | Complete |
 | SENT-04 | Phase 40 | Complete |
 | SENT-05 | Phase 40 | Complete |
-| QMIX-01 | Phase 41 | Pending |
-| QMIX-02 | Phase 41 | Pending |
+| QMIX-01 | Phase 41 | Complete |
+| QMIX-02 | Phase 41 | Complete |
 | QMIX-03 | Phase 41 | Complete |
 | QMIX-04 | Phase 41 | Complete |
-| QMIX-05 | Phase 41 | Pending |
+| QMIX-05 | Phase 41 | Complete |
 | QMIX-06 | Phase 41 | Complete |
 | EXMP-01 | Phase 42 | Pending |
 | EXMP-02 | Phase 42 | Pending |
