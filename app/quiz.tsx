@@ -1,5 +1,17 @@
-import { useEffect, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import {
+  AccessibilityInfo,
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
 import Constants from "expo-constants";
 import { Stack, useNavigation, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,7 +23,11 @@ import { ProductFeedbackModal } from "../src/productFeedback/ProductFeedbackModa
 import { colors, spacing, radius, typography } from "../src/theme/tokens";
 import { OfflinePill } from "../src/components/OfflinePill";
 import { ExplanationPanel } from "../src/components/ExplanationPanel";
+import { FeedbackVerdict } from "../src/components/FeedbackVerdict";
+import { ExamplePanel } from "../src/components/ExamplePanel";
 import { selectExplanation } from "../src/learning/explain";
+import { buildAnnouncement } from "../src/quiz/announce";
+import { computeRevealScrollY } from "../src/quiz/revealScroll";
 
 export default function Quiz() {
   const router = useRouter();
@@ -29,6 +45,26 @@ export default function Quiz() {
   const reset = useQuizStore((s) => s.reset);
   const [reportVisible, setReportVisible] = useState(false);
   const [productFeedbackVisible, setProductFeedbackVisible] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollYRef = useRef(0);
+  const viewportHRef = useRef(0);
+  const pendingRevealRef = useRef(false);
+  const reduceMotionRef = useRef(false);
+
+  // D-16: track Reduce Motion so the reveal scroll can skip animation
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (active) reduceMotionRef.current = enabled;
+    });
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", (enabled) => {
+      reduceMotionRef.current = enabled;
+    });
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
 
   function confirmExit(onConfirm: () => void) {
     Alert.alert("Quit Quiz?", "Your progress will be lost.", [
@@ -73,8 +109,40 @@ export default function Quiz() {
   const total = session.questions.length;
   const progress = (currentIndex + 1) / total;
 
+  function handleSelect(choice: string) {
+    // question! is safe: handlers only fire after the early returns above ensured it exists
+    if (useQuizStore.getState().lockedChoice !== null) return;
+    selectAnswer(choice);
+    // queue: true so iOS does not cut this off with the pressed element's state speech
+    AccessibilityInfo.announceForAccessibilityWithOptions(
+      buildAnnouncement({
+        correct: choice === question!.correctAnswer,
+        correctAnswer: question!.correctAnswer,
+        sentence: question!.sentence,
+      }),
+      { queue: true },
+    );
+    pendingRevealRef.current = true;
+  }
+
+  function handleRevealLayout(e: LayoutChangeEvent) {
+    if (!pendingRevealRef.current) return;
+    pendingRevealRef.current = false;
+    const y = computeRevealScrollY({
+      scrollY: scrollYRef.current,
+      viewportH: viewportHRef.current,
+      blockY: e.nativeEvent.layout.y,
+      blockH: e.nativeEvent.layout.height,
+    });
+    if (y !== null) {
+      scrollRef.current?.scrollTo({ y, animated: !reduceMotionRef.current });
+    }
+  }
+
   function handleAdvance() {
     advance();
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    scrollYRef.current = 0;
     const nextStatus = useQuizStore.getState().status;
     if (nextStatus === "completed") {
       router.replace("/results");
@@ -94,9 +162,18 @@ export default function Quiz() {
           ),
         }}
       />
+      <View style={styles.container}>
       <ScrollView
-        style={styles.container}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom }]}
+        ref={scrollRef}
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        scrollEventThrottle={16}
+        onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
+          scrollYRef.current = e.nativeEvent.contentOffset.y;
+        }}
+        onLayout={(e: LayoutChangeEvent) => {
+          viewportHRef.current = e.nativeEvent.layout.height;
+        }}
       >
         <OfflinePill source={source} />
         <View style={styles.progressRow}>
@@ -125,7 +202,14 @@ export default function Quiz() {
             return (
               <Pressable
                 key={choice}
-                onPress={() => selectAnswer(choice)}
+                onPress={() => handleSelect(choice)}
+                disabled={lockedChoice !== null}
+                accessibilityRole="button"
+                accessibilityLabel={choice}
+                accessibilityState={{
+                  selected: lockedChoice === choice,
+                  disabled: lockedChoice !== null,
+                }}
                 style={({ pressed }) => [
                   styles.choice,
                   {
@@ -144,21 +228,21 @@ export default function Quiz() {
           })}
         </View>
 
+        {lockedChoice !== null && (
+          <View onLayout={handleRevealLayout}>
+            <FeedbackVerdict
+              correct={lockedChoice === question.correctAnswer}
+              correctAnswer={question.correctAnswer}
+            />
+            <ExamplePanel sentence={question.sentence} form={question.correctAnswer} />
+          </View>
+        )}
+
         {explanation && <ExplanationPanel text={explanation} />}
 
-        <Pressable
-          onPress={handleAdvance}
-          style={({ pressed }) => [
-            styles.nextButton,
-            lockedChoice === null && styles.nextButtonHidden,
-            pressed && { backgroundColor: colors.pressed },
-          ]}
-          pointerEvents={lockedChoice === null ? "none" : "auto"}
+        <View
+          style={[styles.feedbackRow, explanation ? styles.feedbackRowAfterExplanation : null]}
         >
-          <Text style={styles.nextButtonText}>Next</Text>
-        </Pressable>
-
-        <View style={styles.feedbackRow}>
           <Pressable
             onPress={() => setReportVisible(true)}
             style={[styles.reportButton, lockedChoice === null && styles.reportButtonHidden]}
@@ -195,6 +279,27 @@ export default function Quiz() {
           onClose={() => setProductFeedbackVisible(false)}
         />
       </ScrollView>
+
+      <View style={[styles.footer, { paddingBottom: spacing.md + insets.bottom }]}>
+        <Pressable
+          onPress={handleAdvance}
+          disabled={lockedChoice === null}
+          accessibilityRole="button"
+          accessibilityLabel="Next"
+          accessibilityState={{ disabled: lockedChoice === null }}
+          style={({ pressed }) => [
+            styles.nextButton,
+            lockedChoice === null
+              ? styles.nextButtonDisabled
+              : pressed && { backgroundColor: colors.pressed },
+          ]}
+        >
+          <Text style={[styles.nextButtonText, lockedChoice === null && styles.nextButtonTextDisabled]}>
+            Next
+          </Text>
+        </Pressable>
+      </View>
+      </View>
     </>
   );
 }
@@ -208,9 +313,20 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  scroll: {
+    flex: 1,
+  },
   content: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.lg,
+  },
+  footer: {
+    backgroundColor: colors.background,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.choicePressed,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
   },
   progressRow: {
     marginBottom: spacing.lg,
@@ -245,7 +361,6 @@ const styles = StyleSheet.create({
   },
   choices: {
     gap: spacing.choiceGap,
-    marginBottom: spacing.lg,
   },
   choice: {
     minHeight: 44,
@@ -264,8 +379,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  nextButtonHidden: {
-    opacity: 0,
+  nextButtonDisabled: {
+    backgroundColor: colors.surface,
+  },
+  nextButtonTextDisabled: {
+    color: colors.textSecondary,
   },
   nextButtonText: {
     ...typography.bodyStrong,
@@ -274,7 +392,10 @@ const styles = StyleSheet.create({
   feedbackRow: {
     flexDirection: "row",
     gap: spacing.md,
-    marginTop: spacing.md,
+    marginTop: spacing.lg,
+  },
+  feedbackRowAfterExplanation: {
+    marginTop: 0,
   },
   reportButton: {
     flex: 1,
