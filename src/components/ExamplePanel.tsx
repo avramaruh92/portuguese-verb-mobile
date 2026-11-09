@@ -16,12 +16,22 @@ export function ExamplePanel({ sentence, form }: ExamplePanelProps) {
   return (
     <View testID="example-panel" style={styles.container}>
       <Text style={styles.caption}>Example</Text>
-      <Text style={styles.sentence}>
+      <Text
+        style={styles.sentence}
+        // D-14 / A11Y-05: language tag for VoiceOver voice switching; kept even if the real-device check shows RN 0.86 ignores it (limitation recorded in 43-VERIFICATION)
+        accessibilityLanguage="pt-PT"
+      >
         {parts.before}
         <Text style={styles.highlight}>{parts.form}</Text>
         {parts.after}
       </Text>
-      <Text style={styles.translation}>{sentence.translation}</Text>
+      <Text
+        style={styles.translation}
+        // D-14 / A11Y-05: language tag for VoiceOver voice switching; kept even if the real-device check shows RN 0.86 ignores it (limitation recorded in 43-VERIFICATION)
+        accessibilityLanguage="en"
+      >
+        {sentence.translation}
+      </Text>
     </View>
   );
 }
