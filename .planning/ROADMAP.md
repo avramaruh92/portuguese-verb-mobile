@@ -258,7 +258,21 @@ Plans:
   3. "Report a problem" works on a blank question and sends exactly the 8 locked `POST /feedback` keys with no `questionType` (key-set test)
   4. VoiceOver reads the blank as "blank" and never speaks the answer before it is given; the PT sentence is tagged `pt-PT` and the translation `en`, verified on a real device (or the limitation documented)
 
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 43-01-PLAN.md — Pure blank label/hint helpers (`BLANK_RUN`, `buildBlankLabel`, `buildHintLine`) + BLANK-03 8-key payload test (BLANK-01, BLANK-03, A11Y-01)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 43-02-PLAN.md — `BlankSentenceCard`, pt-PT/en tags on `ExamplePanel`, Quiz question-block branch with no duplicate `ExamplePanel` (BLANK-01, BLANK-02, A11Y-01, A11Y-05)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 43-03-PLAN.md — Full gate, verification map, real-device VoiceOver / language-tag / live report checkpoint, D-14 outcome recorded (all five)
+
 **UI hint**: yes
 
 ### Phase 44: Hardening & Release (Lafa 1.1.0)
