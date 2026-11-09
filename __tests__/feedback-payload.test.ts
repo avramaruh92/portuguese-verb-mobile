@@ -2,6 +2,7 @@ import { buildFeedbackPayload } from "../src/feedback/payload";
 import { feedbackPayloadSchema } from "../src/feedback/schema";
 import { reasonLabels } from "../src/feedback/reasons";
 import type { FeedbackReason } from "../src/feedback/types";
+import { buildReportModalProps } from "../src/feedback/modalProps";
 import type { BlankQuestion } from "../src/quiz/types";
 
 const REASONS: FeedbackReason[] = [
@@ -154,5 +155,28 @@ describe("blank-question feedback payload (BLANK-03 / D-15 / D-16)", () => {
       expect(payload.subject).toBe(blankQuestion.subject);
       expect(payload.correctAnswer).toBe(blankQuestion.correctAnswer);
     });
+  });
+
+  it("maps a real BlankQuestion to exactly the five contract fields (call-site guard)", () => {
+    const props = buildReportModalProps(blankQuestion, "falou");
+    expect(Object.keys(props).sort()).toEqual(
+      ["correctAnswer", "selectedAnswer", "subject", "tense", "verb"].sort(),
+    );
+    expect(props.selectedAnswer).toBe("falou");
+    expect(JSON.stringify(props)).not.toContain("Ontem eu");
+    expect(JSON.stringify(props)).not.toContain("fill_in_the_blank");
+    const payload = buildFeedbackPayload({
+      ...props,
+      reason: "other",
+      freeText: "",
+      appVersion: "1.1.0",
+      platform: "ios",
+    });
+    expect(Object.keys(payload).sort()).toEqual(SORTED_KEYS);
+    expect(feedbackPayloadSchema.safeParse(payload).success).toBe(true);
+  });
+
+  it("uses an empty selectedAnswer when nothing is locked", () => {
+    expect(buildReportModalProps(blankQuestion, null).selectedAnswer).toBe("");
   });
 });

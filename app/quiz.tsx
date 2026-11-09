@@ -19,6 +19,7 @@ import { useQuizStore } from "../src/store/useQuizStore";
 import { subjectLabels, tenseLabels, tenseGrammarNames } from "../src/quiz/labels";
 import { resolveChoiceStyle } from "../src/quiz/choiceStyle";
 import { ReportFeedbackModal } from "../src/feedback/ReportFeedbackModal";
+import { buildReportModalProps } from "../src/feedback/modalProps";
 import { ProductFeedbackModal } from "../src/productFeedback/ProductFeedbackModal";
 import { colors, spacing, radius, typography } from "../src/theme/tokens";
 import { OfflinePill } from "../src/components/OfflinePill";
@@ -292,11 +293,7 @@ export default function Quiz() {
 
           <ReportFeedbackModal
             visible={reportVisible}
-            verb={question.verb}
-            tense={question.tense}
-            subject={question.subject}
-            correctAnswer={question.correctAnswer}
-            selectedAnswer={lockedChoice ?? ""}
+            {...buildReportModalProps(question, lockedChoice)}
             appVersion={appVersion}
             platform={platform}
             onClose={() => setReportVisible(false)}
