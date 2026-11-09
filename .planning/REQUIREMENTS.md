@@ -55,16 +55,16 @@
 
 ### BLANK — Fill-in-the-blank UI
 
-- [ ] **BLANK-01**: A blank question shows:
+- [x] **BLANK-01**: A blank question shows:
   - the heading "Complete the sentence";
   - the sentence with exactly one visible blank, which wraps on small screens;
   - the hint line `<infinitive> (<translation>) · <tense label> · <subject label>`.
 - [ ] **BLANK-02**: After answering, the blank is replaced by the completed sentence with the correct form highlighted, plus the translation. It uses the same shared feedback layout as standard questions.
-- [ ] **BLANK-03**: "Report a problem" works on blank questions. The `POST /feedback` payload keeps exactly its 8 locked keys, pinned by a key-set test. No `questionType` field is sent.
+- [x] **BLANK-03**: "Report a problem" works on blank questions. The `POST /feedback` payload keeps exactly its 8 locked keys, pinned by a key-set test. No `questionType` field is sent.
 
 ### A11Y — Accessibility
 
-- [ ] **A11Y-01**: VoiceOver reads the blank as "blank", never as underscores, and never speaks the answer before it is given. Labels come from pure, unit-tested helpers.
+- [x] **A11Y-01**: VoiceOver reads the blank as "blank", never as underscores, and never speaks the answer before it is given. Labels come from pure, unit-tested helpers.
 - [x] **A11Y-02**: Answer choices expose `accessibilityRole="button"`, a label, and their selected/disabled state.
 - [x] **A11Y-03**: After answering, VoiceOver announces the result and the correct form (`AccessibilityInfo.announceForAccessibility`, called from the event handler).
 - [x] **A11Y-04**: With Dynamic Type at the largest size, sentence, translation, verdict and panels scale and wrap without clipping on the smallest supported iPhone, and "Next" stays reachable.
@@ -131,10 +131,10 @@
 | EXMP-05 | Phase 42 | Complete |
 | EXMP-06 | Phase 42 | Complete |
 | EXMP-07 | Phase 42 | Complete |
-| BLANK-01 | Phase 43 | Pending |
+| BLANK-01 | Phase 43 | Complete |
 | BLANK-02 | Phase 43 | Pending |
-| BLANK-03 | Phase 43 | Pending |
-| A11Y-01 | Phase 43 | Pending |
+| BLANK-03 | Phase 43 | Complete |
+| A11Y-01 | Phase 43 | Complete |
 | A11Y-02 | Phase 42 | Complete |
 | A11Y-03 | Phase 42 | Complete |
 | A11Y-04 | Phase 42 | Complete |

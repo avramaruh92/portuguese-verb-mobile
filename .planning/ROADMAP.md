@@ -263,7 +263,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 43-01-PLAN.md — Pure blank label/hint helpers (`BLANK_RUN`, `buildBlankLabel`, `buildHintLine`) + BLANK-03 8-key payload test (BLANK-01, BLANK-03, A11Y-01)
+- [x] 43-01-PLAN.md — Pure blank label/hint helpers (`BLANK_RUN`, `buildBlankLabel`, `buildHintLine`) + BLANK-03 8-key payload test (BLANK-01, BLANK-03, A11Y-01)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -336,7 +336,7 @@ Plans:
 | 40. Sentences Data Plumbing & Contract | v1.2 | 6/6 | Complete    | 2026-11-08 |
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 4/4 | Complete    | 2026-11-08 |
-| 43. Fill-in-the-Blank UI | v1.2 | 0/TBD | Not started | - |
+| 43. Fill-in-the-Blank UI | v1.2 | 1/3 | In Progress|  |
 | 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 0/TBD | Not started | - |
 
 ---
