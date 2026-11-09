@@ -199,10 +199,12 @@ Build the params from an actual `BlankQuestion` fixture (verb/tense/subject/corr
 
 Confirm A1 in the first task: tag a `Text`, run typecheck. If `tsc` rejects the prop on `Text`, put the tag on a wrapping accessible `View` instead.
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Does `Text` accept `accessibilityLanguage` in types?** `Text.d.ts` extends accessibility props per RN conventions, not yet confirmed by tsc. Resolve with `npm run typecheck` in task 1.
+   **RESOLVED:** typed on `AccessibilityPropsIOS` (`TextProps`/`ViewProps` extend it in RN 0.86.2); confirmed by typecheck in 43-02 Task 1.
 2. **Real-device VoiceOver behaviour.** Cannot be automated; needs a physical iPhone with the Portuguese (Portugal) voice installed in Settings > Accessibility > Spoken Content > Voices, else the OS cannot switch language even if the tag works. Record the outcome in VERIFICATION.
+   **RESOLVED:** deferred to the 43-03 Task 2 device checkpoint; A11Y-05 / D-14 permit documenting the limitation if VoiceOver ignores the tag.
 
 ## Environment Availability
 
