@@ -4,18 +4,21 @@ This document records the build, TestFlight install, device/simulator verificati
 
 ## Pre-build gates
 
-Gate commit SHA: `<sha>`
-Gate time (UTC): <ISO Z>
+Gate commit SHA: `ad97d4a`
+Gate time (UTC): 2026-11-09T16:29:54Z
+Node: v22.23.2
 
 | Gate | Command | Result |
 |------|---------|--------|
-| typecheck | `npm run typecheck` | pending |
-| lint | `npm run lint` | pending |
-| test | `npm test` | pending |
-| validate-brand | `npm run validate-brand` | pending |
-| expo config | `npx expo config --type public --json` | pending |
-| Oregon grep | `grep -rn "portuguese-verb-api.onrender.com" src app scripts app.json eas.json` | pending |
-| preflight | `npm run preflight` (https://portuguese-verb-api-fra.onrender.com) | pending |
+| typecheck | `npm run typecheck` | exit 0, tsc clean |
+| lint | `npm run lint` | exit 0, 0 warnings |
+| test | `npm test` | exit 0, 33 suites / 510 tests passed (baseline 33 / 510) |
+| validate-brand | `npm run validate-brand` | 40/40 |
+| expo config | `npx expo config --type public --json` | version 1.1.0, ios.bundleIdentifier com.avram.aruh.lafa (slug portuguese-verb-mobile, buildNumber "1" unchanged) |
+| Oregon grep | `grep -rn "portuguese-verb-api.onrender.com" src app scripts app.json eas.json` | exit 1, no matches |
+| preflight | `npm run preflight` (https://portuguese-verb-api-fra.onrender.com) | exit 0, 5/5 passed: /health 200 220ms; /content/verbs 200 399ms; sentences parity "50 sentence verbs / 1200 slots match fixture; 260654 B decoded in 249ms"; /feedback 201 119ms; /product-feedback 201 100ms |
+
+Preflight POSTed 2 dummy rows (appVersion preflight). Single run, no retry needed.
 
 ## REL-01 — EAS production build
 
