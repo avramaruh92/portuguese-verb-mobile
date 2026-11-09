@@ -2,6 +2,7 @@ import { buildFeedbackPayload } from "../src/feedback/payload";
 import { feedbackPayloadSchema } from "../src/feedback/schema";
 import { reasonLabels } from "../src/feedback/reasons";
 import type { FeedbackReason } from "../src/feedback/types";
+import type { BlankQuestion } from "../src/quiz/types";
 
 const REASONS: FeedbackReason[] = [
   "wrong_answer",
@@ -83,5 +84,75 @@ describe("buildFeedbackPayload", () => {
       freeText: "not sure why this is wrong",
     });
     expect(feedbackPayloadSchema.safeParse(payload).success).toBe(true);
+  });
+});
+
+const blankQuestion: BlankQuestion = {
+  questionType: "fill_in_the_blank",
+  verb: "falar",
+  tense: "preterite",
+  subject: "eu",
+  choices: ["falei", "falou", "falámos", "falaram"],
+  correctAnswer: "falei",
+  sentence: {
+    before: "Ontem eu ",
+    after: " com a minha avó.",
+    translation: "Yesterday I spoke with my grandmother.",
+  },
+};
+
+describe("blank-question feedback payload (BLANK-03 / D-15 / D-16)", () => {
+  const SORTED_KEYS = [
+    "appVersion",
+    "correctAnswer",
+    "message",
+    "platform",
+    "selectedAnswer",
+    "subject",
+    "tense",
+    "verb",
+  ].sort();
+
+  REASONS.forEach((reason) => {
+    it(`pins exactly 8 keys and no questionType for reason=${reason}`, () => {
+      const payload = buildFeedbackPayload({
+        verb: blankQuestion.verb,
+        tense: blankQuestion.tense,
+        subject: blankQuestion.subject,
+        correctAnswer: blankQuestion.correctAnswer,
+        selectedAnswer: "falou",
+        reason,
+        freeText: "",
+        appVersion: "1.1.0",
+        platform: "ios",
+      });
+      expect(Object.keys(payload).sort()).toEqual(SORTED_KEYS);
+      expect("questionType" in payload).toBe(false);
+      expect(payload.message).toBe(reasonLabels[reason]);
+      expect(feedbackPayloadSchema.safeParse(payload).success).toBe(true);
+    });
+
+    it(`passes fields through and omits sentence text for reason=${reason}`, () => {
+      const payload = buildFeedbackPayload({
+        verb: blankQuestion.verb,
+        tense: blankQuestion.tense,
+        subject: blankQuestion.subject,
+        correctAnswer: blankQuestion.correctAnswer,
+        selectedAnswer: "falou",
+        reason,
+        freeText: "the sentence sounds odd",
+        appVersion: "1.1.0",
+        platform: "ios",
+      });
+      expect(payload.message).toBe(
+        `${reasonLabels[reason]}: the sentence sounds odd`,
+      );
+      expect(payload.message).not.toContain("Ontem eu");
+      expect(payload.message).not.toContain(blankQuestion.sentence.translation);
+      expect(payload.verb).toBe(blankQuestion.verb);
+      expect(payload.tense).toBe(blankQuestion.tense);
+      expect(payload.subject).toBe(blankQuestion.subject);
+      expect(payload.correctAnswer).toBe(blankQuestion.correctAnswer);
+    });
   });
 });
