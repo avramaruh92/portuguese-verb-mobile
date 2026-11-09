@@ -25,9 +25,11 @@ import { OfflinePill } from "../src/components/OfflinePill";
 import { ExplanationPanel } from "../src/components/ExplanationPanel";
 import { FeedbackVerdict } from "../src/components/FeedbackVerdict";
 import { ExamplePanel } from "../src/components/ExamplePanel";
+import { BlankSentenceCard } from "../src/components/BlankSentenceCard";
 import { selectExplanation } from "../src/learning/explain";
 import { buildAnnouncement } from "../src/quiz/announce";
 import { computeRevealScrollY } from "../src/quiz/revealScroll";
+import { buildHintLine } from "../src/quiz/blankLabels";
 
 export default function Quiz() {
   const router = useRouter();
@@ -186,14 +188,35 @@ export default function Quiz() {
           </View>
 
           <View style={styles.questionBlock}>
-            <Text style={styles.verbHeading}>{question.verb}</Text>
-            <Text style={styles.metaRow}>
-              {currentVerb?.translation ?? ""} · {tenseLabels[question.tense]}
-              {tenseGrammarNames[question.tense]
-                ? ` (${tenseGrammarNames[question.tense]})`
-                : ""}{" "}
-              · {subjectLabels[question.subject]}
-            </Text>
+            {question.questionType === "fill_in_the_blank" ? (
+              <>
+                <Text style={styles.verbHeading}>Complete the sentence</Text>
+                <BlankSentenceCard
+                  sentence={question.sentence}
+                  form={question.correctAnswer}
+                  answered={lockedChoice !== null}
+                />
+                <Text style={styles.hintLine}>
+                  {buildHintLine({
+                    infinitive: question.verb,
+                    translation: currentVerb?.translation ?? "",
+                    tense: question.tense,
+                    subject: question.subject,
+                  })}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text style={styles.verbHeading}>{question.verb}</Text>
+                <Text style={styles.metaRow}>
+                  {currentVerb?.translation ?? ""} · {tenseLabels[question.tense]}
+                  {tenseGrammarNames[question.tense]
+                    ? ` (${tenseGrammarNames[question.tense]})`
+                    : ""}{" "}
+                  · {subjectLabels[question.subject]}
+                </Text>
+              </>
+            )}
           </View>
 
           <View style={styles.choices}>
@@ -234,7 +257,10 @@ export default function Quiz() {
                 correct={lockedChoice === question.correctAnswer}
                 correctAnswer={question.correctAnswer}
               />
-              <ExamplePanel sentence={question.sentence} form={question.correctAnswer} />
+              {/* D-01: the sentence is shown once in the question block, so blank questions omit the ExamplePanel */}
+              {question.questionType !== "fill_in_the_blank" && (
+                <ExamplePanel sentence={question.sentence} form={question.correctAnswer} />
+              )}
               {/* WR-02: inside the measured block so the reveal scroll covers the explanation */}
               {explanation && <ExplanationPanel text={explanation} />}
             </View>
@@ -363,6 +389,11 @@ const styles = StyleSheet.create({
   metaRow: {
     ...typography.body,
     color: colors.text,
+  },
+  hintLine: {
+    ...typography.body,
+    color: colors.text,
+    marginTop: spacing.sm,
   },
   choices: {
     gap: spacing.choiceGap,
