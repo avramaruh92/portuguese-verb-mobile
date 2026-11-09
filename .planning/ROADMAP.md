@@ -292,8 +292,8 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 44-01-PLAN.md — Evidence skeleton + SE simulator (Wave 0), REL-01 gates, version bump to 1.1.0, preflight
-- [ ] 44-02-PLAN.md — Store copy: "How it works", What's New, review-notes v1.2 paragraph
+- [x] 44-01-PLAN.md — Evidence skeleton + SE simulator (Wave 0), REL-01 gates, version bump to 1.1.0, preflight
+- [x] 44-02-PLAN.md — Store copy: "How it works", What's New, review-notes v1.2 paragraph
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -368,7 +368,7 @@ Plans:
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 43. Fill-in-the-Blank UI | v1.2 | 3/3 | Complete    | 2026-11-09 |
-| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 0/TBD | Not started | - |
+| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 2/9 | In Progress|  |
 
 ---
 
