@@ -24,17 +24,17 @@ Preflight POSTed 2 dummy rows (appVersion preflight). Single run, no retry neede
 
 | Field | Value |
 |-------|-------|
-| EAS build id | pending |
-| Build number (appBuildVersion) | pending |
+| EAS build id | 89421600-c208-4dc1-ae12-c99f387d13d3 |
+| Build number (appBuildVersion) | 9 |
 | Version | 1.1.0 |
 | Profile | production |
-| Status | pending |
-| gitCommitHash | pending |
-| createdAt (UTC) | pending |
-| completedAt (UTC) | pending |
-| Build page | pending |
+| Status | FINISHED |
+| gitCommitHash | aeea6eff6dcf465d0d67b1484e286336a2f35e20 |
+| createdAt (UTC) | 2026-11-09T16:31:44Z |
+| completedAt (UTC) | 2026-11-09T16:38:48Z |
+| Build page | https://expo.dev/accounts/avram.aruh/projects/portuguese-verb-mobile/builds/89421600-c208-4dc1-ae12-c99f387d13d3 |
 
-Provenance: _Pending (plan 44-03)_
+Provenance: gate SHA `ad97d4a`; build commit `aeea6eff6dcf465d0d67b1484e286336a2f35e20`; `git diff --stat ad97d4a aeea6ef -- . ':!.planning' ':!store'` is empty. Started without --auto-submit.
 
 ## REL-02 — TestFlight install
 
@@ -105,7 +105,11 @@ _Pending (plan 44-05)_
 
 ## Builds
 
-_Pending (plan 44-03)_ If D-12 gap closure produces a second build, both builds are listed here and the submitted build is the final one.
+| # | Build number | EAS id | Commit | Purpose |
+|---|---|---|---|---|
+| 1 | 9 | 89421600-c208-4dc1-ae12-c99f387d13d3 | aeea6ef | candidate |
+
+If D-12 gap closure produces a second build, both builds are listed here and the submitted build is the final one.
 
 ## Phase 44 result
 
