@@ -1,7 +1,7 @@
 {
   "name": "portuguese-verb-mobile",
   "main": "expo-router/entry",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "engines": {
     "node": "22.23.2"
   },
