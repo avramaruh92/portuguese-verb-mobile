@@ -4,10 +4,12 @@ without lessons, vocabulary lists, or reading exercises.
 
 ## How it works
 
-Pick one or more tenses and a verb mode, then start a 10-question
-multiple-choice quiz. Each question shows a verb, a subject pronoun, and
-four possible conjugations. After you answer, an explanation for that
-answer appears before you move on. At the end you see your score.
+Pick one or more tenses and a verb mode, then start a 10-question quiz.
+Each question shows a verb, a subject pronoun, and four possible
+conjugations. Some questions are fill-in-the-blank: you choose the verb
+form that completes a real Portuguese sentence. After you answer, you see
+an example sentence using the correct form, with its English translation,
+before you move on. At the end you see your score.
 
 ## What is covered
 

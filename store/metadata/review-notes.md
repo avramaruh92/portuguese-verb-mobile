@@ -25,6 +25,13 @@ Setup screen select one or more tenses and a verb mode; tap Start; answer
 any of the 10 multiple-choice questions (an explanation appears after each
 answer); reach the Results screen for the score.
 
+New in 1.1.0: some of the 10 questions are fill-in-the-blank (choose the
+verb form that completes a Portuguese sentence), and each answer shows an
+example sentence with its English translation. The sentences come from the
+same GET /content/verbs response, so they need the network. Offline, or if
+that fetch fails, the app falls back to the standard multiple-choice quiz
+with no sentences and no fill-in-the-blank questions.
+
 External services used: the app calls exactly one backend, an API the
 developer operates, hosted on Render (https://portuguese-verb-api-fra.onrender.com).
 No third-party authentication, payment, analytics, advertising, tracking,
