@@ -1,1 +1,1 @@
-Faster, more reliable loading of quiz content. Small stability improvements.
+See every answer in a real Portuguese sentence with an English translation, and practise with new fill-in-the-blank questions.
