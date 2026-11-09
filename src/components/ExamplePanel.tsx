@@ -18,7 +18,7 @@ export function ExamplePanel({ sentence, form }: ExamplePanelProps) {
       <Text style={styles.caption}>Example</Text>
       <Text
         style={styles.sentence}
-        // D-14 / A11Y-05: language tag for VoiceOver voice switching; kept even if the real-device check shows RN 0.86 ignores it (limitation recorded in 43-VERIFICATION)
+        // D-14 / A11Y-05: language tag for VoiceOver voice switching; kept even if RN 0.86 ignores it (see BlankSentenceCard.tsx and 43-VERIFICATION)
         accessibilityLanguage="pt-PT"
       >
         {parts.before}
@@ -27,7 +27,7 @@ export function ExamplePanel({ sentence, form }: ExamplePanelProps) {
       </Text>
       <Text
         style={styles.translation}
-        // D-14 / A11Y-05: language tag for VoiceOver voice switching; kept even if the real-device check shows RN 0.86 ignores it (limitation recorded in 43-VERIFICATION)
+        // D-14 / A11Y-05: language tag (see note above)
         accessibilityLanguage="en"
       >
         {sentence.translation}

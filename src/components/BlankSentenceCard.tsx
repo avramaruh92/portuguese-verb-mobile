@@ -46,7 +46,7 @@ export function BlankSentenceCard({ sentence, form, answered }: BlankSentenceCar
         style={styles.sentence}
         accessible
         accessibilityLabel={composeSentence(sentence, form)}
-        // D-14 / A11Y-05: language tag for VoiceOver voice switching; kept even if the real-device check shows RN 0.86 ignores it (limitation recorded in 43-VERIFICATION)
+        // D-14 / A11Y-05: language tag (see note above)
         accessibilityLanguage="pt-PT"
       >
         {parts.before}
@@ -56,7 +56,7 @@ export function BlankSentenceCard({ sentence, form, answered }: BlankSentenceCar
       <Text
         style={styles.translation}
         accessible
-        // D-14 / A11Y-05: language tag for VoiceOver voice switching; kept even if the real-device check shows RN 0.86 ignores it (limitation recorded in 43-VERIFICATION)
+        // D-14 / A11Y-05: language tag (see note above)
         accessibilityLanguage="en"
       >
         {sentence.translation}
