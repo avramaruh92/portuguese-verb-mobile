@@ -287,7 +287,38 @@ Plans:
   3. Lafa 1.1.0 is built with EAS production, submitted and released, with build number, dates and status strings recorded verbatim in `store/submission-log.md`
   4. A hand-off entry in `../portuguese-verb-backend/docs/mobile-handoff.md` records the join contract, authoring cues, measured payload result and release status
 
-**Plans**: TBD
+**Plans**: 9 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 44-01-PLAN.md — Evidence skeleton + SE simulator (Wave 0), REL-01 gates, version bump to 1.1.0, preflight
+- [ ] 44-02-PLAN.md — Store copy: "How it works", What's New, review-notes v1.2 paragraph
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 44-03-PLAN.md — EAS production build, submit to TestFlight, install on iPhone 14 Pro
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 44-04-PLAN.md — iPhone 14 Pro checks: online mix + panel, blank 201 report, Results/share, offline, VoiceOver
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 44-05-PLAN.md — iPhone SE simulator largest Dynamic Type; close 43-HUMAN-UAT items 1-4
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 44-06-PLAN.md — Fresh payload measurement, review-notes device line, backend hand-off line 1 (local commit)
+- [ ] 44-07-PLAN.md — Screenshots: retake 02, add 04-quiz-blank, README to four shots
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
+- [ ] 44-08-PLAN.md — Pre-entry checks, ASC entry + submit (automatic release, phased ON), log fields
+
+**Wave 7** *(blocked on Wave 6 completion)*
+
+- [ ] 44-09-PLAN.md — Review wait to Ready for Distribution, iTunes lookup, hand-off line 2, result tables
 
 ## Progress
 

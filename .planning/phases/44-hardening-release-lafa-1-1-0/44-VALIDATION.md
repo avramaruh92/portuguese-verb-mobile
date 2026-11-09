@@ -1,8 +1,8 @@
 ---
 phase: 44
 slug: hardening-release-lafa-1-1-0
-status: draft
-nyquist_compliant: false
+status: planned
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-11-09
 ---
@@ -36,7 +36,7 @@ created: 2026-11-09
 
 ## Per-Task Verification Map
 
-To be filled by the planner/executor with concrete task IDs. Requirement-level map from research:
+Requirement-level map (plans: REL-01 → 44-01, 44-03; REL-02 → 44-03, 44-04, 44-05; REL-03 → 44-02, 44-03, 44-06..44-09; REL-04 → 44-06, 44-09):
 
 | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
 |-------------|----------|-----------|-------------------|-------------|--------|
@@ -87,4 +87,4 @@ No framework install needed.
 - [ ] Feedback latency < 30s
 - [ ] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** plan-checker passed 2026-11-09 (Wave 0 items scheduled in plan 44-01 Task 1)
