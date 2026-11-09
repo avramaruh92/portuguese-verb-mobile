@@ -267,7 +267,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 43-02-PLAN.md — `BlankSentenceCard`, pt-PT/en tags on `ExamplePanel`, Quiz question-block branch with no duplicate `ExamplePanel` (BLANK-01, BLANK-02, A11Y-01, A11Y-05)
+- [x] 43-02-PLAN.md — `BlankSentenceCard`, pt-PT/en tags on `ExamplePanel`, Quiz question-block branch with no duplicate `ExamplePanel` (BLANK-01, BLANK-02, A11Y-01, A11Y-05)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -336,7 +336,7 @@ Plans:
 | 40. Sentences Data Plumbing & Contract | v1.2 | 6/6 | Complete    | 2026-11-08 |
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 4/4 | Complete    | 2026-11-08 |
-| 43. Fill-in-the-Blank UI | v1.2 | 1/3 | In Progress|  |
+| 43. Fill-in-the-Blank UI | v1.2 | 2/3 | In Progress|  |
 | 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 0/TBD | Not started | - |
 
 ---

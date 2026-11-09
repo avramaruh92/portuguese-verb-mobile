@@ -59,7 +59,7 @@
   - the heading "Complete the sentence";
   - the sentence with exactly one visible blank, which wraps on small screens;
   - the hint line `<infinitive> (<translation>) · <tense label> · <subject label>`.
-- [ ] **BLANK-02**: After answering, the blank is replaced by the completed sentence with the correct form highlighted, plus the translation. It uses the same shared feedback layout as standard questions.
+- [x] **BLANK-02**: After answering, the blank is replaced by the completed sentence with the correct form highlighted, plus the translation. It uses the same shared feedback layout as standard questions.
 - [x] **BLANK-03**: "Report a problem" works on blank questions. The `POST /feedback` payload keeps exactly its 8 locked keys, pinned by a key-set test. No `questionType` field is sent.
 
 ### A11Y — Accessibility
@@ -132,7 +132,7 @@
 | EXMP-06 | Phase 42 | Complete |
 | EXMP-07 | Phase 42 | Complete |
 | BLANK-01 | Phase 43 | Complete |
-| BLANK-02 | Phase 43 | Pending |
+| BLANK-02 | Phase 43 | Complete |
 | BLANK-03 | Phase 43 | Complete |
 | A11Y-01 | Phase 43 | Complete |
 | A11Y-02 | Phase 42 | Complete |
