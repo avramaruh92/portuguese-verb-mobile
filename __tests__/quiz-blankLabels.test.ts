@@ -57,6 +57,26 @@ describe("buildBlankLabel", () => {
     ).toBe("Ele disse, blank, ontem.");
   });
 
+  it("does not leave a trailing colon or semicolon before the blank (IN-02)", () => {
+    expect(
+      buildBlankLabel({
+        before: "Ele disse: ",
+        after: " ontem.",
+        translation: "He said yesterday.",
+      }),
+    ).toBe("Ele disse, blank, ontem.");
+  });
+
+  it("appends closing punctuation directly (IN-02)", () => {
+    expect(
+      buildBlankLabel({
+        before: "(Eu ",
+        after: ") disse",
+        translation: "(I) said",
+      }),
+    ).toBe("(Eu, blank) disse");
+  });
+
   it("keeps accents byte-for-byte", () => {
     const label = buildBlankLabel({
       before: "Nós ",

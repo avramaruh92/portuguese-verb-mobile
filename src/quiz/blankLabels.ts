@@ -12,15 +12,15 @@ export const BLANK_RUN = "______";
 // The raw before/after used for rendering are untouched (EXMP-02); these trims
 // apply to the label only.
 export function buildBlankLabel(sentence: SentenceSlot): string {
-  const left = sentence.before.trim().replace(/,+$/, "").trim();
+  const left = sentence.before.trim().replace(/[,;:]+$/, "").trim();
   const right = sentence.after.trim().replace(/^,+/, "").trim();
 
   let label = left ? `${left}, blank` : "blank";
   if (right) {
     // Append directly when the right side already starts with sentence-ending
-    // punctuation, so "Ontem eu " + "." reads "Ontem eu, blank." rather than
-    // "Ontem eu, blank, .".
-    label += ".!?;:…".includes(right.charAt(0)) ? right : `, ${right}`;
+    // or closing punctuation, so "Ontem eu " + "." reads "Ontem eu, blank."
+    // rather than "Ontem eu, blank, .". (IN-02)
+    label += ".!?;:…)\"”»".includes(right.charAt(0)) ? right : `, ${right}`;
   }
   return label;
 }
