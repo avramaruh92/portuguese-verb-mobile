@@ -463,6 +463,16 @@ no blockers, 12 non-blocking debt items) — see
   and correct form; content wraps at the largest Dynamic Type — v1.2
   (EXMP-01..07, A11Y-02/03/04). Validated in Phase 42: Example Panel & Shared
   Feedback Layout (device-checked; review advisories WR-01..03 open).
+- ✓ Fill-in-the-blank questions show "Complete the sentence", the PT-PT
+  sentence in a card with one wrapping blank, and a verb · tense · subject
+  hint; after answering, the blank resolves in place into the bold/underlined
+  correct form plus translation, with no duplicate example panel. The
+  VoiceOver label says "blank" (never underscores or the answer); sentence
+  and translation carry `pt-PT` / `en` language tags; Report a problem sends
+  the unchanged 8-key payload — v1.2 (BLANK-01..03, A11Y-01). Validated in
+  Phase 43: Fill-in-the-Blank UI (visually device-checked 2026-11-09;
+  VoiceOver, voice switching, Dynamic Type and live report checks still owed
+  in 43-HUMAN-UAT.md, so A11Y-05 stays pending).
 
 ### Active
 
@@ -777,4 +787,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-08 after Phase 42*
+*Last updated: 2026-11-09 after Phase 43*
