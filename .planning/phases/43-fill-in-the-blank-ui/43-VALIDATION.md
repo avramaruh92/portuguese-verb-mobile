@@ -44,9 +44,9 @@ Full gate run 2026-11-09 under Node 22.23.2: `npm test` 33 suites / 506 tests pa
 | 43-01-02 | BLANK-03 | Payload from a blank question has exactly 8 keys, no `questionType`, parses with `feedbackPayloadSchema` | unit | `npx jest __tests__/feedback-payload.test.ts` | ✅ | ✅ green |
 | 43-02-01 | A11Y-05, BLANK-01 | `BlankSentenceCard` and `accessibilityLanguage` props compile | typecheck + lint + greps | `npm run typecheck && npm run lint` | ✅ | ✅ green |
 | 43-02-02 | BLANK-01, BLANK-02 | Question-block layout wiring; answered label equals `composeSentence`, highlighted form is `correctAnswer` | typecheck + lint + greps; unit | `npx jest __tests__/quiz-sentenceParts.test.ts __tests__/sentences-lookup.test.ts` | ✅ | ✅ green |
-| 43-03-02 | A11Y-01, A11Y-05, BLANK-03, A11Y-04 | Device VoiceOver, voice switching, Dynamic Type, live report | manual | see Manual-Only Verifications | n/a | ⬜ pending |
+| 43-03-02 | A11Y-01, A11Y-05, BLANK-03, A11Y-04 | Device VoiceOver, voice switching, Dynamic Type, live report | manual | see Manual-Only Verifications | n/a | ⚠️ partial (visual pass; rest deferred) |
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+*Status: ✅ green · ❌ red · ⚠️ flaky*
 
 ---
 
@@ -60,23 +60,38 @@ Full gate run 2026-11-09 under Node 22.23.2: `npm test` 33 suites / 506 tests pa
 
 ## Manual-Only Verifications
 
-| Behavior | Requirement | Why Manual | Test Instructions |
-|----------|-------------|------------|-------------------|
-| VoiceOver reads the blank as "blank" and never speaks the answer early | A11Y-01 | VoiceOver can't be automated in Jest | On a real iPhone with VoiceOver on, focus the sentence card on an unanswered blank question and listen |
-| The sentence uses the pt-PT voice and the translation the en voice | A11Y-05 | Needs the real device's speech engine, with the pt-PT voice installed | Answer, then swipe to the sentence and the translation. If the tag isn't honoured, document it in VERIFICATION (D-14) |
-| "blank" is intelligible under the pt-PT voice | A11Y-01 / D-10 | Subjective audio check | Record the outcome. If it's unintelligible, log the D-10 split fallback as a follow-up |
-| Wrapping at the largest Dynamic Type on the smallest iPhone, Next reachable, reveal scroll shows the verdict | A11Y-04 regression | Visual | Simulator or device at max text size, on a blank question with a long sentence |
-| Report a problem on a blank question submits successfully | BLANK-03 | End-to-end against the live API | Answer a blank question, then Report a problem and submit. Expect the success state |
+| Behavior | Requirement | Why Manual | Test Instructions | Status |
+|----------|-------------|------------|-------------------|--------|
+| VoiceOver reads the blank as "blank" and never speaks the answer early | A11Y-01 | VoiceOver can't be automated in Jest | On a real iPhone with VoiceOver on, focus the sentence card on an unanswered blank question and listen | ⚠️ deferred (not tested 2026-11-09 — VoiceOver unavailable) |
+| The sentence uses the pt-PT voice and the translation the en voice | A11Y-05 | Needs the real device's speech engine, with the pt-PT voice installed | Answer, then swipe to the sentence and the translation. If the tag isn't honoured, document it in VERIFICATION (D-14) | ⚠️ deferred (not tested 2026-11-09 — VoiceOver unavailable) |
+| "blank" is intelligible under the pt-PT voice | A11Y-01 / D-10 | Subjective audio check | Record the outcome. If it's unintelligible, log the D-10 split fallback as a follow-up | ⚠️ deferred (not tested 2026-11-09 — VoiceOver unavailable) |
+| Wrapping at the largest Dynamic Type on the smallest iPhone, Next reachable, reveal scroll shows the verdict | A11Y-04 regression | Visual | Simulator or device at max text size, on a blank question with a long sentence | ⚠️ deferred (not reported) |
+| Report a problem on a blank question submits successfully | BLANK-03 | End-to-end against the live API | Answer a blank question, then Report a problem and submit. Expect the success state | ⚠️ deferred (not reported) |
+
+Visual layout (steps 1-3: blank card, in-place completion, no duplicate ExamplePanel, standard question unchanged) passed by developer approval on 2026-11-09.
+
+## Device Outcomes
+
+Developer response (2026-11-09), verbatim: "i could not test with voiceover but approved that the fill in the blank questions appear and looking good."
+
+- Steps 1-3 (visual layout): pass.
+- Steps 4-6 (VoiceOver blank label, voice switching, announcement wording): not tested, VoiceOver unavailable.
+- Steps 7-8 (Dynamic Type, live Report a problem): not reported.
+
+D-14 language tag outcome: not tested — developer could not run VoiceOver on 2026-11-09 (props kept; device check still owed)
+D-10 blank intelligibility: not tested
+
+Follow-up: real-device VoiceOver check (steps 4-6), Dynamic Type (step 7) and live report (step 8) still owed before A11Y-01/A11Y-05/BLANK-03 can be called device-verified.
 
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 30s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 30s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved (partial — visual only) 2026-11-09
