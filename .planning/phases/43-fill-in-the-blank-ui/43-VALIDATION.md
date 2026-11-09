@@ -2,8 +2,8 @@
 phase: 43
 slug: fill-in-the-blank-ui
 status: draft
-nyquist_compliant: false
-wave_0_complete: false
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-11-09
 ---
 
@@ -36,15 +36,15 @@ created: 2026-11-09
 
 ## Per-Task Verification Map
 
-Task IDs are filled in by the planner. Requirement-level map:
+Full gate run 2026-11-09 under Node 22.23.2: `npm test` 33 suites / 506 tests passed; `npm run typecheck`, `npm run lint`, `npm run validate-brand` (40/40) all exit 0. Targeted suites (quiz-blankLabels, feedback-payload, quiz-sentenceParts, sentences-lookup): 53 tests passed.
 
-| Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
-|-------------|----------|-----------|-------------------|-------------|--------|
-| BLANK-01 | `buildHintLine` includes the grammar name for past tenses and omits `()` when the translation is empty; `BLANK_RUN` is a constant 6 underscores | unit | `npx jest __tests__/quiz-blankLabels.test.ts` | ❌ W0 | ⬜ pending |
-| BLANK-02 | The answered label equals `composeSentence`, and the highlighted form is `correctAnswer` | unit | `npx jest __tests__/quiz-sentenceParts.test.ts __tests__/sentences-lookup.test.ts` | ✅ | ⬜ pending |
-| BLANK-03 | The payload has exactly 8 keys and no `questionType`, built from a blank question, and `feedbackPayloadSchema` parses it | unit | `npx jest __tests__/feedback-payload.test.ts` | ✅ (extend) | ⬜ pending |
-| A11Y-01 | `buildBlankLabel` contains "blank", has no `_`, never contains the form, and handles edge cases (empty before/after, spaces, accents) | unit | `npx jest __tests__/quiz-blankLabels.test.ts` | ❌ W0 | ⬜ pending |
-| A11Y-05 | `accessibilityLanguage` props compile on `Text`/`View` | typecheck | `npm run typecheck` | ✅ | ⬜ pending |
+| Task ID | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
+|---------|-------------|----------|-----------|-------------------|-------------|--------|
+| 43-01-01 | BLANK-01, A11Y-01 | `buildHintLine` grammar name / empty-translation handling; `BLANK_RUN` is 6 underscores; `buildBlankLabel` contains "blank", no `_`, never the form, edge cases | unit | `npx jest __tests__/quiz-blankLabels.test.ts` | ✅ | ✅ green |
+| 43-01-02 | BLANK-03 | Payload from a blank question has exactly 8 keys, no `questionType`, parses with `feedbackPayloadSchema` | unit | `npx jest __tests__/feedback-payload.test.ts` | ✅ | ✅ green |
+| 43-02-01 | A11Y-05, BLANK-01 | `BlankSentenceCard` and `accessibilityLanguage` props compile | typecheck + lint + greps | `npm run typecheck && npm run lint` | ✅ | ✅ green |
+| 43-02-02 | BLANK-01, BLANK-02 | Question-block layout wiring; answered label equals `composeSentence`, highlighted form is `correctAnswer` | typecheck + lint + greps; unit | `npx jest __tests__/quiz-sentenceParts.test.ts __tests__/sentences-lookup.test.ts` | ✅ | ✅ green |
+| 43-03-02 | A11Y-01, A11Y-05, BLANK-03, A11Y-04 | Device VoiceOver, voice switching, Dynamic Type, live report | manual | see Manual-Only Verifications | n/a | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -52,9 +52,9 @@ Task IDs are filled in by the planner. Requirement-level map:
 
 ## Wave 0 Requirements
 
-- [ ] `__tests__/quiz-blankLabels.test.ts`: covers BLANK-01 and A11Y-01
-- [ ] A key-set test case in `__tests__/feedback-payload.test.ts`: covers BLANK-03
-- [ ] A `BlankQuestion` fixture, reusing the patterns from the existing quiz-engine mix tests
+- [x] `__tests__/quiz-blankLabels.test.ts`: covers BLANK-01 and A11Y-01
+- [x] A key-set test case in `__tests__/feedback-payload.test.ts`: covers BLANK-03
+- [x] A `BlankQuestion` fixture, reusing the patterns from the existing quiz-engine mix tests
 
 ---
 
