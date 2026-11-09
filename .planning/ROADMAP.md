@@ -143,7 +143,7 @@ Full phase details, plan breakdowns, and success criteria archived in
 - [x] **Phase 40: Sentences Data Plumbing & Contract** - Parse, carry and snapshot the optional `sentences` block; pin the contract fixture; measure payload against the 15s budget (completed 2026-11-08)
 - [x] **Phase 41: Question Engine & Mix** - Question union with fill-in-the-blank generation, 5+5 mix, degradation and scoring parity (completed 2026-11-08)
 - [x] **Phase 42: Example Panel & Shared Feedback Layout** - Verdict, example sentence panel, pinned Next footer, answer-choice and Dynamic Type accessibility (UI) (completed 2026-11-08)
-- [ ] **Phase 43: Fill-in-the-Blank UI** - Blank question screen, VoiceOver blank handling, language tagging, Report a problem
+- [x] **Phase 43: Fill-in-the-Blank UI** - Blank question screen, VoiceOver blank handling, language tagging, Report a problem (completed 2026-11-09)
 - [ ] **Phase 44: Hardening & Release (Lafa 1.1.0)** - Quality gates, real-device checks, EAS build, App Store release, backend hand-off
 
 ## Phase Details
@@ -271,7 +271,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 43-03-PLAN.md — Full gate, verification map, real-device VoiceOver / language-tag / live report checkpoint, D-14 outcome recorded (all five)
+- [x] 43-03-PLAN.md — Full gate, verification map, real-device VoiceOver / language-tag / live report checkpoint, D-14 outcome recorded (all five)
 
 **UI hint**: yes
 
@@ -336,7 +336,7 @@ Plans:
 | 40. Sentences Data Plumbing & Contract | v1.2 | 6/6 | Complete    | 2026-11-08 |
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 4/4 | Complete    | 2026-11-08 |
-| 43. Fill-in-the-Blank UI | v1.2 | 2/3 | In Progress|  |
+| 43. Fill-in-the-Blank UI | v1.2 | 3/3 | Complete   | 2026-11-09 |
 | 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 0/TBD | Not started | - |
 
 ---
