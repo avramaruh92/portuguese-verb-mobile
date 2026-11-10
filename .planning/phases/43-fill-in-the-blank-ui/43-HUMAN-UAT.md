@@ -1,14 +1,14 @@
 ---
-status: partial
+status: complete
 phase: 43-fill-in-the-blank-ui
 source: [43-VERIFICATION.md]
 started: 2026-11-09T02:12:00Z
-updated: 2026-11-10T22:08:00Z
+updated: 2026-11-10T23:40:00Z
 ---
 
 ## Current Test
 
-[partial — items 1-2 deferred, item 3 issue; see Gaps]
+[complete — items 1-2 deferred (REL-02e), item 3 closed by rerun]
 
 ## Tests
 
@@ -22,7 +22,7 @@ result: deferred — not tested (44-EVIDENCE.md, REL-02e); developer deferred Vo
 
 ### 3. Dynamic Type at largest size on smallest iPhone
 expected: With a long sentence, the blank sentence wraps without clipping, Next stays reachable, and after answering the reveal scroll still brings the verdict into view (also covers review WR-01: card growth after reveal)
-result: issue (44-EVIDENCE.md, REL-02f) — Setup screen does not scroll at largest Dynamic Type; Start unreachable
+result: pass (44-EVIDENCE.md, REL-02f rerun after gap closure)
 
 ### 4. Live Report a problem from a blank question
 expected: On an answered blank question, Report a problem → any reason → submit reaches the success state (live POST /feedback, 201) (BLANK-03)
@@ -31,8 +31,8 @@ result: pass (44-EVIDENCE.md, REL-02b)
 ## Summary
 
 total: 4
-passed: 1
-issues: 1
+passed: 2
+issues: 0
 pending: 0
 skipped: 2
 blocked: 0
@@ -40,7 +40,8 @@ blocked: 0
 ## Gaps
 
 - truth: "With a long sentence at largest Dynamic Type on the smallest iPhone, the blank sentence wraps without clipping, Next stays reachable, and the reveal scroll brings the verdict into view"
-  status: failed
+  status: resolved
+  resolution: Setup and Results wrapped in ScrollView (44-10); rerun PASS on build 10 commit (44-12)
   reason: "Developer reported on Lafa SE3 (iOS 26.5, Release, accessibility-extra-extra-extra-large): Setup does not scroll, so Start Quiz, Verb mode and 'Help us improve' are unreachable and no quiz can be started. Root cause: app/index.tsx uses a fixed flex:1 View with no ScrollView; app/results.tsx has the same pattern (not yet observed). Pre-existing, not a 1.1.0 regression."
   severity: major
   test: 3

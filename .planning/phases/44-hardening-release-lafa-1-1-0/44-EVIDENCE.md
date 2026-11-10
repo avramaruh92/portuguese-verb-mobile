@@ -170,9 +170,41 @@ Verb/tense/subject seen: none — no quiz could be started.
 
 Root cause (code inspection): `app/index.tsx` renders Setup in a fixed `View` (`styles.container`, flex: 1) with no ScrollView, so content below the fold is unreachable at large Dynamic Type. `app/results.tsx` uses the same non-scrolling View pattern (likely same defect for Share / Try Again / Back to Setup; not yet observed). `app/quiz.tsx` already uses a ScrollView. The defect is pre-existing (Setup never had a ScrollView, so 1.0.x is also affected), not a 1.1.0 regression.
 
-**Verdict:** FAIL (real bug, D-12)
+**Verdict (first run, build 9 commit 57132c7):** FAIL (real bug, D-12) — superseded by the rerun below
 
-Recommendation: run `/gsd:plan-phase 44 --gaps`. Wrap Setup and Results in a ScrollView (optional cosmetic: cap font scaling on large Setup labels via `maxFontSizeMultiplier`; developer to decide at planning), produce a new EAS build, rerun REL-02f on Lafa SE3 (steps 1-6) plus a TestFlight smoke on the iPhone 14 Pro, and list the new build in "## Builds". REL-02 is NOT passed.
+Recommendation: run `/gsd:plan-phase 44 --gaps`. Wrap Setup and Results in a ScrollView (optional cosmetic: cap font scaling on large Setup labels; developer to decide at planning), produce a new EAS build, rerun REL-02f on Lafa SE3 (steps 1-6) plus a TestFlight smoke on the iPhone 14 Pro, and list the new build in "## Builds". REL-02 is NOT passed.
+
+### Rerun after gap closure (build 10 commit)
+
+Simulator: iPhone SE (3rd generation), iOS 26.5, Release build, local (simulator coverage, not TestFlight)
+
+git rev-parse HEAD: `2b12549dfb5b3e1bfe8e8f42da0d5a53faeced9c`
+Build 10 gitCommitHash: `d67a792ece2750406fe43d9026aac97eb448282e`
+App-code diff between them (`git diff --stat d67a792 HEAD -- . ':!.planning' ':!store'`) is empty.
+
+Content size: accessibility-extra-extra-extra-large (read back before the test; reset to large afterwards). Tested 2026-11-10 ~23:31 UTC by the developer. Font scaling not capped (developer decision); large-size cosmetic look accepted.
+Verb/tense/subject of the long blank sentence: not reported by developer.
+
+Developer reply: "rerun pass, smoke pass. I can see the main page can be scrolled in simulator and I run in my phone everything works as expected."
+
+- Step 1 (Setup): pass (developer reported 'rerun pass'); developer explicitly confirmed Setup now scrolls in the simulator.
+- Step 2: pass (developer reported 'rerun pass').
+- Step 3: pass (developer reported 'rerun pass').
+- Step 4: pass (developer reported 'rerun pass').
+- Step 5: pass (developer reported 'rerun pass').
+- Step 6 (Results: Share Score, Try Again, Back to Setup, Help us improve): pass (developer reported 'rerun pass'). No per-control detail was reported.
+
+**Verdict:** PASS
+
+## REL-02 smoke — build 10 (iPhone 14 Pro, D-12)
+
+Build: "1.1.0 (10)" from TestFlight (EAS 70db8f09-6e6d-4d7c-b667-3fe8a65b5b2e), as confirmed by the developer. Device: iPhone 14 Pro, iOS 27.0.1. Default text size, online. Date: 2026-11-10 ~23:31 UTC.
+
+REL-02a..REL-02d were verified on build 9; per D-12 only the affected check (REL-02f) plus this smoke are rerun on build 10; the fix changes Setup/Results layout only.
+
+- Step 7: pass. Developer: "I run in my phone everything works as expected." No per-item detail was reported beyond this.
+
+**Verdict:** PASS
 
 ## Fresh payload measurement
 
@@ -188,6 +220,8 @@ _Pending (plan 44-06)_
 | REL-02d | iPhone 14 Pro | latest public (version not reported) | 9 | PASS | 2026-11-09/10 (time not reported) |
 | REL-02e | iPhone 14 Pro | latest public (version not reported) | 9 | DOCUMENTED (deferred, not tested) | n/a |
 | REL-02f | iPhone SE (3rd gen) simulator | 26.5 | local Release of 57132c7 | FAIL (Setup does not scroll; Start unreachable) | 2026-11-10T22:03Z |
+| REL-02f (rerun) | iPhone SE (3rd gen) simulator | 26.5 | local Release of 2b12549 (build 10 commit d67a792 app code) | PASS | 2026-11-10T23:31Z |
+| Smoke (build 10) | iPhone 14 Pro | 27.0.1 | 10 | PASS | 2026-11-10T23:31Z |
 
 ## HAND-01 — Backend handoff status line
 
@@ -206,7 +240,7 @@ _Pending (plan 44-06)_
 |------|-------|-------------------|---------|
 | 1 | VoiceOver reads the unanswered blank card | REL-02e | NOT closed — deferred, not tested |
 | 2 | pt-PT / en voice switching and blank intelligibility | REL-02e | NOT closed — deferred, not tested |
-| 3 | Dynamic Type at largest size on smallest iPhone | REL-02f | FAIL — issue open (gap closure required) |
+| 3 | Dynamic Type at largest size on smallest iPhone | REL-02f (rerun) | PASS — closed after gap closure (build 10 commit) |
 | 4 | Live Report a problem from a blank question | REL-02b | PASS |
 
 ## Builds
