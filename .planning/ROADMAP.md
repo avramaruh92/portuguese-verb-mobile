@@ -287,7 +287,7 @@ Plans:
   3. Lafa 1.1.0 is built with EAS production, submitted and released, with build number, dates and status strings recorded verbatim in `store/submission-log.md`
   4. A hand-off entry in `../portuguese-verb-backend/docs/mobile-handoff.md` records the join contract, authoring cues, measured payload result and release status
 
-**Plans**: 9 plans
+**Plans**: 12 plans (incl. 3 gap-closure plans for REL-02f)
 
 Plans:
 **Wave 1**
@@ -307,16 +307,28 @@ Plans:
 
 - [x] 44-05-PLAN.md — iPhone SE simulator largest Dynamic Type; close 43-HUMAN-UAT items 1-4
 
-**Wave 5** *(blocked on Wave 4 completion)*
+**Wave 5** *(gap closure, blocked on Wave 4 completion)*
+
+- [ ] 44-10-PLAN.md — Gap: ScrollView on Setup and Results (no font cap), scroll guard test, gap-closure gates
+
+**Wave 6** *(gap closure, blocked on Wave 5 completion)*
+
+- [ ] 44-11-PLAN.md — Gap: EAS production build 10, eas submit --id, TestFlight install; build 9 superseded
+
+**Wave 7** *(gap closure, blocked on Wave 6 completion)*
+
+- [ ] 44-12-PLAN.md — Gap: REL-02f rerun on Lafa SE3 (steps 1-6 + Results) and build 10 TestFlight smoke
+
+**Wave 8** *(blocked on Wave 7 completion)*
 
 - [ ] 44-06-PLAN.md — Fresh payload measurement, review-notes device line, backend hand-off line 1 (local commit)
 - [ ] 44-07-PLAN.md — Screenshots: retake 02, add 04-quiz-blank, README to four shots
 
-**Wave 6** *(blocked on Wave 5 completion)*
+**Wave 9** *(blocked on Wave 8 completion)*
 
 - [ ] 44-08-PLAN.md — Pre-entry checks, ASC entry + submit (automatic release, phased ON), log fields
 
-**Wave 7** *(blocked on Wave 6 completion)*
+**Wave 10** *(blocked on Wave 9 completion)*
 
 - [ ] 44-09-PLAN.md — Review wait to Ready for Distribution, iTunes lookup, hand-off line 2, result tables
 
