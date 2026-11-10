@@ -73,7 +73,7 @@
 ### REL — Verification and release
 
 - [x] **REL-01**: `npm test`, `npm run typecheck`, `npm run lint` and `npm run validate-brand` all pass.
-- [ ] **REL-02**: Real-device checks on the TestFlight build pass across supported iPhone sizes, including the smallest:
+- [x] **REL-02**: Real-device checks on the TestFlight build pass across supported iPhone sizes, including the smallest:
   - online 5+5 mix and the example panel on both question types;
   - offline fallback giving a standard-only quiz with no panel;
   - quiz feedback 201 from a blank question;
@@ -140,7 +140,7 @@
 | A11Y-04 | Phase 42 | Complete |
 | A11Y-05 | Phase 43 | Pending |
 | REL-01 | Phase 44 | Complete |
-| REL-02 | Phase 44 | Pending |
+| REL-02 | Phase 44 | Complete |
 | REL-03 | Phase 44 | Pending |
 | REL-04 | Phase 44 | Pending |
 
