@@ -313,7 +313,7 @@ Plans:
 
 **Wave 6** *(gap closure, blocked on Wave 5 completion)*
 
-- [ ] 44-11-PLAN.md — Gap: EAS production build 10, eas submit --id, TestFlight install; build 9 superseded
+- [x] 44-11-PLAN.md — Gap: EAS production build 10, eas submit --id, TestFlight install; build 9 superseded
 
 **Wave 7** *(gap closure, blocked on Wave 6 completion)*
 
@@ -380,7 +380,7 @@ Plans:
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 43. Fill-in-the-Blank UI | v1.2 | 3/3 | Complete    | 2026-11-09 |
-| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 6/12 | In Progress|  |
+| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 7/12 | In Progress|  |
 
 ---
 
