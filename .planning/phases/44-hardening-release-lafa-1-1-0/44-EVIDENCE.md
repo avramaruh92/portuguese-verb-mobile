@@ -103,15 +103,29 @@ Build: 1.1.0 (9), device: iPhone 14 Pro, iOS: latest public (exact version not r
 
 ## REL-02f — Smallest size and largest Dynamic Type (simulator coverage, not TestFlight)
 
-_Pending (plan 44-05)_
+Simulator: iPhone SE (3rd generation), iOS 26.5, Release build, local (simulator coverage, not TestFlight); physical device iOS is 27.0.1
+
+git rev-parse HEAD: `57132c76a43b93bd5228d6b9f671ef7b70b20c2e`
+EAS gitCommitHash: `aeea6eff6dcf465d0d67b1484e286336a2f35e20`
+App-code diff between them (`git diff --stat aeea6ef HEAD -- . ':!.planning' ':!store'`) is empty.
+
+Content size: accessibility-extra-extra-extra-large (reset to large afterwards). Tested 2026-11-10 ~22:02-22:03 UTC by the developer.
+Verb/tense/subject seen: none — no quiz could be started.
+
+- Step 1 (Setup): text scales and tense chips wrap without truncation, BUT the Start Quiz button and the options below the tense chips (Verb mode, Start Quiz, "Help us improve") do not appear and cannot be reached. The Setup screen does not scroll. Developer: "I can not start a quiz because the start button and other options do not appear because of the text size." Overall look at this size also judged very poor (cosmetic).
+- Steps 2-6: not reachable / not tested (quiz cannot be started at this size).
+
+Root cause (code inspection): `app/index.tsx` renders Setup in a fixed `View` (`styles.container`, flex: 1) with no ScrollView, so content below the fold is unreachable at large Dynamic Type. `app/results.tsx` uses the same non-scrolling View pattern (likely same defect for Share / Try Again / Back to Setup; not yet observed). `app/quiz.tsx` already uses a ScrollView. The defect is pre-existing (Setup never had a ScrollView, so 1.0.x is also affected), not a 1.1.0 regression.
+
+**Verdict:** FAIL (real bug, D-12)
+
+Recommendation: run `/gsd:plan-phase 44 --gaps`. Wrap Setup and Results in a ScrollView (optional cosmetic: cap font scaling on large Setup labels via `maxFontSizeMultiplier`; developer to decide at planning), produce a new EAS build, rerun REL-02f on Lafa SE3 (steps 1-6) plus a TestFlight smoke on the iPhone 14 Pro, and list the new build in "## Builds". REL-02 is NOT passed.
 
 ## Fresh payload measurement
 
 _Pending (plan 44-06)_
 
 ## Device matrix
-
-_Pending (plan 44-05)_
 
 | Check | Device or simulator | iOS | Build | Result | Timestamp (UTC) |
 |-------|---------------------|-----|-------|--------|-----------------|
@@ -120,7 +134,7 @@ _Pending (plan 44-05)_
 | REL-02c | iPhone 14 Pro | latest public (version not reported) | 9 | PASS | 2026-11-09/10 (time not reported) |
 | REL-02d | iPhone 14 Pro | latest public (version not reported) | 9 | PASS | 2026-11-09/10 (time not reported) |
 | REL-02e | iPhone 14 Pro | latest public (version not reported) | 9 | DOCUMENTED (deferred, not tested) | n/a |
-| REL-02f | pending | pending | pending | pending | pending |
+| REL-02f | iPhone SE (3rd gen) simulator | 26.5 | local Release of 57132c7 | FAIL (Setup does not scroll; Start unreachable) | 2026-11-10T22:03Z |
 
 ## HAND-01 — Backend handoff status line
 
@@ -135,14 +149,12 @@ _Pending (plan 44-06)_
 
 ## 43-HUMAN-UAT closure map
 
-_Pending (plan 44-05)_
-
-| Item | Title | Closed by section |
-|------|-------|-------------------|
-| 1 | VoiceOver reads the unanswered blank card | REL-02e |
-| 2 | pt-PT / en voice switching and blank intelligibility | REL-02e |
-| 3 | Dynamic Type at largest size on smallest iPhone | REL-02f |
-| 4 | Live Report a problem from a blank question | REL-02b |
+| Item | Title | Closed by section | Verdict |
+|------|-------|-------------------|---------|
+| 1 | VoiceOver reads the unanswered blank card | REL-02e | NOT closed — deferred, not tested |
+| 2 | pt-PT / en voice switching and blank intelligibility | REL-02e | NOT closed — deferred, not tested |
+| 3 | Dynamic Type at largest size on smallest iPhone | REL-02f | FAIL — issue open (gap closure required) |
+| 4 | Live Report a problem from a blank question | REL-02b | PASS |
 
 ## Builds
 
