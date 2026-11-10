@@ -243,14 +243,16 @@ On-device parse timing: not measured.
 
 ## HAND-01 — Backend handoff status line
 
-_Pending (plan 44-06)_
-
 | Field | Value |
 |-------|-------|
-| Backend repo | pending |
-| Backend commit | pending |
-| Commit date | pending |
-| File | pending |
+| Backend repo | portuguese-verb-backend, branch main |
+| Backend commit | 1e5ffaa (1e5ffaa7b154dceba6dfb976709cfe07203ea458) |
+| Commit date | 2026-11-10 |
+| File | docs/mobile-handoff.md (single-file commit; also bumps last_updated to 2026-11-10) |
+
+> **Status 2026-11-10 (mobile):** Lafa 1.1.0 (build 10, EAS build 70db8f09-6e6d-4d7c-b667-3fe8a65b5b2e; the final build 10, not build 9) is verified on TestFlight (iPhone 14 Pro, iOS 27.0.1; smallest size via iPhone SE 3rd gen simulator, iOS 26.5). Join consumed as documented: `before + verbs[verb].conjugations[tense][subject] + after`; a missing slot makes that cell ineligible for both the blank question and the example. Authoring cues mobile relies on: explicit subject and time cues, no sentence-initial blanks, no repeated form, NFC. Fresh payload (preflight 2026-11-10T23:34:32Z): /content/verbs 200 in 350 ms (budget 15,000 ms); 50 sentence verbs / 1200 slots match the v1.2 fixture; 260654 B decoded (Node fetch decompresses; backend wire figure br 39195 B, identity 260654 B); Phase 40 record 546 ms. Mobile will append a second status line at Ready for Distribution.
+
+Committed locally in portuguese-verb-backend; not pushed by this plan. Ahead count before: 1, after: 2.
 
 ## 43-HUMAN-UAT closure map
 
