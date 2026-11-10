@@ -38,7 +38,19 @@ Provenance: gate SHA `ad97d4a`; build commit `aeea6eff6dcf465d0d67b1484e286336a2
 
 ## REL-02 — TestFlight install
 
-_Pending (plan 44-03)_
+| Field | Value |
+|-------|-------|
+| Submitted EAS build id | 89421600-c208-4dc1-ae12-c99f387d13d3 (equals REL-01) |
+| Submit outcome | submitted via `eas submit --id 89421600-c208-4dc1-ae12-c99f387d13d3` (developer terminal) |
+| App Store Connect status | "Ready to Submit" |
+| ASC status observed | 2026-11-10 ~21:40 WET [21:40 UTC] |
+| Install date | 2026-11-09 (night) |
+| TestFlight on device shows | "1.1.0 (9)" (matches REL-01 build number 9) |
+| Device | iPhone 14 Pro, latest public iOS (exact version not reported) |
+
+Installed by an internal tester from TestFlight (not a dev/preview build).
+
+Additional install: a second internal tester installed the same build "1.1.0 (9)" from TestFlight on an iPhone 13 Pro on 2026-11-10, latest public iOS (exact version not reported).
 
 ## REL-02a — Online 5+5 mix and example panel (iPhone 14 Pro)
 
