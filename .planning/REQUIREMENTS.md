@@ -80,7 +80,7 @@
   - Results and share unchanged;
   - VoiceOver and largest Dynamic Type.
 - [ ] **REL-03**: Lafa 1.1.0 is built with EAS production (remote autoIncrement), submitted, and released on the App Store once the backend serves the sentence set. Build number, dates and status strings are recorded verbatim in `store/submission-log.md`.
-- [ ] **REL-04**: A hand-off entry is appended to `../portuguese-verb-backend/docs/mobile-handoff.md` covering:
+- [x] **REL-04**: A hand-off entry is appended to `../portuguese-verb-backend/docs/mobile-handoff.md` covering:
   - the spacing/join contract as consumed;
   - the authoring cues mobile relies on: explicit subject and time cues, no sentence-initial blanks, no repeated form, NFC;
   - the measured payload result;
@@ -142,7 +142,7 @@
 | REL-01 | Phase 44 | Complete |
 | REL-02 | Phase 44 | Complete |
 | REL-03 | Phase 44 | Pending |
-| REL-04 | Phase 44 | Pending |
+| REL-04 | Phase 44 | Complete |
 
 **Coverage:**
 - v1.2 requirements: 30 total
