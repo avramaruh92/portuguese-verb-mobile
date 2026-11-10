@@ -20,6 +20,25 @@ Node: v22.23.2
 
 Preflight POSTed 2 dummy rows (appVersion preflight). Single run, no retry needed.
 
+### Gap-closure gates (build 10, D-12)
+
+Gate commit SHA: `a9ed587`
+Gate time (UTC): 2026-11-10T22:19:31Z
+Node: v22.23.2
+Fix: Setup and Results wrapped in ScrollView (REL-02f); no font-scaling cap
+
+| Gate | Command | Result |
+|------|---------|--------|
+| typecheck | `npm run typecheck` | exit 0, tsc clean |
+| lint | `npm run lint` | exit 0, 0 warnings |
+| test | `npm test` | exit 0, 34 suites / 515 tests passed (510 baseline + 5 scroll-guard tests) |
+| validate-brand | `npm run validate-brand` | 40/40 |
+| expo config | `npx expo config --type public --json` | version 1.1.0, ios.bundleIdentifier com.avram.aruh.lafa (slug portuguese-verb-mobile) |
+| Oregon grep | `grep -rn "portuguese-verb-api.onrender.com" src app scripts app.json eas.json` | exit 1, no matches |
+| preflight | `npm run preflight` (https://portuguese-verb-api-fra.onrender.com) | exit 0, 5/5 passed: /health 200 in 279ms; /content/verbs 200 in 768ms; "50 sentence verbs / 1200 slots match fixture; 260654 B decoded in 118ms"; /feedback 201 in 99ms; /product-feedback 201 in 85ms |
+
+Preflight POSTed 2 dummy rows (appVersion preflight).
+
 ## REL-01 — EAS production build
 
 | Field | Value |
