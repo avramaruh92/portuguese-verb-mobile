@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-11-04)
 ## Current Position
 
 Phase: 44 (hardening-release-lafa-1-1-0) — EXECUTING
-Plan: 3 of 12
+Plan: 8 of 12 (next: 44-12, REL-02f rerun)
 Status: Ready to execute
 Last activity: 2026-11-10
 

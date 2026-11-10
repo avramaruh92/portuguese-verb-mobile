@@ -73,13 +73,13 @@
 ### REL — Verification and release
 
 - [x] **REL-01**: `npm test`, `npm run typecheck`, `npm run lint` and `npm run validate-brand` all pass.
-- [x] **REL-02**: Real-device checks on the TestFlight build pass across supported iPhone sizes, including the smallest:
+- [ ] **REL-02**: Real-device checks on the TestFlight build pass across supported iPhone sizes, including the smallest:
   - online 5+5 mix and the example panel on both question types;
   - offline fallback giving a standard-only quiz with no panel;
   - quiz feedback 201 from a blank question;
   - Results and share unchanged;
   - VoiceOver and largest Dynamic Type.
-- [x] **REL-03**: Lafa 1.1.0 is built with EAS production (remote autoIncrement), submitted, and released on the App Store once the backend serves the sentence set. Build number, dates and status strings are recorded verbatim in `store/submission-log.md`.
+- [ ] **REL-03**: Lafa 1.1.0 is built with EAS production (remote autoIncrement), submitted, and released on the App Store once the backend serves the sentence set. Build number, dates and status strings are recorded verbatim in `store/submission-log.md`.
 - [ ] **REL-04**: A hand-off entry is appended to `../portuguese-verb-backend/docs/mobile-handoff.md` covering:
   - the spacing/join contract as consumed;
   - the authoring cues mobile relies on: explicit subject and time cues, no sentence-initial blanks, no repeated form, NFC;
@@ -140,8 +140,8 @@
 | A11Y-04 | Phase 42 | Complete |
 | A11Y-05 | Phase 43 | Pending |
 | REL-01 | Phase 44 | Complete |
-| REL-02 | Phase 44 | Complete |
-| REL-03 | Phase 44 | Complete |
+| REL-02 | Phase 44 | Pending |
+| REL-03 | Phase 44 | Pending |
 | REL-04 | Phase 44 | Pending |
 
 **Coverage:**
