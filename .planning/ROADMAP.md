@@ -297,7 +297,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 44-03-PLAN.md — EAS production build, submit to TestFlight, install on iPhone 14 Pro
+- [x] 44-03-PLAN.md — EAS production build, submit to TestFlight, install on iPhone 14 Pro
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -368,7 +368,7 @@ Plans:
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 43. Fill-in-the-Blank UI | v1.2 | 3/3 | Complete    | 2026-11-09 |
-| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 2/9 | In Progress|  |
+| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 3/9 | In Progress|  |
 
 ---
 
