@@ -1,6 +1,8 @@
 Devices/OS tested before submission: iPhone 14 Pro (iOS 27.0.1), running the
-1.0.1 build submitted here. Screenshots were additionally captured on the iOS
-Simulator (iPhone 17 Pro Max).
+1.1.0 build 10 submitted here. The smallest supported size was checked on the
+iOS Simulator (iPhone SE 3rd generation, iOS 26.5, local Release build of the
+same commit; simulator, not a physical device). Screenshots were captured on
+the iOS Simulator (iPhone 17 Pro Max).
 
 App description and target audience: Lafa is a verb-conjugation quiz app
 for beginner (A1-A2) learners of European Portuguese. It targets

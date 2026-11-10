@@ -208,7 +208,25 @@ REL-02a..REL-02d were verified on build 9; per D-12 only the affected check (REL
 
 ## Fresh payload measurement
 
-_Pending (plan 44-06)_
+Run: `npm run preflight` (Node 22.23.2), 2026-11-10T23:34:32Z. Lines verbatim:
+
+```
+PASS /health -> 200 in 361ms
+PASS /content/verbs -> 200 in 350ms
+PASS /content/verbs fixture parity -> 50 sentence verbs / 1200 slots match fixture; 260654 B decoded in 77ms
+PASS /feedback -> 201 in 105ms
+PASS /product-feedback -> 201 in 83ms
+5/5 checks passed
+```
+
+| Measure | This run | Phase 40 record (2026-11-08) | Backend figures |
+|---------|----------|------------------------------|-----------------|
+| /content/verbs fetch (ms, budget 15,000) | 350 | 546 | n/a |
+| Decoded size (B) | 260654 (parity fetch, 77 ms) | 260654 (87 ms) | identity 260654 |
+| Wire size br (B) | not measured by preflight | n/a | 39195 |
+
+Node fetch negotiates compression, so preflight reports decoded bytes, not wire bytes.
+On-device parse timing: not measured.
 
 ## Device matrix
 
