@@ -305,7 +305,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 44-05-PLAN.md — iPhone SE simulator largest Dynamic Type; close 43-HUMAN-UAT items 1-4
+- [x] 44-05-PLAN.md — iPhone SE simulator largest Dynamic Type; close 43-HUMAN-UAT items 1-4
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
@@ -368,7 +368,7 @@ Plans:
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 43. Fill-in-the-Blank UI | v1.2 | 3/3 | Complete    | 2026-11-09 |
-| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 4/9 | In Progress|  |
+| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 5/9 | In Progress|  |
 
 ---
 
