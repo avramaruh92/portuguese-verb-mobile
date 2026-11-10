@@ -41,6 +41,8 @@ Preflight POSTed 2 dummy rows (appVersion preflight).
 
 ## REL-01 — EAS production build
 
+Build 9 below is superseded (REL-02f FAIL, D-12) and is not submitted for App Review; the final build is Build 10.
+
 | Field | Value |
 |-------|-------|
 | EAS build id | 89421600-c208-4dc1-ae12-c99f387d13d3 |
@@ -54,6 +56,22 @@ Preflight POSTed 2 dummy rows (appVersion preflight).
 | Build page | https://expo.dev/accounts/avram.aruh/projects/portuguese-verb-mobile/builds/89421600-c208-4dc1-ae12-c99f387d13d3 |
 
 Provenance: gate SHA `ad97d4a`; build commit `aeea6eff6dcf465d0d67b1484e286336a2f35e20`; `git diff --stat ad97d4a aeea6ef -- . ':!.planning' ':!store'` is empty. Started without --auto-submit.
+
+### Build 10 (gap closure, D-12) — final
+
+| Field | Value |
+|-------|-------|
+| EAS build id | 70db8f09-6e6d-4d7c-b667-3fe8a65b5b2e |
+| Build number (appBuildVersion) | 10 |
+| Version | 1.1.0 |
+| Profile | production |
+| Status | FINISHED |
+| gitCommitHash | d67a792ece2750406fe43d9026aac97eb448282e |
+| createdAt (UTC) | 2026-11-10T22:20:58Z |
+| completedAt (UTC) | 2026-11-10T22:26:10Z |
+| Build page | https://expo.dev/accounts/avram.aruh/projects/portuguese-verb-mobile/builds/70db8f09-6e6d-4d7c-b667-3fe8a65b5b2e |
+
+Provenance: gap-closure gate SHA `a9ed587`; build commit `d67a792ece2750406fe43d9026aac97eb448282e`; `git diff --stat a9ed587 d67a792 -- . ':!.planning' ':!store'` is empty. Started without --auto-submit. Contains the REL-02f ScrollView fix (44-10).
 
 ## REL-02 — TestFlight install
 
@@ -179,9 +197,10 @@ _Pending (plan 44-06)_
 
 | # | Build number | EAS id | Commit | Purpose |
 |---|---|---|---|---|
-| 1 | 9 | 89421600-c208-4dc1-ae12-c99f387d13d3 | aeea6ef | candidate |
+| 1 | 9 | 89421600-c208-4dc1-ae12-c99f387d13d3 | aeea6ef | candidate — superseded (REL-02f FAIL), not submitted for review |
+| 2 | 10 | 70db8f09-6e6d-4d7c-b667-3fe8a65b5b2e | d67a792 | final — gap closure (REL-02f fix), the submitted build |
 
-If D-12 gap closure produces a second build, both builds are listed here and the submitted build is the final one.
+The submitted build is row 2 (final).
 
 ## Phase 44 result
 
