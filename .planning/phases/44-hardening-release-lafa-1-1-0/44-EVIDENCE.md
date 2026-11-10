@@ -91,6 +91,22 @@ Additional install: a second internal tester installed the same build "1.1.0 (9)
 
 Test context: all REL-02a..REL-02e checks below were run by the developer on the iPhone 14 Pro, build 1.1.0 (9) from TestFlight (EAS 89421600-c208-4dc1-ae12-c99f387d13d3), test date 2026-11-09/2026-11-10 (installed 2026-11-09 night; exact test time not reported). A second internal tester also used the app on an iPhone 13 Pro (general testing only; no per-check results reported for it, so no per-check pass is claimed on that device).
 
+### Build 10 install (gap closure, D-12) — final
+
+| Field | Value |
+|-------|-------|
+| Submitted EAS build id | 70db8f09-6e6d-4d7c-b667-3fe8a65b5b2e (equals REL-01 Build 10) |
+| Submit outcome | submitted via `eas submit --id 70db8f09-6e6d-4d7c-b667-3fe8a65b5b2e` (developer terminal) |
+| App Store Connect status | "Ready to Submit" |
+| ASC status observed | 2026-11-10 ~23:03 WET [23:03 UTC] |
+| Install date | 2026-11-10 |
+| TestFlight on device shows | "1.1.0 (10)" (matches REL-01 Build 10 number 10) |
+| Device | iPhone 14 Pro, iOS 27.0.1 |
+
+Installed by an internal tester from TestFlight (not a dev/preview build). App opened on launch (developer: "worked"); the smoke test is plan 44-12.
+
+Build 9 was not submitted for App Review.
+
 ## REL-02a — Online 5+5 mix and example panel (iPhone 14 Pro)
 
 Build: 1.1.0 (9), device: iPhone 14 Pro, iOS: latest public (exact version not reported), date: 2026-11-09/2026-11-10 (time not reported)
