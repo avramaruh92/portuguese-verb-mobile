@@ -301,7 +301,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 44-04-PLAN.md — iPhone 14 Pro checks: online mix + panel, blank 201 report, Results/share, offline, VoiceOver
+- [x] 44-04-PLAN.md — iPhone 14 Pro checks: online mix + panel, blank 201 report, Results/share, offline, VoiceOver
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -368,7 +368,7 @@ Plans:
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 43. Fill-in-the-Blank UI | v1.2 | 3/3 | Complete    | 2026-11-09 |
-| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 3/9 | In Progress|  |
+| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 4/9 | In Progress|  |
 
 ---
 
