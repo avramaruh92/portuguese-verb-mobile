@@ -309,7 +309,7 @@ Plans:
 
 **Wave 5** *(gap closure, blocked on Wave 4 completion)*
 
-- [ ] 44-10-PLAN.md — Gap: ScrollView on Setup and Results (no font cap), scroll guard test, gap-closure gates
+- [x] 44-10-PLAN.md — Gap: ScrollView on Setup and Results (no font cap), scroll guard test, gap-closure gates
 
 **Wave 6** *(gap closure, blocked on Wave 5 completion)*
 
@@ -380,7 +380,7 @@ Plans:
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 43. Fill-in-the-Blank UI | v1.2 | 3/3 | Complete    | 2026-11-09 |
-| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 5/9 | In Progress|  |
+| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 6/12 | In Progress|  |
 
 ---
 
