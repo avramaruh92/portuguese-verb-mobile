@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Platform, Pressable, Share, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, Share, ScrollView, StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -31,22 +31,28 @@ export default function Results() {
     // No completed session to show (fresh state, or Try Again failed) —
     // never render a blank screen, always give the user a way forward.
     return (
-      <View style={[styles.container, { paddingBottom: insets.bottom }]}>
+      <>
         <Stack.Screen options={{ headerShown: true, headerTitle: "" }} />
-        {status === "error" && errorMessage ? (
-          <View style={styles.errorBlock}>
-            <Text style={styles.errorText}>{errorMessage}</Text>
-          </View>
-        ) : null}
-        {unexpectedError ? (
-          <View style={styles.errorBlock}>
-            <Text style={styles.errorText}>{unexpectedError}</Text>
-          </View>
-        ) : null}
-        <Pressable onPress={() => router.replace("/")} style={styles.backButton}>
-          <Text style={styles.backButtonText}>Back to Setup</Text>
-        </Pressable>
-      </View>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={[styles.content, { paddingBottom: insets.bottom }]}
+          alwaysBounceVertical={false}
+        >
+          {status === "error" && errorMessage ? (
+            <View style={styles.errorBlock}>
+              <Text style={styles.errorText}>{errorMessage}</Text>
+            </View>
+          ) : null}
+          {unexpectedError ? (
+            <View style={styles.errorBlock}>
+              <Text style={styles.errorText}>{unexpectedError}</Text>
+            </View>
+          ) : null}
+          <Pressable onPress={() => router.replace("/")} style={styles.backButton}>
+            <Text style={styles.backButtonText}>Back to Setup</Text>
+          </Pressable>
+        </ScrollView>
+      </>
     );
   }
 
@@ -90,52 +96,58 @@ export default function Results() {
   }
 
   return (
-    <View style={[styles.container, { paddingBottom: insets.bottom }]}>
+    <>
       <Stack.Screen options={{ headerShown: true, headerTitle: "" }} />
-      <OfflinePill source={source} />
-      <View style={styles.scoreBlock}>
-        <Text style={styles.scoreText}>
-          {correct}/{total}
-        </Text>
-        <Text style={styles.scoreCaption}>correct out of {total} questions</Text>
-      </View>
-
-      <View style={styles.actions}>
-        <Pressable
-          onPress={handleShare}
-          style={({ pressed }) => [
-            styles.shareButton,
-            pressed && { backgroundColor: colors.pressed },
-          ]}
-        >
-          <Text style={styles.shareButtonText}>Share Score</Text>
-        </Pressable>
-
-        <Pressable
-          onPress={handleTryAgain}
-          disabled={starting}
-          style={({ pressed }) => [
-            styles.tryAgainButton,
-            pressed && { backgroundColor: colors.pressed },
-          ]}
-        >
-          {starting ? <ActivityIndicator size="small" color={colors.background} /> : null}
-          <Text style={styles.tryAgainButtonText}>
-            {starting ? "Starting…" : "Try Again"}
-          </Text>
-        </Pressable>
-
-        <Pressable onPress={handleBackToSetup} style={styles.backButton}>
-          <Text style={styles.backButtonText}>Back to Setup</Text>
-        </Pressable>
-      </View>
-
-      <Pressable
-        onPress={() => setProductFeedbackVisible(true)}
-        style={styles.productFeedbackLink}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom }]}
+        alwaysBounceVertical={false}
       >
-        <Text style={styles.productFeedbackLinkText}>Help us improve</Text>
-      </Pressable>
+        <OfflinePill source={source} />
+        <View style={styles.scoreBlock}>
+          <Text style={styles.scoreText}>
+            {correct}/{total}
+          </Text>
+          <Text style={styles.scoreCaption}>correct out of {total} questions</Text>
+        </View>
+
+        <View style={styles.actions}>
+          <Pressable
+            onPress={handleShare}
+            style={({ pressed }) => [
+              styles.shareButton,
+              pressed && { backgroundColor: colors.pressed },
+            ]}
+          >
+            <Text style={styles.shareButtonText}>Share Score</Text>
+          </Pressable>
+
+          <Pressable
+            onPress={handleTryAgain}
+            disabled={starting}
+            style={({ pressed }) => [
+              styles.tryAgainButton,
+              pressed && { backgroundColor: colors.pressed },
+            ]}
+          >
+            {starting ? <ActivityIndicator size="small" color={colors.background} /> : null}
+            <Text style={styles.tryAgainButtonText}>
+              {starting ? "Starting…" : "Try Again"}
+            </Text>
+          </Pressable>
+
+          <Pressable onPress={handleBackToSetup} style={styles.backButton}>
+            <Text style={styles.backButtonText}>Back to Setup</Text>
+          </Pressable>
+        </View>
+
+        <Pressable
+          onPress={() => setProductFeedbackVisible(true)}
+          style={styles.productFeedbackLink}
+        >
+          <Text style={styles.productFeedbackLinkText}>Help us improve</Text>
+        </Pressable>
+      </ScrollView>
 
       <ProductFeedbackModal
         visible={productFeedbackVisible}
@@ -144,17 +156,20 @@ export default function Results() {
         platform={platform}
         onClose={() => setProductFeedbackVisible(false)}
       />
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  scroll: {
     flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    flexGrow: 1,
     justifyContent: "center",
     paddingHorizontal: spacing.md,
     paddingTop: spacing.lg,
-    backgroundColor: colors.background,
   },
   scoreBlock: {
     alignItems: "center",

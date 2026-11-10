@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -80,109 +80,114 @@ export default function Index() {
   return (
     <>
       <Stack.Screen options={{ headerShown: true, headerTitle: "" }} />
-      <View style={[styles.container, { paddingBottom: insets.bottom }]}>
-      <OfflinePill />
-      <View
-        style={styles.lockupCrop}
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel="Lafa — Learn it. Say it."
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom }]}
+        alwaysBounceVertical={false}
       >
-        <Image
-          source={require("../assets/images/lafa-homepage-lockup.png")}
-          style={{
-            position: "absolute",
-            width: LOCKUP_FULL_WIDTH,
-            height: LOCKUP_FULL_HEIGHT,
-            left: LOCKUP_OFFSET_X,
-            top: LOCKUP_OFFSET_Y,
-          }}
-          resizeMode="stretch"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        />
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Select tenses</Text>
-        <View style={styles.chipRow}>
-          {TENSES.map((tense) => {
-            const selected = selectedTenses.includes(tense);
-            return (
-              <Pressable
-                key={tense}
-                onPress={() => toggleTense(tense)}
-                style={[styles.chip, selected && styles.chipSelected]}
-              >
-                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                  {tenseLabels[tense]}
-                </Text>
-              </Pressable>
-            );
-          })}
-          <Pressable
-            onPress={toggleAll}
-            style={[styles.chip, allSelected && styles.chipSelected]}
-          >
-            <Text style={[styles.chipText, allSelected && styles.chipTextSelected]}>
-              All tenses
-            </Text>
-          </Pressable>
+        <OfflinePill />
+        <View
+          style={styles.lockupCrop}
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel="Lafa — Learn it. Say it."
+        >
+          <Image
+            source={require("../assets/images/lafa-homepage-lockup.png")}
+            style={{
+              position: "absolute",
+              width: LOCKUP_FULL_WIDTH,
+              height: LOCKUP_FULL_HEIGHT,
+              left: LOCKUP_OFFSET_X,
+              top: LOCKUP_OFFSET_Y,
+            }}
+            resizeMode="stretch"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          />
         </View>
-      </View>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Verb mode</Text>
-        <View style={styles.chipRow}>
-          {VERB_MODE_OPTIONS.map((opt) => {
-            const selected = verbMode === opt.value;
-            return (
-              <Pressable
-                key={opt.value}
-                onPress={() => setVerbMode(opt.value)}
-                style={[styles.chip, selected && styles.chipSelected]}
-              >
-                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                  {opt.label}
-                </Text>
-              </Pressable>
-            );
-          })}
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>Select tenses</Text>
+          <View style={styles.chipRow}>
+            {TENSES.map((tense) => {
+              const selected = selectedTenses.includes(tense);
+              return (
+                <Pressable
+                  key={tense}
+                  onPress={() => toggleTense(tense)}
+                  style={[styles.chip, selected && styles.chipSelected]}
+                >
+                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+                    {tenseLabels[tense]}
+                  </Text>
+                </Pressable>
+              );
+            })}
+            <Pressable
+              onPress={toggleAll}
+              style={[styles.chip, allSelected && styles.chipSelected]}
+            >
+              <Text style={[styles.chipText, allSelected && styles.chipTextSelected]}>
+                All tenses
+              </Text>
+            </Pressable>
+          </View>
         </View>
-      </View>
 
-      {status === "error" && errorMessage ? (
-        <View style={styles.errorBlock}>
-          <Text style={styles.errorText}>{errorMessage}</Text>
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>Verb mode</Text>
+          <View style={styles.chipRow}>
+            {VERB_MODE_OPTIONS.map((opt) => {
+              const selected = verbMode === opt.value;
+              return (
+                <Pressable
+                  key={opt.value}
+                  onPress={() => setVerbMode(opt.value)}
+                  style={[styles.chip, selected && styles.chipSelected]}
+                >
+                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
-      ) : null}
-      {unexpectedError ? (
-        <View style={styles.errorBlock}>
-          <Text style={styles.errorText}>{unexpectedError}</Text>
-        </View>
-      ) : null}
 
-      <Pressable
-        onPress={handleStartQuiz}
-        disabled={!canStart || starting}
-        style={({ pressed }) => [
-          styles.startButton,
-          (!canStart || starting) && styles.startButtonDisabled,
-          pressed && { backgroundColor: colors.pressed },
-        ]}
-      >
-        {starting ? <ActivityIndicator size="small" color={colors.background} /> : null}
-        <Text style={styles.startButtonText}>
-          {starting ? "Starting…" : "Start Quiz"}
-        </Text>
-      </Pressable>
+        {status === "error" && errorMessage ? (
+          <View style={styles.errorBlock}>
+            <Text style={styles.errorText}>{errorMessage}</Text>
+          </View>
+        ) : null}
+        {unexpectedError ? (
+          <View style={styles.errorBlock}>
+            <Text style={styles.errorText}>{unexpectedError}</Text>
+          </View>
+        ) : null}
 
-      <Pressable
-        onPress={() => setProductFeedbackVisible(true)}
-        style={styles.productFeedbackLink}
-      >
-        <Text style={styles.productFeedbackLinkText}>Help us improve</Text>
-      </Pressable>
+        <Pressable
+          onPress={handleStartQuiz}
+          disabled={!canStart || starting}
+          style={({ pressed }) => [
+            styles.startButton,
+            (!canStart || starting) && styles.startButtonDisabled,
+            pressed && { backgroundColor: colors.pressed },
+          ]}
+        >
+          {starting ? <ActivityIndicator size="small" color={colors.background} /> : null}
+          <Text style={styles.startButtonText}>
+            {starting ? "Starting…" : "Start Quiz"}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => setProductFeedbackVisible(true)}
+          style={styles.productFeedbackLink}
+        >
+          <Text style={styles.productFeedbackLinkText}>Help us improve</Text>
+        </Pressable>
+      </ScrollView>
 
       <ProductFeedbackModal
         visible={productFeedbackVisible}
@@ -191,18 +196,20 @@ export default function Index() {
         platform={platform}
         onClose={() => setProductFeedbackVisible(false)}
       />
-      </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  scroll: {
     flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    flexGrow: 1,
     justifyContent: "flex-start",
     paddingTop: spacing.xl2,
     paddingHorizontal: spacing.md,
-    backgroundColor: colors.background,
   },
   lockupCrop: {
     width: LOCKUP_CROP_WIDTH,
