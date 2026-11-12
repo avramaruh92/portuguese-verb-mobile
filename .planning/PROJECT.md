@@ -520,6 +520,12 @@ example sentence, and fill-in-the-blank questions are mixed into the quiz.
 - Unchanged: quiz length, scoring, `POST /feedback` payload, network surfaces.
 - Source: Lafa Sprint PRD "Quiz Learning Improvements" (2026-11-04).
 
+**Status (2026-11-12):** Phase 44 complete — Lafa 1.1.0 (build 10) verified
+on device and live on the App Store (US + pt, released 2026-11-12T20:29:26Z);
+REL-01..REL-04 validated (REL-02e VoiceOver deferred by developer). Validated
+in Phase 44: Hardening & Release Lafa 1.1.0. All v1.2 phases done; next step
+is the milestone audit/close.
+
 ## Next Milestone Goals
 
 Candidates carried out of v1.1 (not in v1.2):
@@ -787,4 +793,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-09 after Phase 43*
+*Last updated: 2026-11-12 after Phase 44*
