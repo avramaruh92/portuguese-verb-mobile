@@ -374,6 +374,48 @@
 
 ---
 
+## Milestone: v1.2 — Quiz Learning Improvements
+
+**Shipped:** 2026-11-12
+**Phases:** 5 (40-44) | **Plans:** 29 (Phase 44 alone had 12, including 3 gap-closure plans) | **Sessions:** ~5. Phases 40-42 ran on 2026-11-08, Phase 43 on 2026-11-09, and Phase 44 on 2026-11-09 to 2026-11-12. The last day covered the App Store Connect entry, App Review (about 6 hours), the release and this close.
+
+### What Was Built
+- Fail-closed parsing of the optional `sentences` block. It is carried through both remote result sites and snapshotted per session, so each question embeds its own sentence. The v1.2 contract fixture is pinned by sha256 against the backend.
+- A `standard | fill_in_the_blank` question union and a 5+5 mix. It respects the tense and verb-mode filters, degrades to standard-only without sentences, and leaves scoring and sharing unchanged.
+- One shared feedback layout: a text verdict, an `ExamplePanel` (highlighted form plus translation), the explanation, a pinned Next footer with reveal scroll, and a VoiceOver announcement.
+- Fill-in-the-blank UI (`BlankSentenceCard`, a hint line, "blank" VoiceOver labels) and Report a problem on blanks, still with exactly 8 payload keys.
+- Lafa 1.1.0, build 10, live on the App Store after a largest-Dynamic-Type gap closure (a ScrollView on Setup and Results).
+
+### What Worked
+- **Real-device and simulator checks caught a real bug before release.** REL-02f found that Setup didn't scroll at the largest text size, a problem since 1.0.x. Gap-closure plans 44-10..12 fixed it, rebuilt and reran the check before anything went to Apple.
+- **Snapshotting at generation time.** Embedding each question's sentence made the "refresh can't change a live question" guarantee structural. The integration check confirmed screens never read the store's `sentences` field.
+- **Recording evidence verbatim** (carried over from v1.1). ASC status strings, lookup timestamps and the email-versus-lookup time mismatch were recorded as-is rather than reconciled.
+
+### What Was Inefficient
+- **App Store Connect had changed underneath the plan.** The iOS 27 layout moved the iPhone screenshot slot to 6.1"/6.3" (1206x2622). All 4 screenshots captured at 1320x2868 on the Pro Max were rejected, and the set had to be recaptured during submission. A new header/search "creative asset" field also confused the first upload. Review notes were 309 characters over the 4,000 limit, and the live description still had raw `##` markdown from 1.0.x.
+- **Copying commands from chat didn't work for the developer.** Asking them to run `!`-prefixed commands failed twice (an image pasted before the `!`, and copy not working). The fix was for the assistant to run the commands itself and use `pbcopy`.
+- **Plan wiring after gap closure.** An executor marked REL-04 complete after hand-off line 1, before line 2 existed, and the orchestrator had to revert it.
+- **Close tooling repeated v1.1's problems again.** `audit-open` flagged quick task 260816-k8y as a false positive for the third time. `milestone.complete` counted backlog 999.1 as a phase and picked fragment lines ("A11Y-03 API note:") as accomplishments.
+- **VoiceOver was deferred twice** (Phase 43, then REL-02e), so A11Y-05 closed as a known gap.
+
+### Patterns Established
+- **The assistant runs simulator capture commands and puts App Store Connect texts on the clipboard.** The developer only drives the UI and says when each screen is ready.
+- **Pre-entry checks for App Store Connect fields:** review notes `wc -m` ≤ ~3,900, the description as plain text, and screenshot size matched to the slot's "supported sizes" line. These are recorded in `store/submission-log.md` under "Learnings for next submission".
+- **Requirements with multi-step evidence (REL-04 lines 1+2) stay pending until the last step lands.** Executors must not mark them complete on partial evidence.
+
+### Key Lessons
+1. Treat App Store Connect as a moving target. Re-read the live slot and size requirements at entry time instead of trusting the plan from the previous release.
+2. Don't defer an accessibility device check twice. If VoiceOver can't happen in its own phase, schedule it as a named release blocker or accept it explicitly at the start of the release phase.
+3. The `gsd-sdk` milestone-close helpers have now needed hand-fixing in three consecutive milestones. Fix the tooling or keep a hand-written MILESTONES template.
+4. Requirements frontmatter drift recurred: most Phase 44 SUMMARYs have no `requirements-completed`, and REL-04 was never listed. The audit had to verify it manually.
+
+### Cost Observations
+- Model mix: opus for orchestration, audit and close; sonnet for execution, verification and integration checks.
+- Sessions: ~5. Engineering was concentrated on 2026-11-08 and 2026-11-09. Most of Phase 44 was human-gated device testing, the App Store Connect entry and the App Review wait.
+- Notable: the most human-in-the-loop milestone so far (device runs, screenshots, App Store Connect). Running the commands and handling the clipboard for the developer cut the round-trips noticeably.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -389,6 +431,7 @@
 | v0.6 | ~2-3 | 5 | First pure brand/visual milestone (zero product/UX-flow changes); first use of `Pressable`'s function-form `style` prop for pressed-state visuals; first milestone-close pre-flight audit to flag a false-positive gap (stale `human_needed`/`unknown` status vs. an already-approved HUMAN-UAT.md) rather than a real one; the npm lockfile-drift tooling bug recurred a third time despite being flagged as a fix candidate twice before |
 | v1.0 | ~4-5 | 6 | First public App Store release (Ready for Distribution). First milestone where a recurring tooling bug was fixed by a durable artifact (Node pin) rather than re-flagged. First single-PR merge to `main` after four milestones off-main. Verification backfill again needed at close (Phases 30, 32) |
 | v1.1 | ~3 | 4 | First deadline-driven infrastructure milestone (forced host move). First App Store update (1.0.1), shipped five days early. First milestone worked directly on `main`. First droppable phase, scheduled into the App Review wait. Nyquist and requirements-frontmatter drift recurred |
+| v1.2 | ~5 | 5 | First feature milestone shipped as an App Store update (1.1.0) with new content types. First release-phase gap closure (3 plans: fix, rebuild, rerun) before App Review. First milestone closed with an accepted known gap (A11Y-05). The App Store Connect layout change (iOS 27) forced screenshot recapture mid-submission |
 
 ### Cumulative Quality
 
@@ -403,6 +446,7 @@
 | v0.6 | 251 | Not measured via coverage tool this milestone | 0 (new `scripts/validate-brand.ts` built entirely on existing `sharp`/TypeScript stack, no new npm packages; `package-lock.json` regenerated to fix drift, not to add a dependency) |
 | v1.0 | 261 | Not measured via coverage tool this milestone | 1 build-time devDependency (`linkedom`, approved for id-based SVG parsing); `eas-cli` devDependency removed (quick task 260816-k8y). No application-code dependency changes |
 | v1.1 | 277 | Not measured via coverage tool this milestone | 0 (new `src/config/api.ts` and guard test, `scripts/brand-colors.ts` shared module; no new npm packages) |
+| v1.2 | 515 | Not measured via coverage tool this milestone | 0 (sentences, question union, panels and blank UI built on the existing Zod/RN stack; no new npm packages) |
 
 ### Top Lessons (Verified Across Milestones)
 

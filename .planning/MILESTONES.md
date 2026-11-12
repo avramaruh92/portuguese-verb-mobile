@@ -1,5 +1,36 @@
 # Milestones
 
+## v1.2 Quiz Learning Improvements (Shipped: 2026-11-12)
+
+**Phases completed:** 5 phases (40-44), 29 plans, 29/30 requirements
+**Timeline:** 2026-11-08 → 2026-11-12 · 191 commits · app/src/tests: 40 files, +21,217/−284 (most of the insertions are the v1.2 contract fixture)
+**Audit:** gaps_found. 29/30 requirements, 13/13 integration links and 5/5 flows met. The one gap, A11Y-05 (VoiceOver language tagging on a real device), was accepted at close (see `milestones/v1.2-MILESTONE-AUDIT.md`)
+
+**Delivered:** Lafa 1.1.0 is live on the App Store (US + pt, 2026-11-12T20:29:26Z). After every answer it shows a real European Portuguese example sentence with an English translation, and each quiz mixes in fill-in-the-blank questions.
+
+**Key accomplishments:**
+
+- Parsed and validated the optional `sentences` block from `GET /content/verbs` one slot at a time, failing closed. It is carried through `resolve()` and `refreshInBackground()` and snapshotted at `startQuiz`, so a refresh can't change content mid-quiz. The v1.2 backend contract fixture is pinned by sha256 (Phase 40).
+- Added the `fill_in_the_blank` question type and the 5+5 mix, which respects the tense and verb-mode filters. It has 4 distinct options with exactly one correct, prefers one blank per verb, degrades to 10 standard questions without sentences, and leaves scoring and sharing unchanged (Phase 41).
+- Built the shared feedback layout: a text verdict ("Correct!" / "Incorrect"), an `ExamplePanel` with the highlighted form and translation, the existing explanation, a pinned Next footer with reveal scroll, and a VoiceOver result announcement (Phase 42).
+- Built the fill-in-the-blank UI: `BlankSentenceCard`, a hint line, unit-tested VoiceOver blank labels, and Report a problem on blanks with exactly the 8 locked `POST /feedback` keys (Phase 43).
+- Hardened and released 1.1.0. Gates are green (515 tests), and REL-02 device checks passed on an iPhone 14 Pro. A largest-Dynamic-Type failure on Setup/Results was closed with a `ScrollView` (build 10). Build 10 was submitted with 6.3" screenshots recaptured for the new iOS 27 App Store Connect slot, reached Ready for Distribution, and hand-off lines 1-2 were committed to the backend (Phase 44).
+
+**Known gaps (accepted at close):**
+
+- A11Y-05: `pt-PT` / `en` `accessibilityLanguage` tags are in code but were never verified with VoiceOver on a real device. 43-HUMAN-UAT items 1-2 and REL-02e were deferred by the developer.
+
+**Accepted debt carried forward:**
+
+- Phase 40 Nyquist validation is still in draft. The 40-REVIEW info items are open.
+- 41 WR-02: blank leak-check tokenization is not hardened for hyphenated, multi-token or NFD forms.
+- No test covers blank questions with remote `learning` explanations. The store's `sentences` snapshot field has no reader outside the tests.
+- Release: the smallest-size check was simulator-only, the phased-rollout state was unconfirmed after release, the backend repo is 3 commits ahead of origin and unpushed (D-17), and the optional App Store header/search creative asset was not provided.
+
+**Known deferred items at close:** 2 (see STATE.md Deferred Items). Phase 43 verification is `human_needed` (A11Y-05). Quick task `260816-k8y` was a false positive again (completed 2026-08-16, `b537116`).
+
+---
+
 ## v1.1 Frankfurt API Cutover (Shipped: 2026-10-14)
 
 **Phases completed:** 4 phases (36-39), 11 plans, 28 tasks, 22/22 requirements

@@ -2,42 +2,40 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Quiz Learning Improvements
-status: ready_to_plan
-stopped_at: Phase 44 complete (12/12) — ready to discuss Phase 999.1
-last_updated: 2026-11-12T22:28:18.103Z
-last_activity: 2026-11-12
+status: Awaiting next milestone
+stopped_at: v1.2 milestone closed
+last_updated: "2026-11-12T22:35:39.255Z"
+last_activity: 2026-11-12 — Milestone v1.2 completed and archived
 progress:
-  total_phases: 6
+  total_phases: 5
   completed_phases: 5
   total_plans: 29
   completed_plans: 29
-  percent: 83
+  percent: 100
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-04)
+See: .planning/PROJECT.md (updated 2026-11-12)
 
 **Core value:** A learner can open the app, pick what to practice, complete a 10-question conjugation quiz entirely offline, and see an accurate score.
-**Current focus:** Phase 999.1 — add analytics sdk for usage metrics
+**Current focus:** Planning next milestone (v1.2 shipped 2026-11-12; Lafa 1.1.0 live)
 
 ## Current Position
 
-Phase: 999.1
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-11-12
-
-Progress: [██████████] 100%
+Phase: Milestone v1.2 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-11-12 — Milestone v1.2 completed and archived
 
 ## Performance Metrics
 
-**Velocity (v0.0-v1.1, shipped):**
+**Velocity (v0.0-v1.2, shipped):**
 
-- Plans per milestone: v0.0: 22, v0.1: 13, v0.2: 4, v0.3: 8, v0.4: 7, v0.5: 11, v0.6: 8, v1.0: 16, v1.1: 11
-- Kickoff to ship: v0.0 ~1.3 days, v0.1 ~6 days, v0.2 ~7 days, v0.3 ~1 day, v0.4 ~2 days, v0.5 ~3 days, v0.6 ~3 days, v1.0 56 days (phases 30-34 in 1 day; Phase 35 spanned Apple review + an info-request resubmission), v1.1 ~4 days (2026-10-11 → 2026-10-14; live on the App Store day 2)
+- Plans per milestone: v0.0: 22, v0.1: 13, v0.2: 4, v0.3: 8, v0.4: 7, v0.5: 11, v0.6: 8, v1.0: 16, v1.1: 11, v1.2: 29
+- Kickoff to ship: v0.0 ~1.3 days, v0.1 ~6 days, v0.2 ~7 days, v0.3 ~1 day, v0.4 ~2 days, v0.5 ~3 days, v0.6 ~3 days, v1.0 56 days (phases 30-34 in 1 day; Phase 35 spanned Apple review + an info-request resubmission), v1.1 ~4 days (2026-10-11 → 2026-10-14; live on the App Store day 2), v1.2 ~5 days (2026-11-08 → 2026-11-12; live day 5)
 
 ## Accumulated Context
 
@@ -63,7 +61,7 @@ None open.
 
 ## Deferred Items
 
-Items acknowledged and carried forward (unchanged at v1.1 close; open-artifact audit at v1.1 close: 0 real items, 1 false positive on completed quick task 260816-k8y):
+Items acknowledged and carried forward. At v1.2 close (2026-11-12) the open-artifact audit reported 2 items: phase 43 verification `human_needed` (deferred below as A11Y-05) and quick task 260816-k8y (false positive again: completed 2026-08-16, commit b537116).
 
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
@@ -77,6 +75,8 @@ Items acknowledged and carried forward (unchanged at v1.1 close; open-artifact a
 | v2 | RELEASE-04 Additional device-size screenshot sets | Deferred | v1.0 requirements definition |
 | v2 | RELEASE-05 Localized App Store listing copy | Deferred | v1.0 requirements definition |
 | v2 | External (non-team) TestFlight testers — triggers Apple Beta App Review | Deferred | v0.5, Phase 24 checkpoint |
+| verification | A11Y-05 VoiceOver pt-PT/en language tagging on a real device (43-HUMAN-UAT items 1-2, REL-02e) | Deferred (known gap) | v1.2 close |
+| verification | 43-VERIFICATION.md `human_needed`: VoiceOver blank-card reading, D-14/D-10 outcomes unrecorded | Deferred | v1.2 close |
 
 Known non-blocking tech debt: see PROJECT.md "Carried-forward tech debt" and `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (45s cold-boot duplicate-feedback risk, Nyquist gaps in Phases 36-39, 39-REVIEW IN-01..04, Fastify 6 `disableRequestLogging` deprecation, WCAG palette spot-check, v0.3 distractor `formIndex` gap).
 | Phase | Duration | Tasks | Files |
@@ -98,4 +98,4 @@ Resume file: None
 
 ## Operator Next Steps
 
-- Discuss the next phase with /gsd-discuss-phase 42
+- Start the next milestone with /gsd-new-milestone

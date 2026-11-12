@@ -123,7 +123,16 @@ Ready for Distribution on 2026-10-12 with automatic release. The backend has
 an explicit Oregon-deletion gate (HAND-02). `validate-brand` was also hardened
 to 40 checks (pixel colour and lockup crop).
 
-## Current State (v1.1 shipped)
+**Shipped in v1.2 (2026-11-12): Lafa 1.1.0 is live on the App Store with example
+sentences and fill-in-the-blank questions.** The app parses the backend's optional
+`sentences` block (fail-closed, snapshotted per session). Each quiz mixes up to 5
+fill-in-the-blank questions with standard ones, and every answer shows a verdict
+plus a PT-PT example sentence with its English translation. Offline or without
+sentences, the quiz degrades to 10 standard questions. Build 10 shipped after a
+largest-Dynamic-Type scroll fix. One gap was accepted at close: A11Y-05 (VoiceOver
+language tagging, not tested on a real device).
+
+## Current State (v1.2 shipped)
 
 - Setup → Quiz → Results loop, backed by a live-fetched dataset with silent
   local fallback, snapshotted per session (Zustand store) — unchanged since
@@ -212,7 +221,14 @@ to 40 checks (pixel colour and lockup crop).
 - `validate-brand` checks pixel colour on all 6 brand PNGs and the Setup
   lockup crop constants. Brand hex values live in `scripts/brand-colors.ts`
   and crop constants in `src/theme/lockup.ts` (40 checks)
-- 277 tests / 23 suites; typecheck, lint, `validate-brand` all green
+- 277 tests / 23 suites; typecheck, lint, `validate-brand` all green (v1.1)
+- v1.2: `Question` is a `standard | fill_in_the_blank` union with a 5+5 mix;
+  `ExamplePanel`, `FeedbackVerdict` and `BlankSentenceCard` give one shared
+  feedback layout with a pinned Next footer; Setup and Results scroll at any
+  Dynamic Type size
+- **Lafa 1.1.0 (build 10) is live on the App Store** (Ready for Distribution
+  2026-11-12; public lookup US + pt released 2026-11-12T20:29:26Z)
+- 515 tests / 34 suites; typecheck, lint, `validate-brand` (40/40) all green
 
 ## Core Value
 
@@ -462,7 +478,7 @@ no blockers, 12 non-blocking debt items) — see
   selected/disabled state; one queued VoiceOver announcement gives the result
   and correct form; content wraps at the largest Dynamic Type — v1.2
   (EXMP-01..07, A11Y-02/03/04). Validated in Phase 42: Example Panel & Shared
-  Feedback Layout (device-checked; review advisories WR-01..03 open).
+  Feedback Layout (device-checked; review advisories WR-01..03 fixed in Phases 43-44).
 - ✓ Fill-in-the-blank questions show "Complete the sentence", the PT-PT
   sentence in a card with one wrapping blank, and a verb · tense · subject
   hint; after answering, the blank resolves in place into the bold/underlined
@@ -473,18 +489,55 @@ no blockers, 12 non-blocking debt items) — see
   Phase 43: Fill-in-the-Blank UI (visually device-checked 2026-11-09;
   VoiceOver, voice switching, Dynamic Type and live report checks still owed
   in 43-HUMAN-UAT.md, so A11Y-05 stays pending).
+- ✓ Lafa 1.1.0 gates green (515 tests), real-device checks on an iPhone 14 Pro
+  (online 5+5 mix, report on a blank returns 201, results/share, offline
+  fallback) plus the smallest size on an SE 3rd gen simulator after the
+  ScrollView fix; build 10 submitted with automatic plus phased release and
+  live 2026-11-12; backend hand-off lines 1-2 committed locally — v1.2
+  (REL-01..04). Validated in Phase 44: Hardening & Release (REL-02e VoiceOver
+  deferred).
+- ⚠ A11Y-05 (`pt-PT` / `en` tags verified with VoiceOver on a real device) —
+  tags in code, never device-tested; accepted as a known gap at v1.2 close.
 
 ### Active
 
-v1.2 requirements are defined in `.planning/REQUIREMENTS.md` (see Current
-Milestone below).
+No milestone in progress. The next milestone defines a fresh
+`.planning/REQUIREMENTS.md` via `/gsd:new-milestone`.
 
-- [ ] Analytics SDK for usage metrics (backlog item 999.1, not in v1.2)
+- [ ] A11Y-05: VoiceOver check of the `pt-PT` / `en` language tags on a real
+  device (carried from v1.2)
+- [ ] Analytics SDK for usage metrics (backlog item 999.1)
 
 Full historical detail in `.planning/milestones/v0.1-REQUIREMENTS.md` …
-`.planning/milestones/v1.1-REQUIREMENTS.md`.
+`.planning/milestones/v1.2-REQUIREMENTS.md`.
 
-## Current Milestone: v1.2 Quiz Learning Improvements (mobile)
+## Current Milestone: none (v1.2 shipped 2026-11-12)
+
+Start the next one with `/gsd:new-milestone`.
+
+## Next Milestone Goals
+
+Candidates carried out of v1.2:
+- A11Y-05 VoiceOver check on a real device (about 10 minutes; record the outcome
+  in 43-VERIFICATION / 43-HUMAN-UAT)
+- `POST /events` per-question-type score fields (deferred at v1.2 kickoff,
+  tied to backlog 999.1)
+- An App Store header / search-results creative asset (iOS 27, optional)
+- Hardening the blank leak check for future content (hyphenated, multi-token
+  or NFD forms; 41 WR-02)
+
+Candidates carried out of v1.1 (not in v1.2):
+- `POST /events` quiz-completion tracking. The backend already supports it,
+  and it relates to backlog 999.1 (analytics)
+- A custom API domain, so a future host move needs no app release (v1.1 was
+  forced into a release purely to change the host)
+- A minimum-version / update prompt, so stragglers like the remaining 1.0.0
+  installs can be nudged off old builds
+- Reconsidering the 45s cold-boot duplicate-feedback risk (NET-02 / WR-02),
+  for example an idempotency key, if duplicates show up in backend data
+
+<details>
+<summary>v1.2 Quiz Learning Improvements — milestone brief (archived)</summary>
 
 **Goal:** Make Lafa feel less like a conjugation test and more like a
 language-learning experience. Every answer shows a real European Portuguese
@@ -526,17 +579,7 @@ REL-01..REL-04 validated (REL-02e VoiceOver deferred by developer). Validated
 in Phase 44: Hardening & Release Lafa 1.1.0. All v1.2 phases done; next step
 is the milestone audit/close.
 
-## Next Milestone Goals
-
-Candidates carried out of v1.1 (not in v1.2):
-- `POST /events` quiz-completion tracking. The backend already supports it,
-  and it relates to backlog 999.1 (analytics)
-- A custom API domain, so a future host move needs no app release (v1.1 was
-  forced into a release purely to change the host)
-- A minimum-version / update prompt, so stragglers like the remaining 1.0.0
-  installs can be nudged off old builds
-- Reconsidering the 45s cold-boot duplicate-feedback risk (NET-02 / WR-02),
-  for example an idempotency key, if duplicates show up in backend data
+</details>
 
 <details>
 <summary>v1.1 Frankfurt API Cutover — milestone brief (archived)</summary>
@@ -599,8 +642,16 @@ HAND-02 was committed to the backend log on 2026-10-13.
 
 ## Carried-forward tech debt
 
-See `milestones/v1.1-MILESTONE-AUDIT.md`, `milestones/v1.0-MILESTONE-AUDIT.md`
-and prior audits:
+See `milestones/v1.2-MILESTONE-AUDIT.md`, `milestones/v1.1-MILESTONE-AUDIT.md`,
+`milestones/v1.0-MILESTONE-AUDIT.md` and prior audits:
+- A11Y-05 / 43-HUMAN-UAT items 1-2: VoiceOver blank reading and pt-PT/en voice
+  switching never device-tested (v1.2 known gap).
+- Phase 40 Nyquist validation still draft; 40-REVIEW info items open (v1.2).
+- No test covers blank questions with remote `learning` explanations; the
+  store's `sentences` snapshot field is read only by tests (v1.2 integration
+  check).
+- v1.2 release: smallest-size check simulator-only; phased-rollout state not
+  confirmed after release; backend repo unpushed (D-17).
 - A 45s feedback timeout during a Render cold boot can create a duplicate
   feedback row on Retry. Accepted risk (v1.1, NET-02 / WR-02).
 - 39-REVIEW info items IN-01..IN-04 are unfixed: the 1600×520 lockup size is
@@ -774,6 +825,10 @@ and prior audits:
 | Submit 1.0.1 only after the real-device E2E passed, with automatic release and phased release off (v1.1 Phases 37-38) | The Oregon deadline rewarded getting all new installs onto Frankfurt fast; phased release would have slowed that | ✓ Good — live 2026-10-12, five days early |
 | Oregon-deletion gate: once 1.0.1 is live AND (~48h with no real Oregon requests OR 2026-10-30), whichever comes first (v1.1 HAND-02) | A 1.0.0 straggler after deletion keeps a working quiz (bundled dataset) and only loses feedback, while missing 1 Nov would put every user back on cold starts. The date clause stops stragglers from blocking deletion indefinitely | ✓ Good — handed to the backend 2026-10-13; deletion now owned there (REGION-05) |
 | Tech-debt phase (39) declared droppable and run during the App Review wait (v1.1) | Debt cleanup must never delay a deadline-driven release | ✓ Good — completed in the review window without touching the release path |
+| Offline / no sentences degrades to a standard-only quiz, with no bundled sentence copy (v1.2 kickoff) | Keeps the bundle small and matches how `learning` degrades; sentences are online-only content | ✓ Good — the fallback is 10 standard questions with no panel and no gap |
+| Each question embeds its own snapshotted sentence at generation time (v1.2 Phase 41) | A background refresh can never change what a live question shows | ✓ Good — screens never read the store's `sentences` field |
+| ScrollView with full font scaling, no `maxFontSizeMultiplier` cap, to fix the REL-02f failure (v1.2 Phase 44 gap closure) | Accessibility first: larger text must stay reachable rather than be clamped | ✓ Good — build 10 passed the rerun on the SE 3rd gen at the largest size |
+| Close v1.2 with A11Y-05 (VoiceOver) accepted as a known gap (v1.2 close) | 1.1.0 was already live; the remaining check is a short device test, not code | ⚠️ Revisit — test on a real device next milestone |
 
 ## Evolution
 
@@ -793,4 +848,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-12 after Phase 44*
+*Last updated: 2026-11-12 after v1.2 milestone*
