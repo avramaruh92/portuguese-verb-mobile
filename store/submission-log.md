@@ -286,6 +286,28 @@ Deviations from the pre-planned entry:
 | Status (verbatim) | Observed (UTC) | Observed (local) | Note |
 |-------------------|----------------|------------------|------|
 | "Waiting for Review" | ~2026-11-12T14:12Z | ~14:12 WET | after Submit for Review; Submissions list: "iOS App 1.1.0 · 1.1.0 (10) · App Version · Waiting for Review". Earlier transitions (e.g. "Prepare for Submission") not observed. Grey placeholder icon in the list while waiting is not an error. |
+| "In Review" | not observed | not observed | developer: went directly to distribution from their view |
+| "Pending Developer Release" | not observed | not observed | not expected (automatic release) |
+| "Ready for Distribution" | ~21:2x (approximate, developer-reported); confirmed 2026-11-12T22:26Z | ~21:2x WET (approximate) | developer confirmed status at ~22:26 WET; Apple's approval email received "an hour ago" relative to ~22:26. The public lookup currentVersionReleaseDate is 2026-11-12T20:29:26Z, earlier than the email estimate; both recorded, not reconciled |
+
+Apple messages during review: none (no Resolution Center item).
+
+## Live
+
+Live date: 2026-11-12
+
+Release: automatic, phased release ON (set ON at submission and confirmed after submit in 44-08). The Phased Release section was not visible to the developer on the version page after release, so the rollout state is not confirmed after release. "Pending Developer Release" did not occur.
+
+Apple messages during review: none.
+
+Public App Store lookup (checked 2026-11-12T22:26:35Z, cache-busted, `itunes.apple.com/lookup?bundleId=com.avram.aruh.lafa`):
+
+| Storefront | version | currentVersionReleaseDate |
+|------------|---------|---------------------------|
+| US (default) | 1.1.0 | 2026-11-12T20:29:26Z |
+| pt | 1.1.0 | 2026-11-12T20:29:26Z |
+
+Phase 44 closes at Ready for Distribution; the 7-day phased rollout continues (D-14).
 
 ## Learnings for next submission
 
