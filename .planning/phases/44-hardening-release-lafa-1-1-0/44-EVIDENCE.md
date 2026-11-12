@@ -274,11 +274,9 @@ The submitted build is row 2 (final).
 
 ## Phase 44 result
 
-_Pending (plan 44-09)_
-
 | Requirement | Verdict | Section |
 |-------------|---------|---------|
-| REL-01 | pending | pending |
-| REL-02 | pending | pending |
-| REL-03 | pending | pending |
-| REL-04 | pending | pending |
+| REL-01 | PASS | Pre-build gates, REL-01 |
+| REL-02 | PASS | REL-02..REL-02f (REL-02e DOCUMENTED, deferred, not tested) |
+| REL-03 | PASS | store/submission-log.md # Lafa v1.1.0 |
+| REL-04 | PASS | HAND-01 (1e5ffaa) + submission-log HAND-02 (1ff94b5) |

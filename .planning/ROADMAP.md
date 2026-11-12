@@ -144,7 +144,7 @@ Full phase details, plan breakdowns, and success criteria archived in
 - [x] **Phase 41: Question Engine & Mix** - Question union with fill-in-the-blank generation, 5+5 mix, degradation and scoring parity (completed 2026-11-08)
 - [x] **Phase 42: Example Panel & Shared Feedback Layout** - Verdict, example sentence panel, pinned Next footer, answer-choice and Dynamic Type accessibility (UI) (completed 2026-11-08)
 - [x] **Phase 43: Fill-in-the-Blank UI** - Blank question screen, VoiceOver blank handling, language tagging, Report a problem (completed 2026-11-09)
-- [ ] **Phase 44: Hardening & Release (Lafa 1.1.0)** - Quality gates, real-device checks, EAS build, App Store release, backend hand-off
+- [x] **Phase 44: Hardening & Release (Lafa 1.1.0)** - Quality gates, real-device checks, EAS build, App Store release, backend hand-off (completed 2026-11-12)
 
 ## Phase Details
 
@@ -330,7 +330,7 @@ Plans:
 
 **Wave 10** *(blocked on Wave 9 completion)*
 
-- [ ] 44-09-PLAN.md — Review wait to Ready for Distribution, iTunes lookup, hand-off line 2, result tables
+- [x] 44-09-PLAN.md — Review wait to Ready for Distribution, iTunes lookup, hand-off line 2, result tables
 
 ## Progress
 
@@ -380,7 +380,7 @@ Plans:
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 43. Fill-in-the-Blank UI | v1.2 | 3/3 | Complete    | 2026-11-09 |
-| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 11/12 | In Progress|  |
+| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 12/12 | Complete   | 2026-11-12 |
 
 ---
 

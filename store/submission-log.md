@@ -309,6 +309,28 @@ Public App Store lookup (checked 2026-11-12T22:26:35Z, cache-busted, `itunes.app
 
 Phase 44 closes at Ready for Distribution; the 7-day phased rollout continues (D-14).
 
+## Backend handoff (HAND-02)
+
+| Item | Value |
+|------|-------|
+| Backend repo | `portuguese-verb-backend` (branch main) |
+| Backend commit | `1ff94b5` (1ff94b534757d64aaf91bbab9a11fc66c018b382) |
+| Commit date | 2026-11-12 |
+| File | `docs/mobile-handoff.md` (single-file commit, bumps last_updated) |
+
+> **Status 2026-11-10 (mobile):** Lafa 1.1.0 (build 10, EAS build 70db8f09-6e6d-4d7c-b667-3fe8a65b5b2e; the final build 10, not build 9) is verified on TestFlight (iPhone 14 Pro, iOS 27.0.1; smallest size via iPhone SE 3rd gen simulator, iOS 26.5). [full text in 44-EVIDENCE.md HAND-01]
+>
+> **Status 2026-11-12 (mobile):** Lafa 1.1.0 (build 10, EAS build 70db8f09-6e6d-4d7c-b667-3fe8a65b5b2e) is live on the App Store (Ready for Distribution 2026-11-12, released automatically, phased release set ON at submission, rollout state not visible in ASC). This closes the mobile side of v1.2.
+
+Committed locally in portuguese-verb-backend; not pushed by this plan. Ahead count before: 2, after: 3.
+
+## v1.1.0 result
+
+| Requirement | Verdict | Section |
+|-------------|---------|---------|
+| REL-03 | PASS | "Fields entered (1.1.0)", "Status history", "Live" |
+| REL-04 | PASS | "Backend handoff (HAND-02)" |
+
 ## Learnings for next submission
 
 - ASC iOS 27 screenshot slot is "iPhone with Dynamic Island (medium display)": capture on iPhone 17 Pro simulator at 1206x2622, not Pro Max 1320x2868. Check the slot's "supported sizes" line first (contract updated in `store/screenshots/README.md`).
