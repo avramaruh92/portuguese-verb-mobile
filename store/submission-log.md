@@ -239,6 +239,7 @@ Checked: 2026-11-12T11:45Z
 | `store/screenshots/03-results.png` | 1320 | 2868 | no |
 | `store/screenshots/04-quiz-blank.png` (new) | 1320 | 2868 | no |
 
+- Note: the 1320x2868 files above were rejected by ASC for the iPhone slot and replaced on 2026-11-12 by 1206x2622 iPhone 17 Pro recaptures (see Fields entered, deviation 1). The review notes line "Screenshots were captured on ... iPhone 17 Pro Max" was updated to iPhone 17 Pro, and the notes were shortened to 3815 chars.
 - Preflight: not rerun; 5/5 checks passed at 2026-11-10T23:34:32Z, see 44-EVIDENCE.md "Fresh payload measurement" (/health 200 in 361ms; /content/verbs 200 in 350ms; 50 sentence verbs / 1200 slots match fixture; /feedback 201 in 105ms; /product-feedback 201 in 83ms).
 - Evidence preconditions: REL-02a..REL-02d PASS, REL-02e DOCUMENTED (deferred, not tested), REL-02f PASS on rerun (build 10), build 10 smoke PASS, HAND-01 line 1 recorded.
 
@@ -256,9 +257,43 @@ Build 9 (`89421600-c208-4dc1-ae12-c99f387d13d3`) is superseded (REL-02f FAIL) an
 
 ## Fields entered (1.1.0)
 
-_Pending (44-08 Task 3)_
+| Field | Value |
+|-------|-------|
+| What's New | "See every answer in a real Portuguese sentence with an English translation, and practise with new fill-in-the-blank questions." (matches `store/metadata/whats-new.txt`, pasted unchanged; developer declined changes) |
+| Description | Whole description replaced with a plain-text rendering of `store/metadata/description.md` (1372 chars): no `##` markdown, uppercase headings, unwrapped paragraphs. "How it works" rewritten (D-01); one sentence added in "Also": "Example sentences and fill-in-the-blank questions need a connection." (also added to description.md). The live 1.0.1 text had literal `##` and hard line wraps. |
+| Promotional text | Added (was empty), 161 chars: "New in 1.1: see every answer in a real Portuguese sentence with its English translation, and practise with fill-in-the-blank questions. Free, no ads, no account." Tracked in `store/metadata/promotional-text.txt` |
+| Screenshots | iPhone with Dynamic Island (medium display) slot, order 01-setup.png, 02-quiz-locked.png (retaken), 03-results.png, 04-quiz-blank.png (new), all four recaptured on iPhone 17 Pro simulator, 1206x2622, no alpha. See deviation 1 |
+| App Review Notes | Pasted verbatim from `store/metadata/review-notes.md` (3815 chars; shortened from 4310 after ASC reported the 4000 limit exceeded by 309). Frankfurt host x4, Oregon x0 |
+| Attached build | 1.1.0 (10), EAS build id `70db8f09-6e6d-4d7c-b667-3fe8a65b5b2e` |
+| Version release | Automatically release this version |
+| Phased release | ON (7-day), confirmed after submit |
+| Creative assets (header 21:9 3840x1646 / search results 3:2) | Left empty for 1.1.0 (optional, can be added later without a build) |
+| TestFlight What to Test (build 10) | Filled (1075 chars) |
+| Other listing fields | unchanged from 1.0.1 (subtitle, keywords, category, support/privacy URLs, App Privacy, age rating, pricing, App Review contact) |
 
-## Status history
+Blockers at submit: none beyond the deviations below.
+
+Deviations from the pre-planned entry:
+1. Screenshots: the 1320x2868 files from 44-07 were rejected for the iPhone slot ("02-quiz-locked.png - File dimensions are invalid"; slot accepts 1206x2622 / 1179x2556). The 1.0.1 set showed as greyed "Using Existing Assets". All four were recaptured on iPhone 17 Pro (same 1.1.0 Release build, status bar 9:41, alpha stripped via sharp only) and uploaded in order 01-04.
+2. Creative assets: new iOS 27 header/search-results fields left empty (optional). Developer reports the logo appears as an asset in the submission.
+3. Description entered as plain text, with one added sentence (see Fields).
+4. Promotional text added.
+5. Review notes shortened to fit the 4000-char limit.
+6. TestFlight What to Test filled for build 10.
+
+## Status history (1.1.0 rows)
 
 | Status (verbatim) | Observed (UTC) | Observed (local) | Note |
 |-------------------|----------------|------------------|------|
+| "Waiting for Review" | ~2026-11-12T14:12Z | ~14:12 WET | after Submit for Review; Submissions list: "iOS App 1.1.0 · 1.1.0 (10) · App Version · Waiting for Review". Earlier transitions (e.g. "Prepare for Submission") not observed. Grey placeholder icon in the list while waiting is not an error. |
+
+## Learnings for next submission
+
+- ASC iOS 27 screenshot slot is "iPhone with Dynamic Island (medium display)": capture on iPhone 17 Pro simulator at 1206x2622, not Pro Max 1320x2868. Check the slot's "supported sizes" line first (contract updated in `store/screenshots/README.md`).
+- The header/search-results creative-asset area is separate from screenshots (3840x1646 21:9 / 3:2); optional.
+- Review notes limit is 4000 chars (ASC counts newlines): require `wc -m store/metadata/review-notes.md` <= ~3900 in pre-entry checks.
+- ASC description is plain text: no markdown headings, unwrap lines before pasting.
+- Promotional text (170 max) is editable any time without review; tracked in `store/metadata/promotional-text.txt`.
+- `simctl` status bar override resets after reboot or days: re-apply right before capture; capture via `xcrun simctl io booted screenshot` (Cmd+S saves to Desktop); simulator captures carry alpha, strip with sharp `removeAlpha()`.
+- The developer cannot easily copy `!` commands from chat: the assistant runs capture commands and puts ASC texts on the clipboard with `pbcopy`.
+- Submissions list shows a grey placeholder icon while "Waiting for Review"; not an error.

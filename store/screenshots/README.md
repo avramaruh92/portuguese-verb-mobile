@@ -1,27 +1,36 @@
 # App Store Screenshots — Capture Checklist
 
 This directory holds the App Store Connect screenshot set for the 6.9-inch
-iPhone bucket. Style is **plain iOS Simulator captures only** (D-10): no
+iPhone slot (see Size contract below). Style is **plain iOS Simulator captures only** (D-10): no
 captions, no text overlays, no device frame overlays, no Fastlane `frameit`,
 no marketing background, no editing beyond the alpha-remediation step below.
 
-## Required bucket
+## Required slot (current contract, from v1.1.0)
+
+App Store Connect (iOS 27 layout) shows the screenshot slot as "iPhone with
+Dynamic Island (medium display)". Check the slot's "supported sizes" line
+before capturing.
 
 | Property | Expected value |
 |----------|-----------------|
-| Bucket | 6.9-inch iPhone, portrait |
-| Dimensions | **1320 x 2868 pixels** (exact) |
+| Slot | iPhone with Dynamic Island (medium display), portrait |
+| Dimensions | **1206 x 2622 pixels** (exact; 1179x2556 also accepted) |
 | Alpha channel | **Must be absent** |
 | Format | PNG |
 
-The dimension is the contract, not the device name — any 6.9-inch simulator
-that captures at exactly 1320x2868 satisfies this checklist. As of this
-writing, iPhone 16 Pro Max is the reference device.
+Reference device: `iPhone 17 Pro` simulator. The 1320x2868 (6.9-inch, Pro
+Max) captures from 44-07 were rejected by ASC ("File dimensions are
+invalid") and are superseded; all four files were recaptured on 2026-11-12
+(see the v1.1.0 record at the end). Older sections below that mention
+1320x2868 or Pro Max describe the superseded 1.0.x/44-07 process.
 
 ## Simulator device
 
-`iPhone 16 Pro Max` (or another 6.9-inch device that captures at exactly
-1320x2868).
+`iPhone 17 Pro` (captures at exactly 1206x2622). Re-apply the status bar
+override right before capturing (`xcrun simctl status_bar booted override
+--time 9:41 ...`); it resets after reboot or after some days. Use
+`xcrun simctl io booted screenshot` (Cmd+S saves to the Desktop instead).
+Simulator captures carry alpha; strip it with sharp `removeAlpha()`.
 
 ## Build command
 
@@ -165,3 +174,23 @@ works at the school."), no "Using saved content" pill.
 heading "Complete the sentence", sentence "Os meus amigos ______ filmes no
 cinema de momento.", hint line "ver (to see) · Present · eles/elas", Next
 disabled, no pill.
+
+## Verified capture record: v1.1.0 recapture (2026-11-12, supersedes 44-07)
+
+Reason: ASC rejected the 1320x2868 files for the iPhone slot. All four were
+recaptured natively on the `iPhone 17 Pro` simulator (iOS same runtime) with
+the same 1.1.0 Release build (Lafa.app copied from the Pro Max simulator
+container via `simctl install`, CFBundleShortVersionString 1.1.0). Status bar
+override 9:41, content size large, captured with `xcrun simctl io booted
+screenshot` at developer signals; alpha removed with sharp `removeAlpha()`
+only (no resize). Uploaded in order 01, 02, 03, 04, replacing the inherited
+set. Descriptions by the orchestrator from viewing the images.
+
+| File | Device | pixelWidth | pixelHeight | hasAlpha | State |
+|------|--------|-----------|-------------|----------|-------|
+| `01-setup.png` | iPhone 17 Pro | 1206 | 2622 | no | Setup, Completed past + Imperfect past, Mixed |
+| `02-quiz-locked.png` | iPhone 17 Pro | 1206 | 2622 | no | escrever, Completed past, ele/ela, correct "escreveu", Correct! + Example "A Maria escreveu uma mensagem no domingo passado." / "Maria wrote a message last Sunday." |
+| `03-results.png` | iPhone 17 Pro | 1206 | 2622 | no | Results 10/10 |
+| `04-quiz-blank.png` | iPhone 17 Pro | 1206 | 2622 | no | pagar, Imperfect past, ele/ela, unanswered, "Antigamente, o meu pai ______ o jantar." |
+
+No "Using saved content" pill in any shot.

@@ -31,4 +31,5 @@ Portuguese.
 
 Lafa works without a connection, using bundled quiz content when a network
 fetch is not available. If you spot a problem with a question, you can
-report it from inside the app.
+report it from inside the app. Example sentences and fill-in-the-blank
+questions need a connection.
