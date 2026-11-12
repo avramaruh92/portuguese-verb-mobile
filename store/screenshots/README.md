@@ -56,11 +56,12 @@ for the screenshots if the build above was made after a
 | Filename | State to capture |
 |----------|-------------------|
 | `01-setup.png` | Setup screen with the branded homepage lockup visible and at least two tenses selected, so the picker reads as interactive rather than empty. |
-| `02-quiz-locked.png` | A quiz question with a choice tapped and locked in, showing the correct/incorrect feedback state (and the explanation panel if it is on screen at that point). |
+| `02-quiz-locked.png` | A standard question answered, showing the verdict and the example panel (Portuguese sentence and English translation, remote content). |
 | `03-results.png` | The Results screen showing a completed score. |
+| `04-quiz-blank.png` | An UNANSWERED fill-in-the-blank question showing the heading, the sentence with the blank and the hint line (remote content). |
 
 No other states, filenames, or shots (e.g. no separate Explanation-panel
-shot) — exactly these three per D-11.
+shot) — exactly these four (Phase 44 D-02; previously three per D-11).
 
 ## Capture command (per shot)
 
@@ -135,3 +136,32 @@ States captured: `01-setup.png` — Setup screen with "Completed past" and
 `02-quiz-locked.png` — quiz question 1/10, a locked-in incorrect answer
 (red) with the correct answer highlighted (green) and the explanation
 panel visible. `03-results.png` — Results screen showing a 9/10 score.
+
+## Verified capture record: v1.1.0 (Phase 44)
+
+Captured 2026-11-12. `npm run validate-brand` passed 40/40 before capture.
+Device: `iPhone 17 Pro Max`. Build: Release build of commit `d67a792`
+(Lafa 1.1.0 build 10; no app code changed between it and the capture HEAD
+`69626c9`), after `npx expo prebuild --clean --platform ios`. Captured with
+`xcrun simctl io booted screenshot`. Status bar override used: yes
+(9:41, charged 100, 4 cellular bars, 3 wifi bars), cleared afterwards.
+`xcrun simctl io` produced files with an alpha channel here, so alpha was
+removed with `sharp`'s `removeAlpha()` only (no resize).
+
+| File | Simulator device | pixelWidth | pixelHeight | hasAlpha | Alpha remediation applied? |
+|------|-------------------|------------|-------------|----------|------------------------------|
+| `02-quiz-locked.png` (retaken) | iPhone 17 Pro Max | 1320 | 2868 | no | Yes: re-saved via `sharp`'s `removeAlpha()` |
+| `04-quiz-blank.png` (new) | iPhone 17 Pro Max | 1320 | 2868 | no | Yes: re-saved via `sharp`'s `removeAlpha()` |
+
+`01-setup.png` and `03-results.png` are unchanged from 2026-08-17.
+
+States captured (descriptions by the orchestrator from viewing the captured
+images; the developer drove the simulator and signalled each capture):
+`02-quiz-locked.png`: standard multiple-choice, trabalhar, Present, ele/ela,
+answered correctly ("trabalha"), "Correct!" verdict and Example panel
+("A professora trabalha na escola de momento." / "These days, the teacher
+works at the school."), no "Using saved content" pill.
+`04-quiz-blank.png`: unanswered fill-in-the-blank, ver, Present, eles/elas,
+heading "Complete the sentence", sentence "Os meus amigos ______ filmes no
+cinema de momento.", hint line "ver (to see) · Present · eles/elas", Next
+disabled, no pill.
