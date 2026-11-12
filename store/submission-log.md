@@ -220,3 +220,45 @@ Committed locally in portuguese-verb-backend; not pushed by this plan. Phase 38 
 | REL-03 | PASS | "Fields entered (1.0.1)", "Status history" |
 | REL-04 | PASS | "Live" |
 | HAND-02 | PASS | "Backend handoff (HAND-02)" |
+
+
+# Lafa v1.1.0
+
+## Pre-entry local verification
+
+Checked: 2026-11-12T11:45Z
+
+- What's New (`store/metadata/whats-new.txt`): 126 characters (limit 4000). Text: "See every answer in a real Portuguese sentence with an English translation, and practise with new fill-in-the-blank questions."
+- Review notes (`store/metadata/review-notes.md`): device line names the iPhone 14 Pro (iOS 27.0.1) running 1.1.0 build 10, and the iPhone SE 3rd generation simulator (iOS 26.5) for smallest size (D-04). `grep -c portuguese-verb-api-fra.onrender.com` = 4; `grep -c portuguese-verb-api.onrender.com` (retired Oregon host) = 0.
+- Screenshots (`sips`, 6.9-inch set):
+
+| File | pixelWidth | pixelHeight | hasAlpha |
+|------|-----------|-------------|----------|
+| `store/screenshots/01-setup.png` | 1320 | 2868 | no |
+| `store/screenshots/02-quiz-locked.png` (retaken) | 1320 | 2868 | no |
+| `store/screenshots/03-results.png` | 1320 | 2868 | no |
+| `store/screenshots/04-quiz-blank.png` (new) | 1320 | 2868 | no |
+
+- Preflight: not rerun; 5/5 checks passed at 2026-11-10T23:34:32Z, see 44-EVIDENCE.md "Fresh payload measurement" (/health 200 in 361ms; /content/verbs 200 in 350ms; 50 sentence verbs / 1200 slots match fixture; /feedback 201 in 105ms; /product-feedback 201 in 83ms).
+- Evidence preconditions: REL-02a..REL-02d PASS, REL-02e DOCUMENTED (deferred, not tested), REL-02f PASS on rerun (build 10), build 10 smoke PASS, HAND-01 line 1 recorded.
+
+## Build
+
+| Item | Value |
+|------|-------|
+| Version | 1.1.0 |
+| Build number | 10 |
+| EAS build id | `70db8f09-6e6d-4d7c-b667-3fe8a65b5b2e` |
+| Build commit | `d67a792` |
+| ASC build status before submission | "Ready to Submit" (observed 2026-11-10 ~23:03 UTC, per 44-EVIDENCE.md REL-02; TestFlight shows "1.1.0 (10)") |
+
+Build 9 (`89421600-c208-4dc1-ae12-c99f387d13d3`) is superseded (REL-02f FAIL) and is not submitted.
+
+## Fields entered (1.1.0)
+
+_Pending (44-08 Task 3)_
+
+## Status history
+
+| Status (verbatim) | Observed (UTC) | Observed (local) | Note |
+|-------------------|----------------|------------------|------|
