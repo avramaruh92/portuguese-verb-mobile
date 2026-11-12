@@ -326,7 +326,7 @@ Plans:
 
 **Wave 9** *(blocked on Wave 8 completion)*
 
-- [ ] 44-08-PLAN.md — Pre-entry checks, ASC entry + submit (automatic release, phased ON), log fields
+- [x] 44-08-PLAN.md — Pre-entry checks, ASC entry + submit (automatic release, phased ON), log fields
 
 **Wave 10** *(blocked on Wave 9 completion)*
 
@@ -380,7 +380,7 @@ Plans:
 | 41. Question Engine & Mix | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 42. Example Panel & Shared Feedback Layout | v1.2 | 4/4 | Complete    | 2026-11-08 |
 | 43. Fill-in-the-Blank UI | v1.2 | 3/3 | Complete    | 2026-11-09 |
-| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 10/12 | In Progress|  |
+| 44. Hardening & Release (Lafa 1.1.0) | v1.2 | 11/12 | In Progress|  |
 
 ---
 
