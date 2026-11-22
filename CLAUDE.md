@@ -218,21 +218,21 @@ firmly secondary to the offline quiz loop throughout, exactly as scoped.
 
 ## Technology Stack
 
-@.planning/codebase/STACK.md
+Read `.planning/codebase/STACK.md` before adding or upgrading a dependency, or changing build, Expo or EAS config. Not loaded at startup, to save tokens.
 <!-- GSD:stack-end -->
 
 <!-- GSD:conventions-start source:CONVENTIONS.md -->
 
 ## Conventions
 
-@.planning/codebase/CONVENTIONS.md
+Read `.planning/codebase/CONVENTIONS.md` before writing or reviewing code (naming, style, error handling, tests). Not loaded at startup, to save tokens.
 <!-- GSD:conventions-end -->
 
 <!-- GSD:architecture-start source:ARCHITECTURE.md -->
 
 ## Architecture
 
-@.planning/codebase/ARCHITECTURE.md
+Read `.planning/codebase/ARCHITECTURE.md` before changing data flow, navigation, state, or how modules fit together. Not loaded at startup, to save tokens.
 <!-- GSD:architecture-end -->
 
 <!-- GSD:skills-start source:skills/ -->
