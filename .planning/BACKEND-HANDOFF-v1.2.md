@@ -15,7 +15,7 @@
 ## Where the contract lives (read these, don't copy them blindly)
 
 - `../portuguese-verb-backend/docs/mobile-handoff.md`, entry **"2026-11-07 — full sentences dataset (v1.2 Phase 35)"**: what changed, what mobile should do, and the live verification.
-- `../portuguese-verb-backend/CLAUDE.md`, section `GET /content/verbs` → `sentences`: the exact shape, join rule and omission semantics.
+- `../portuguese-verb-backend/docs/ENDPOINTS.md`, section `GET /content/verbs` → `sentences`: the exact shape, join rule and omission semantics.
 - `../portuguese-verb-backend/contracts/content-verbs-v1.2.sample.json`: the full fixture (see the pin below).
 - `../portuguese-verb-backend/docs/performance.md`, section **"After — v1.2 Phase 35"**: payload and latency numbers.
 
