@@ -25,14 +25,14 @@ last_mapped_commit: 94ea956
 
 **Package Manager:**
 - npm. Lockfile `package-lock.json` present at repo root (lockfileVersion 3). No `yarn.lock` or `pnpm-lock.yaml`. No `packageManager` field in `package.json`.
-- Private package: `"private": true`. Package name `portuguese-verb-mobile`, version `1.0.0` in `package.json`.
+- Private package: `"private": true`. Package name `portuguese-verb-mobile`, version `1.1.0` in `package.json`.
 
 ## App Identity (source of truth: `app.json`)
 
 - `expo.name`: `Lafa` (user-facing display name, per `app.json`)
 - `expo.slug`: `portuguese-verb-mobile`
 - `expo.scheme`: `lafa` (deep-link URL scheme)
-- `expo.version`: `1.0.1` (note: differs from `package.json` `version` `1.0.0`)
+- `expo.version`: `1.1.0` (matches `package.json` `version`)
 - `ios.bundleIdentifier`: `com.avram.aruh.lafa`
 - `ios.buildNumber`: `"1"` in `app.json`. The EAS production profile uses `autoIncrement` and `appVersionSource: "remote"`, so this local value is not the shipped build number.
 - `expo.owner`: `avram.aruh`
